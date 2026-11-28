@@ -4,6 +4,13 @@
 
 ### Changed
 
+- **`z2ui5_cl_ui5_headless` is released API.** abap2UI5 added it to `src/02`
+  (abap2UI5/abap2UI5#3101): one POST roundtrip without HTTP, the class the
+  test harness inherits and abap2UI5/headless-frontend runs on.
+  `non-released-api` no longer reports a class that names it. Added to
+  `RELEASED_OBJECTS` and the rule's card; `data/abap2ui5-manifest.json` is
+  synced.
+
 - **The language model seam is no longer released API - `removed-api`
   names it.** abap2UI5 removed `z2ui5_if_ui5_llm`, `z2ui5_cl_ui5_llm` and
   `z2ui5_cx_ui5_llm` (abap2UI5/abap2UI5#3099, 1.152.0 in the deprecations the
