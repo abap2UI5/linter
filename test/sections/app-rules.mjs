@@ -1609,6 +1609,8 @@ section('non-released-api', async () => {
       'non-released-api: a moved popup still points at the popups addon');
     assert(apiVerdict('z2ui5_cl_ui5_test') === null,
       'non-released-api: the test harness z2ui5_cl_ui5_test (src/02, 1.151.0) is released');
+    assert(apiVerdict('z2ui5_cl_ui5_headless') === null,
+      'non-released-api: the roundtrip without HTTP z2ui5_cl_ui5_headless (src/02) is released');
     // an app\'s own z2ui5_-prefixed class matches no framework family
     assert(!named.includes('z2ui5_cl_demo_app_042'),
       'non-released-api: a name outside every framework prefix family is somebody else\'s class');
