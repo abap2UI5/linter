@@ -4,6 +4,14 @@
 
 ### Changed
 
+- **The language model seam is no longer released API - `removed-api`
+  names it.** abap2UI5 removed `z2ui5_if_ui5_llm`, `z2ui5_cl_ui5_llm` and
+  `z2ui5_cx_ui5_llm` (abap2UI5/abap2UI5#3099, 1.152.0 in the deprecations the
+  documentation publishes); an app that calls a model uses the agent add-on's
+  `z2ui5_cl_agent_llm`. Dropped from `RELEASED_OBJECTS` and the
+  `non-released-api` card; `data/deprecations.json` and
+  `data/abap2ui5-manifest.json` are synced.
+
 - **`non-released-api` knows the vendored ajson and S-RTTI under their new
   names.** abap2UI5 vendors both from abap-util's mirrors now and renames them
   to the `ui5` segment: `z2ui5_cl_ui5_ajs` (and `z2ui5_if_ui5_ajs*`,
