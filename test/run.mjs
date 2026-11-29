@@ -195,4 +195,4 @@ if (!SHARD) {
     nodeAssert.ok(!failures.length, failures.join('\n'));
   });
 }
-await (await import('./sections/late.mjs')).default(H);
+await (await import('./sections/source-reading.mjs')).default(H);

@@ -108,4 +108,20 @@ export default async function ({ section, assert, f, checkAbapSource, prepareAba
     const r = scalesLinearly(many, (src) => checkAbapSource(src, opts), 400);
     assert(r.ok, `four times the helpers, not sixteen times the time (${r.small} ms -> ${r.big} ms)`);
   });
+
+  // from the 2026-10-08 plumbing audit
+  section('view-never-displayed and a helper that returns the stringified view', () => {
+    const helper = (assign, sig) => 'CLASS zcl_helper DEFINITION PUBLIC.\n  PUBLIC SECTION.\n'
+      + `    METHODS stringify\n      IMPORTING client TYPE REF TO z2ui5_if_client\n      ${sig}.\nENDCLASS.\n\n`
+      + 'CLASS zcl_helper IMPLEMENTATION.\n  METHOD stringify.\n'
+      + '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
+      + '    view->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->ele( `Page` ).\n'
+      + `    ${assign} = view->stringify( ).\n  ENDMETHOD.\nENDCLASS.\n`;
+    const never = (src) => checkAbapSource(src, opts).findings.filter((x) => x.type === 'view-never-displayed').length;
+    assert(never(helper('result', 'RETURNING VALUE(result) TYPE string')) === 0, 'RETURNING: the caller displays it');
+    assert(never(helper('ev_xml', 'EXPORTING ev_xml TYPE string')) === 0, 'EXPORTING: the same');
+    assert(never(helper('DATA(lv_xml)', 'RETURNING VALUE(result) TYPE string')) === 1, 'a local that goes nowhere is still never displayed');
+    assert(never(helper('lv_xml', 'IMPORTING lv_xml TYPE string')) === 1, 'an IMPORTING parameter hands nothing out');
+    assert(never(fs.readFileSync(f('nodisplay.clas.abap'), 'utf8')) === 1, 'the fixture app is still reported');
+  });
 }

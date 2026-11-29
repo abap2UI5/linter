@@ -4,6 +4,14 @@
 
 ### Changed
 
+- **The test suite is organized by topic.** The occasion-named review files
+  (`corpus-defects-0.8.0.mjs`, `published-0.8.3-defects.mjs`,
+  `plumbing-audit.mjs`, `plumbing-audit-leftovers.mjs`) are dissolved into
+  topic files such as `baseline.mjs`, `cache.mjs`, `render-runtime.mjs` and
+  `report-formats.mjs`, `test/sections/late.mjs` is `source-reading.mjs`, and
+  section names no longer start with a round or audit date - same sections,
+  same assertions.
+
 - **The reconstructor reads declarations and signatures through the shared
   model.** `declarationElements( )` takes its statements and chained elements
   from `lib/abap-model.mjs` instead of splitting statements itself, and the

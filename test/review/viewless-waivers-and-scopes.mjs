@@ -9,11 +9,20 @@
  *   3. a name used in a method reads that method's variable: a literal or a
  *      template is resolved per scope, not as the last write in the class
  */
+import cp from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import { scalesLinearly } from '../timing.mjs';
 import { parenRegion } from '../../lib/abap.mjs';
 
-export default function ({ section, assert, checkAbapSource, prepareAbap }) {
+export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepareAbap }) {
   const opts = { render: false };
+  const CLI = path.join(FIX, '..', '..', 'cli.mjs');
+  const ENV = { ...process.env, NO_COLOR: '1', GITHUB_ACTIONS: '' };
+  const run = (args, { cwd, input, env = {} } = {}) => {
+    const r = cp.spawnSync('node', [CLI, ...args], { encoding: 'utf8', env: { ...ENV, ...env }, cwd, input });
+    return { out: r.stdout ?? '', err: r.stderr ?? '', code: r.status };
+  };
   const unused = (src, o = {}) => checkAbapSource(src, { ...opts, ...o }).findings
     .filter((x) => x.type === 'unused-directive').map((x) => x.value);
 
@@ -30,7 +39,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
     + `    ${directive}\n    DATA mv_count TYPE i.\n${extra}ENDCLASS.\n`
     + 'CLASS zcl_q IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    mv_count = mv_count + 1.\n'
     + '    client->view_display( zcl_q_views=>main( client ) ).\n  ENDMETHOD.\nENDCLASS.\n';
-  section('round 2026-10-09b: a view-less class\'s waiver for a rule it is not judged by is unjudged', () => {
+  section('a view-less class\'s waiver for a rule it is not judged by is unjudged', () => {
     const waiver = '" abap2ui5lint-disable-next-line unbound-public-attribute -- the views class binds it';
     const r = checkAbapSource(viewless(waiver), opts);
     assert(r.appWithoutView === true, 'the fixture is an app class without a view');
@@ -57,7 +66,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
       'a class on the frozen builder: judged by frozen-view-builder alone, the waiver is unjudged');
   });
 
-  section('round 2026-10-09b: SOURCE_RULES is every id checkSourceRules( ) emits', async () => {
+  section('SOURCE_RULES is every id checkSourceRules( ) emits', async () => {
     const fs = await import('node:fs');
     const { SOURCE_RULES } = await import('../../lib/abap-rules.mjs');
     const s = fs.readFileSync(new URL('../../lib/abap-rules.mjs', import.meta.url), 'utf8');
@@ -82,7 +91,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
 
   /* ── 2. linear ───────────────────────────────────────────────────────── */
 
-  section('round 2026-10-09b: many views, many unclosed calls, a long blank run - all linear', () => {
+  section('many views, many unclosed calls, a long blank run - all linear', () => {
     /* The unused-namespace stand-down counted a prefix's uses in the whole
      * source once per FINDING, and every document reports its own unused
      * declarations: 200 views with 40 unused prefixes each took 5.7 s. */
@@ -120,7 +129,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
     assert(run.ok, `a long blank run after the first word: linear (${run.small} ms -> ${run.big} ms)`);
   });
 
-  section('round 2026-10-09b: an unclosed call ends at its statement; a comment is not code', () => {
+  section('an unclosed call ends at its statement; a comment is not code', () => {
     const src = 'x = foo( a = 1.\ny = bar( b = 2 ).\n';
     const r = parenRegion(src, src.indexOf('('));
     assert(r.body === ' a = 1' && r.end === src.length, `the body stops at the period, the end still says "unclosed" (${JSON.stringify(r)})`);
@@ -148,7 +157,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
     + '    DATA(page) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->ele( `Page` ).\n'
     + `${main}    client->view_display( page->stringify( ) ).\n  ENDMETHOD.\n${helpers}ENDCLASS.\n`;
   const invalid = (src) => checkAbapSource(src, opts).findings.filter((x) => x.type === 'invalid-property-value').map((x) => x.value);
-  section('round 2026-10-09b: a literal is the value of its own method\'s variable', () => {
+  section('a literal is the value of its own method\'s variable', () => {
     const param = scoped('    DATA(type) = `Bogus`.\n    add( page = page type = mv_type ).\n',
       '  METHOD add.\n    page->tag( `Button` )->a( n = `type` v = type ).\n  ENDMETHOD.\n',
       '    METHODS add IMPORTING page TYPE REF TO z2ui5_cl_ui5_view_builder type TYPE string.\n');
@@ -170,7 +179,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
     assert(!prepareAbap(shadowed).docs.join('').includes('Bogus'), 'a local that shadows the attribute in another method is not the attribute');
   });
 
-  section('round 2026-10-09b: a template is resolved in its own method, and only whole', () => {
+  section('a template is resolved in its own method, and only whole', () => {
     const two = scoped('    DATA(expr) = |Emphasized|.\n    page->tag( `Button` )->a( n = `type` v = expr ).\n    other( page ).\n',
       '  METHOD other.\n    DATA(expr) = |Bogus|.\n    page->tag( `Button` )->a( n = `type` v = expr ).\n  ENDMETHOD.\n',
       '    METHODS other IMPORTING page TYPE REF TO z2ui5_cl_ui5_view_builder.\n');
@@ -186,5 +195,53 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
       + '    page->tag( `Link` )->a( n = `width` v = width ).\n', '');
     const doc = prepareAbap(partial).docs.join('');
     assert(!/width="/.test(doc), `a partly computable template leaves the attribute unresolved, not guessed (${doc.slice(-80)})`);
+  });
+
+  /* from the 2026-09-29 round (defects reported against the published 0.8.3):
+   * a waiver for a rule that did not run was called unused */
+  const DIRECTED = `CLASS zcl_review_directed DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES z2ui5_if_app.
+    DATA mv_text TYPE string.
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+CLASS zcl_review_directed IMPLEMENTATION.
+
+  METHOD z2ui5_if_app~main.
+
+    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
+    view->ele( n = \`View\` ns = \`mvc\`
+        )->a( n = \`xmlns\`     v = \`sap.m\`
+        )->a( n = \`xmlns:mvc\` v = \`sap.ui.core.mvc\`
+        )->ele( \`Page\`
+          )->tag( \`Button\`
+            )->a( n = \`text\` v = client->_bind( mv_text )
+            " abap2ui5lint-disable-next-line unknown-property -- a custom property a later release adds
+            )->a( n = \`colour\` v = \`red\`
+        )->end( ).
+    client->view_display( view->stringify( ) ).
+
+  ENDMETHOD.
+
+ENDCLASS.
+`;
+
+  section('a directive for a rule that did not run is unjudged, not unused', () => {
+    const unused = (o) => checkAbapSource(DIRECTED, { render: false, ...o }).findings.filter((x) => x.type === 'unused-directive');
+    assert(unused({}).length === 0, 'with every gate on, the directive waives its finding and is used');
+    assert(unused({ properties: false }).length === 0,
+      `--no-properties: the property walk never ran, so its waiver is not "unused" (${unused({ properties: false }).map((x) => x.value)})`);
+    assert(unused({ rules: { 'unknown-property': false } }).length === 0, 'nor with the rule switched off in the config');
+    assert(unused({ rules: { 'unknown-property': { exclude: ['zcl_'] } }, file: 'src/zcl_review_directed.clas.abap' }).length === 0,
+      'nor with the rule excluded for this file');
+    const fixed = DIRECTED.replace('`colour`', '`type`').replace('`red`', '`Emphasized`');
+    const dead = checkAbapSource(fixed, { render: false }).findings.filter((x) => x.type === 'unused-directive');
+    assert(dead.length === 1 && dead[0].value === 'unknown-property', `where the rule ran and found nothing, the directive IS unused (${dead.map((x) => x.value)})`);
+    const dir = tempDir('a2l-dir-');
+    fs.writeFileSync(path.join(dir, 'zcl_review_directed.clas.abap'), DIRECTED);
+    const cli = run([path.join(dir, 'zcl_review_directed.clas.abap'), '--no-properties', '--no-config', '--no-render']);
+    assert(cli.code === 0 && !/unused-directive/.test(cli.out), `and the CLI agrees (${cli.code}: ${cli.out.slice(0, 160)})`);
   });
 }

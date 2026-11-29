@@ -48,7 +48,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
   const types = (results) => results.find((r) => r.file.endsWith('zcl_pop.clas.abap')).findings
     .filter((x) => /^(?:unbound-public-attribute|unused-public-attribute|unused-directive)$/.test(x.type)).map((x) => x.type).sort().join();
 
-  section('corpus 2026-10-08: a waiver of the attribute rules is unjudged where the run reads the attribute', async () => {
+  section('a waiver of the attribute rules is unjudged where the run reads the attribute', async () => {
     const dir = tempDir('a2l-waiver-');
     const P = path.join(dir, 'zcl_pop.clas.abap');
     const C = path.join(dir, 'zcl_caller.clas.abap');
@@ -72,7 +72,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * enum-typed attributes were reported as values the gate cannot follow,
    * with every version finding on them placed on the control rather than on
    * the attribute. */
-  section('corpus 2026-10-08: a name written once with a string template resolves to it', () => {
+  section('a name written once with a string template resolves to it', () => {
     const app = (decl) => 'CLASS zcl_t DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA hyphenate TYPE abap_bool.\nENDCLASS.\n\n'
       + 'CLASS zcl_t IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
       + `${decl}\n`
@@ -107,7 +107,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * `DATA(line_break) = cl_abap_char_utilities=>newline`. None of them was
    * followed: the value was dropped, so neither the URL rules nor the
    * render gate saw what the view carries. */
-  section('corpus 2026-10-08: a CONSTANTS value resolves, plain, chained and in a BEGIN OF block', () => {
+  section('a CONSTANTS value resolves, plain, chained and in a BEGIN OF block', () => {
     const app = (decl, v) => 'CLASS zcl_k DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
       + `${decl}\n`
       + 'ENDCLASS.\n\nCLASS zcl_k IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
@@ -142,7 +142,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * runner) the fetch rejects whenever the network says so - after the
    * document's window, so view-gates failed app 180, 183, 184 or 185
    * depending on the run, with "TypeError: Failed to fetch". */
-  section.browser('corpus 2026-10-08: a fetch the network refuses is not a render error', async () => {
+  section.browser('a fetch the network refuses is not a render error', async () => {
     const dir = tempDir('a2l-fetch-');
     const file = path.join(dir, 'card.view.xml');
     fs.writeFileSync(file, '<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:w="sap.ui.integration.widgets">\n'
@@ -160,7 +160,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * picker's fireChange({ …, colorString }) was the box's, and an app
    * reading $parameters>/colorString on a ColorPicker - what the demo kit
    * sample does - was an unknown-event-parameter. */
-  section('corpus 2026-10-08: the generator reads a class\'s methods wherever the file writes them', () => {
+  section('the generator reads a class\'s methods wherever the file writes them', () => {
     const out = JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'generate-metadata.mjs'), '--parse',
       path.join(ROOT, 'test', 'fixtures', 'metadata', 'two-classes.js'), '--base', 'my/lib'], { encoding: 'utf8' })).controls;
     const params = (c) => Object.keys(out[c]?.events?.change?.params ?? {}).sort().join();
@@ -179,7 +179,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * sidecars record port after port that had to drop it. In an abap2UI5 view
    * the controller is the framework's, which defines no formatter: the view
    * does not load. Only the render gate said so. */
-  section('corpus 2026-10-08: a controller formatter in a class is an uncurated-formatter', () => {
+  section('a controller formatter in a class is an uncurated-formatter', () => {
     const app = (v) => 'CLASS zcl_f DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA weight TYPE string.\nENDCLASS.\n\n'
       + 'CLASS zcl_f IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
       + '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'

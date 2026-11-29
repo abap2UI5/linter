@@ -52,7 +52,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * an ESC in a property value went to the reviewer's terminal raw - an
    * escape SEQUENCE that clears, retitles or recolours it, or hides the line.
    * The stylish report and the annotations print it as a visible \xNN. */
-  section('audit 2026-10-08c: the stylish report prints no control character from the source', () => {
+  section('the stylish report prints no control character from the source', () => {
     const xml = '<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"><Button type="\u001b]0;pwned\u0007\u001b[2J\u009b31m‮" text="x"/></mvc:View>';
     const r = checkXmlSource(xml, { ...opts, file: 'esc.view.xml' });
     assert(r.findings.some((x) => x.type === 'invalid-property-value' && x.message.includes('\u001b')),
@@ -89,7 +89,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * of values, and abap-cloud-gui writes exactly that on a Button type and a
    * SWITCH of three literals on a MessageItem type: both were reported as a
    * value the gate cannot follow. Each branch is judged like a literal now. */
-  section('audit 2026-10-08c: a COND or SWITCH of literals is judged branch by branch', () => {
+  section('a COND or SWITCH of literals is judged branch by branch', () => {
     const app = (v, verb = 'v') => 'CLASS zcl_c DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\nENDCLASS.\n\nCLASS zcl_c IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
       + '    DATA(n) = 1.\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
       + '    view->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`\n'
@@ -152,7 +152,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
   const hits = (results, type) => results.find((r) => r.file.endsWith('zcl_pop.clas.abap')).findings
     .filter((x) => x.type === type).map((x) => x.member).sort().join();
 
-  section('audit 2026-10-08c: a PUBLIC attribute another class of the run reads is not unbound', async () => {
+  section('a PUBLIC attribute another class of the run reads is not unbound', async () => {
     const dir = tempDir('a2l-outside-');
     const P = path.join(dir, 'zcl_pop.clas.abap');
     const C = path.join(dir, 'zcl_caller.clas.abap');
@@ -219,7 +219,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
     + '  METHOD render_sub_app.\n    CALL METHOD mo_app->(`Z2UI5_IF_APP~MAIN`) EXPORTING client = client.\n'
     + '    client->view_display( mo_main_page->stringify( ) ).\n  ENDMETHOD.\nENDCLASS.\n';
 
-  section('audit 2026-10-08c: a builder handle stringified from an attribute in another method is skipped, not failed', async () => {
+  section('a builder handle stringified from an attribute in another method is skipped, not failed', async () => {
     const prep = prepareAbap(host);
     assert(prep.docs.length === 0 && prep.helperTokens > 0, `no document, and the calls outside the replay are counted (${prep.helperTokens})`);
     const dir = tempDir('a2l-host-');
@@ -236,7 +236,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
 
   /* ── 5. baseline shape, --stdin with a path ──────────────────────────── */
 
-  section('audit 2026-10-08c: a baseline that is null, a number or an array is refused by name', () => {
+  section('a baseline that is null, a number or an array is refused by name', () => {
     const dir = tempDir('a2l-blnull-');
     fs.copyFileSync(f('good.clas.abap'), path.join(dir, 'good.clas.abap'));
     for (const [text, got] of [['null', 'null'], ['5', 'number'], ['[]', 'an array'], ['"x"', 'string']]) {
@@ -247,7 +247,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
     }
   });
 
-  section('audit 2026-10-08c: --stdin refuses a path it would not read', () => {
+  section('--stdin refuses a path it would not read', () => {
     const dir = tempDir('a2l-stdinpath-');
     const src = fs.readFileSync(f('good.clas.abap'), 'utf8');
     fs.writeFileSync(path.join(dir, 'bad.view.xml'), '<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"><Buttonn/></mvc:View>');
@@ -264,7 +264,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * with no `.` or `,` behind them each one still searched - and the PUBLIC
    * attribute reader still sliced - to the end of the file: 20,000 took 3.5
    * seconds through checkAbapSource, 80,000 most of a minute. */
-  section('audit 2026-10-08c: declarations with no terminator behind them are read in linear time', () => {
+  section('declarations with no terminator behind them are read in linear time', () => {
     const body = (n) => Array.from({ length: n }, (_, i) => `    DATA t${i} TYPE TABLE OF string`).join('\n');
     const src = (n) => `CLASS zcl_x DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n${body(n)}\nENDCLASS.\nCLASS zcl_x IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n  ENDMETHOD.\nENDCLASS.\n`;
     const keyless = (text) => checkAbapSource(text, opts).findings.filter((x) => x.type === 'default-key-table');
@@ -289,7 +289,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * Page above it and the Panel beside it sap.ui.layout.form controls, both
    * "does not exist - typo?". And a prefix declared in one subtree counted
    * as declared in another, where the browser refuses the document. */
-  section('audit 2026-10-08c: an xmlns on an inner element binds that element and its subtree only', () => {
+  section('an xmlns on an inner element binds that element and its subtree only', () => {
     const view = '<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m">\n  <Page title="x">\n    <content>\n'
       + '      <f:SimpleForm xmlns:f="sap.ui.layout.form" xmlns="sap.ui.core"><f:content><Title text="t"/></f:content></f:SimpleForm>\n'
       + '      <Panel xmlns:l="sap.ui.layout"><l:Grid defaultSpan="XL1"/></Panel>\n'
@@ -307,7 +307,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
   /* `|sap-icon://status-{ code }|` already names its glyph at runtime and is
    * not judged; the backtick spelling of the same prefix was reported as the
    * glyph `status-`. */
-  section('audit 2026-10-08c: a sap-icon:// literal joined with && is a prefix, not a glyph', () => {
+  section('a sap-icon:// literal joined with && is a prefix, not a glyph', () => {
     const t = (src) => checkIcons(src).map((x) => `${x.type}:${x.value}`).join();
     assert(t('v = `sap-icon://status-` && lv_code') === '', 'a backtick prefix: silent');
     assert(t("v = 'sap-icon://status-' && lv_code") === '', 'a quoted one too');
@@ -322,7 +322,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * addStyleClass( ) and parses neither for a binding, so a brace in them
    * is no binding mistaken for text - and the fix (`t =`) wrote a
    * backslash into the id or the class token. */
-  section('audit 2026-10-08c: unescaped-text-in-attribute leaves id and class alone', () => {
+  section('unescaped-text-in-attribute leaves id and class alone', () => {
     const app = (n) => 'CLASS zcl_v DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_text TYPE string.\nENDCLASS.\n\n'
       + 'CLASS zcl_v IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    DATA(lv_css) = to_lower( mv_text ).\n'
       + '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
@@ -342,7 +342,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * text itself calls legitimate) went through XMLView.create and failed
    * with "XMLView's root node must be 'View'". The file name decides now,
    * and the sniff reads past the prolog and any prefix. */
-  section.browser('audit 2026-10-08c: a raw fragment file renders as a fragment, whatever its prolog or root', async () => {
+  section.browser('a raw fragment file renders as a fragment, whatever its prolog or root', async () => {
     const dir = tempDir('a2l-frag-');
     const body = '<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">\n  <Dialog title="x"><Text text="y"/></Dialog>\n</core:FragmentDefinition>\n';
     const files = {
@@ -371,7 +371,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * 'false') and then ran the gate anyway (the shell did not), and
    * `annotations: False` annotated. The lint step's own script, run under
    * bash against a stand-in cli.mjs that records its argv. */
-  section('audit 2026-10-08c: action.yml reads a boolean input the way its if: expressions do', () => {
+  section('action.yml reads a boolean input the way its if: expressions do', () => {
     const ROOT = path.join(FIX, '..', '..');
     const action = fs.readFileSync(path.join(ROOT, 'action.yml'), 'utf8');
     const lines = action.split('\n');
@@ -439,7 +439,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * on the text: an app's own `my_popup_display( xml = … )` was reported and
    * "fixed" into a call its signature refuses, and the wrong argument went
    * unseen as soon as it was not the first one. */
-  section('audit 2026-10-08c: the display-call rules read the client call, the argument wherever it stands', () => {
+  section('the display-call rules read the client call, the argument wherever it stands', () => {
     const mk = (stmt) => 'CLASS zcl_p DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
       + '    METHODS my_popup_display IMPORTING xml TYPE string.\n    METHODS my_popover_display IMPORTING val TYPE string by_id TYPE string.\nENDCLASS.\n'
       + 'CLASS zcl_p IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
@@ -469,7 +469,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * 'z2ui5/model/formatter' }"` and `formatter: 'Fmt.round2DP'` names the
    * same removed function and went unseen. And the expression form matched
    * `myFormatter.round2DP(` - a name that only ends in Formatter. */
-  section('audit 2026-10-08c: uncurated-formatter reads every alias of the curated module', () => {
+  section('uncurated-formatter reads every alias of the curated module', () => {
     const view = (req, text) => `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core"${req ? ` core:require="${req}"` : ''}>\n`
       + `  <Page title="x"><content><Text text="${text}"/></content></Page>\n</mvc:View>\n`;
     const hits = (req, text) => checkXmlSource(view(req, text), { ...opts, file: 'f.view.xml' }).findings
@@ -491,7 +491,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
    * numbers to DataType's Number( ) - were reported, `10.5` on an int was
    * not (Number.isInteger refuses it), and the empty value a LOOP variable
    * reconstructs to was reported as the author's. */
-  section('audit 2026-10-08c: an int, float or boolean value is judged the way DataType parses it', () => {
+  section('an int, float or boolean value is judged the way DataType parses it', () => {
     const view = (attrs) => `<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"><Page title="x"><content>${attrs}</content></Page></mvc:View>`;
     const bad = (attrs) => checkXmlSource(view(attrs), { ...opts, file: 'n.view.xml' }).findings
       .filter((x) => x.type === 'invalid-property-value').map((x) => `${x.member}=${x.value}`).join();
@@ -517,7 +517,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
   /* `|state-{ ls-row-state }|` in a LOOP reconstructs to the guess
    * `state-`; its tokens are the literal part of a class completed at
    * runtime, and `state-` was reported as a class nothing defines. */
-  section('audit 2026-10-08c: undefined-css-class leaves a class value the reconstruction guessed', () => {
+  section('undefined-css-class leaves a class value the reconstruction guessed', () => {
     const app = (cls) => 'CLASS zcl_k DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
       + '    TYPES: BEGIN OF ty_s, state TYPE string, text TYPE string, END OF ty_s.\n    DATA mt TYPE STANDARD TABLE OF ty_s WITH EMPTY KEY.\nENDCLASS.\n'
       + 'CLASS zcl_k IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'

@@ -283,7 +283,7 @@ section('report', async () => {
         'init: the file the linter writes is one the linter reads back');
       const raw = fs.readFileSync(written, 'utf8');
       // a directory with no node_modules holding this linter: the published
-      // schema of exactly this version (test/review/published-0.8.3-defects.mjs has
+      // schema of exactly this version (test/review/config-file.mjs has
       // the installed layouts)
       assert(/"\$schema": "https:\/\/unpkg\.com\/@abap2ui5\/linter@\d+\.\d+\.\d+\/data\/abap2ui5lint\.schema\.json"/.test(raw),
         'init: $schema points at the running version, not at main');
