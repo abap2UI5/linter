@@ -4,6 +4,21 @@
 
 ### Changed
 
+- **The reconstructor reads declarations and signatures through the shared
+  model.** `declarationElements( )` takes its statements and chained elements
+  from `lib/abap-model.mjs` instead of splitting statements itself, and the
+  value resolver takes every method's parameters and their DEFAULT values
+  from the model's signatures instead of a regex. The reconstructed views of
+  samples-controls (792 documents) and every finding are unchanged.
+
+### Fixed
+
+- **A DEFAULT no longer ends a method's parameter list in the shared model**
+  (`signature( )`, `resolve( )`): `IMPORTING a TYPE string DEFAULT \`x\` b
+  TYPE i` has two parameters, and each carries its `default`. And a
+  parameter called `type` no longer turns the name of the type before it
+  into a parameter (`page TYPE REF TO zcl_x type TYPE string`).
+
 - **`npm test` runs the suite on every core.** `test/parallel.mjs` runs
   `test/run.mjs` as one shard per core (section k in shard k mod n) and runs
   the two suite-wide gates - every rule fires somewhere, every message is

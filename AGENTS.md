@@ -53,7 +53,7 @@ npm run test:static               # the suite WITHOUT the render gate and withou
                                   # half the time. Needs no playwright install - the loop
                                   # for rule and reconstructor work (test/static.mjs;
                                   # -- --test-name-pattern=fix narrows it)
-npm test                          # test/parallel.mjs: test/run.mjs (node:test, ~650 isolated
+npm test                          # test/parallel.mjs: test/run.mjs (node:test, over 1000 assertions in ~650 isolated
                                   # sections in test/sections/ + test/review/) split over one
                                   # process per core; the suite-wide gates (rule coverage,
                                   # message budget) run over the union. A few of them:
