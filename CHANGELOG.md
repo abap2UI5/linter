@@ -18,16 +18,8 @@
   value resolver takes every method's parameters, their DEFAULT values and
   every method's local variables from the model instead of regexes of its
   own. `scripts/corpus-snapshot.mjs` is the measurement: every reconstructed
-  document and finding of a corpus in one file, to compare two checkouts. The reconstructed views of
-  samples-controls (792 documents) and every finding are unchanged.
-
-### Fixed
-
-- **A DEFAULT no longer ends a method's parameter list in the shared model**
-  (`signature( )`, `resolve( )`): `IMPORTING a TYPE string DEFAULT \`x\` b
-  TYPE i` has two parameters, and each carries its `default`. And a
-  parameter called `type` no longer turns the name of the type before it
-  into a parameter (`page TYPE REF TO zcl_x type TYPE string`).
+  document and finding of a corpus in one file, to compare two checkouts.
+  The reconstructed views of samples-controls (792 documents) and every finding are unchanged.
 
 - **`npm test` runs the suite on every core.** `test/parallel.mjs` runs
   `test/run.mjs` as one shard per core (section k in shard k mod n) and runs
@@ -107,6 +99,14 @@
   assistant without any setup, asked for a todo app, wrote it beside
   `z2ui5_cl_xml_view`, `_bind_edit` and `view_model_update`, and every other
   name of that code already had a rule.
+
+### Fixed
+
+- **A DEFAULT no longer ends a method's parameter list in the shared model**
+  (`signature( )`, `resolve( )`): `IMPORTING a TYPE string DEFAULT \`x\` b
+  TYPE i` has two parameters, and each carries its `default`. And a
+  parameter called `type` no longer turns the name of the type before it
+  into a parameter (`page TYPE REF TO zcl_x type TYPE string`).
 
 ## 0.13.1 - 2026-11-27
 
