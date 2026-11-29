@@ -42,6 +42,14 @@ enum or date property (`"" is of type string, expected sap.m.AvatarShape`).
 Now: unseeded tables are empty for the renderer and a declared row in the
 shape, the same split the scalars already had.
 
+**A change to the reconstructor or the shared model that is meant to change
+nothing is held to that.** `node scripts/corpus-snapshot.mjs <corpus> <file>`
+writes every reconstructed document and every finding of a corpus to one
+file; taken from `main` (`--linter <worktree>`) and from the change, the two
+must be byte-identical. That is how `declarationElements( )`, the resolver's
+signatures and its locals moved onto `lib/abap-model.mjs` - and it is the
+measurement for the rest of the reconstructor's own regex readers.
+
 **Measure a new rule against the samples-controls corpus before shipping it.**
 `node cli.mjs /path/to/samples-controls/src --no-render --json` over its ports
 (the count lives in that repo's generated `STATUS.md`, never here), diffed per

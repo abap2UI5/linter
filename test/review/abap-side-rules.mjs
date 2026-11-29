@@ -60,12 +60,12 @@ export default async function ({ section, assert, checkAbapSource }) {
   const of = (src, type) => judge(src).filter((x) => x.type === type);
   const fixed = (src, type = null) => applyFixes(src, judge(src).filter((x) => x.fixes?.length && (!type || x.type === type))).output;
 
-  section('round 2026-10-12: the frame these sections ask in is clean', () => {
+  section('ABAP-side rules: the frame these sections ask in is clean', () => {
     const noise = judge(app()).map((x) => x.type);
     assert(noise.length === 0, `the frame reports nothing on its own (${noise.join(', ') || 'none'})`);
   });
 
-  section('round 2026-10-12: the brace rules read a <style> tag with attributes, in any case', () => {
+  section('the brace rules read a <style> tag with attributes, in any case', () => {
     // the old failure: both rules matched the literal `<style>` and nothing else,
     // so a sheet opened with `<style type="text/css">` was never judged
     const typed = app({ core: true, chain: html('`<style type="text/css">.myBox { color: red; }</style>`') });
@@ -101,7 +101,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(of(app({ core: true, chain: html('`<style>.a { color: red; }</style>`') }), 'unescaped-brace-in-style').length === 1, 'literal braces with v = are still reported');
   });
 
-  section('round 2026-10-12: hardcoded-binding-path stands down inside a <style> value and on an escaped brace', () => {
+  section('hardcoded-binding-path stands down inside a <style> value and on an escaped brace', () => {
     // the old failure: `\{/* brand */` in a core:HTML content was a path
     const sheet = app({ core: true, chain: html('`<style>.myBox \\{/* brand */ color: red; \\}</style>`') });
     assert(of(sheet, 'hardcoded-binding-path').length === 0, 'a CSS comment after an escaped brace inside a <style> value is not a path');
@@ -114,7 +114,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(fixed(path, 'hardcoded-binding-path').includes('v = client->_bind( name )'), 'and rewritten to the derived binding');
   });
 
-  section('round 2026-10-12: redundant-serializable keeps a line that carries a comment', () => {
+  section('redundant-serializable keeps a line that carries a comment', () => {
     // the old failure: the `[ \t]*` before the line break matched the comment
     // blanked in the scrubbed copy, and --fix deleted comment and all
     const kept = app({ pub: '    INTERFACES if_serializable_object. " keep: the draft needs it\n' });
@@ -129,7 +129,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(of(out, 'redundant-serializable').length === 0, 'and the fixed class is silent');
   });
 
-  section('round 2026-10-12: a moved declaration lands directly under the target section\'s last line', () => {
+  section('a moved declaration lands directly under the target section\'s last line', () => {
     // the old failure: the insertion point was the line start of the NEXT
     // section header, i.e. below the blank line closing the target section
     const bound = app({
@@ -157,7 +157,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(intoEmpty.includes('  PROTECTED SECTION.\n    DATA client TYPE REF TO z2ui5_if_client.\n'), 'an empty target section takes the line directly under its header');
   });
 
-  section('round 2026-10-12: one boolean type list - boole_d and xsdboolean are booleans to every rule', () => {
+  section('one boolean type list - boole_d and xsdboolean are booleans to every rule', () => {
     // the old failure: abap-rules.mjs's BOOL_TYPE lacked boole_d and xsdboolean,
     // so a `visible = mv_flag` with a boole_d flag was not an unconverted boolean
     for (const t of ['boole_d', 'xsdboolean']) assert(new RegExp(`\\b${t}\\b`).test(BOOLEAN_TYPES), `${t} is in the shared list`);
@@ -179,7 +179,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(li.length === 1 && li[0].member === 'mv_flag' && li[0].fixes?.length === 1, `an xsdboolean asked IS INITIAL is reported with its fix (${li.length})`);
   });
 
-  section('round 2026-10-12: duplicate-for-iterator folds case', () => {
+  section('duplicate-for-iterator folds case', () => {
     // the old failure: `FOR i` and `FOR I` were two names, and the downport's
     // two `DATA i TYPE i` collided unreported
     const twice = app({
@@ -192,7 +192,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(of(distinct, 'duplicate-for-iterator').length === 0, 'two different names are two iterators');
   });
 
-  section('round 2026-10-12: binding-to-local judges the root of a component path', () => {
+  section('binding-to-local judges the root of a component path', () => {
     // the old failure: the name had to end at a blank or `)`, so `ls_local-field`
     // matched nothing and the binding to a method-local structure passed
     const local = app({
@@ -249,7 +249,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(of(local, 'binding-to-local').map((x) => x.member).join() === 'val', 'val = val binds the local named val');
   });
 
-  section('round 2026-10-12: every rule that rewrites under --fix is listed in FIXABLE, and says so', () => {
+  section('every rule that rewrites under --fix is listed in FIXABLE, and says so', () => {
     const late = ['unknown-view-slot', 'invalid-frontend-action', 'association-unknown-id', 'unknown-source-property'];
     for (const id of late) assert(FIXABLE.includes(id) && RULE_DOCS[id].fixNote, `${id} is fixable and documents its fix`);
 
@@ -291,7 +291,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(fixed(source, 'unknown-source-property').includes('${$source>/text}'), 'the $source> segment is rewritten');
   });
 
-  section('round 2026-10-12: the memoized scans decide as before', () => {
+  section('the memoized scans decide as before', () => {
     // navigation-lost-on-rebuild (c): the field's literals name a page - read
     // once per field now, asked by every wire
     const nav = app({

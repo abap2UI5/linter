@@ -42,7 +42,7 @@ export default async function ({ section, assert, checkFiles, checkAbapSource, c
   const of = (src, type) => checkAbapSource(src, opts).findings.filter((x) => x.type === type);
   const fixed = (src, type) => applyFixes(src, of(src, type)).output;
 
-  section('round 2026-10-01: a pooled property gate returns the sequential results, in file order', async () => {
+  section('a pooled property gate returns the sequential results, in file order', async () => {
     // enough files for the pool to start threads (one per 64): the fixtures, twice over
     const own = fs.readdirSync(FIXTURES).filter((f) => /\.(clas\.abap|view\.xml|fragment\.xml)$/.test(f)).map((f) => path.join(FIXTURES, f));
     const files = [...own, ...own].slice(0, 140);
@@ -58,7 +58,7 @@ export default async function ({ section, assert, checkFiles, checkAbapSource, c
     assert(odd.length === 130, 'a function among the options runs sequentially instead of throwing');
   });
 
-  section('round 2026-10-01: unknown-message-box-type - a type the server does not know, and the letter fix', () => {
+  section('unknown-message-box-type - a type the server does not know, and the letter fix', () => {
     const src = app({ main: '    client->message_box_display( text = `x` type = `E` ).\n'
       + '    client->message_box_display( text = `y` type = `fatal` ).\n'
       + '    client->message_box_display( text = `z` type = `Warning` ).\n'
@@ -70,7 +70,7 @@ export default async function ({ section, assert, checkFiles, checkAbapSource, c
     assert(out.includes('type = `error` )') && of(out, 'unknown-message-box-type').length === 1, '--fix writes the box type; the word stays reported');
   });
 
-  section('round 2026-10-01: bind-path-as-value - a bare path as the whole value, and the fix to a binding', () => {
+  section('bind-path-as-value - a bare path as the whole value, and the fix to a binding', () => {
     const src = app({ chain: '          )->tag( `Text` )->a( n = `text` v = client->_bind_path( mv_text )\n'
       + '          )->tag( `Input` )->a( n = `value` v = client->_bind( val = mv_text path = abap_true )\n'
       + '          )->tag( `Text` )->a( n = `text` t = client->_bind_path( mv_text )\n'
@@ -82,7 +82,7 @@ export default async function ({ section, assert, checkFiles, checkAbapSource, c
     assert(of(out, 'bind-path-as-value').length === 0 && out.includes('t = client->_bind_path( mv_text )'), 'and the text parameter and the template are left alone');
   });
 
-  section('round 2026-10-01: html-content-not-markup - text where sap.ui.core.HTML wants a tag', () => {
+  section('html-content-not-markup - text where sap.ui.core.HTML wants a tag', () => {
     const src = app({ chain: '          )->tag( n = `HTML` ns = `core` )->a( n = `content` v = `Welcome back`\n'
       + '          )->tag( n = `HTML` ns = `core` )->a( n = `content` v = `  <div>fine</div>`\n'
       + '          )->tag( n = `HTML` ns = `core` )->a( n = `content` v = `Total: <b>3</b>`\n'
@@ -96,7 +96,7 @@ export default async function ({ section, assert, checkFiles, checkAbapSource, c
     assert(x.length === 1 && applyFixes(xml, x).output.includes('content="&lt;span&gt;Welcome back&lt;/span&gt;"'), 'in a raw view the fix writes the entities');
   });
 
-  section('round 2026-10-01: raw-javascript-to-frontend - an inline handler in markup and a javascript: URL', () => {
+  section('raw-javascript-to-frontend - an inline handler in markup and a javascript: URL', () => {
     const src = app({ chain: '          )->tag( n = `HTML` ns = `core` )->a( n = `content` v = `<div onclick="go()">x</div>`\n'
       + '          )->tag( n = `HTML` ns = `core` )->a( n = `content` v = `<p>prose about onclick= handlers</p>`\n'
       + '          )->tag( `Link` )->a( n = `text` v = `go` )->a( n = `href` v = `javascript:void(0)`\n'
@@ -107,7 +107,7 @@ export default async function ({ section, assert, checkFiles, checkAbapSource, c
     assert(!checkXmlSource(xml, opts).findings.some((f) => f.type === 'raw-javascript-to-frontend'), 'a raw view is out of scope, as for the other view shapes');
   });
 
-  section('round 2026-10-01: navigation-lost-on-rebuild - a bound field names the page a handler navigated to', () => {
+  section('navigation-lost-on-rebuild - a bound field names the page a handler navigated to', () => {
     const view = '          )->ele( `NavContainer` )->a( n = `id` v = `nav` )->a( n = `initialPage` v = `p1`\n'
       + '            )->tag( `Page` )->a( n = `id` v = `p1`\n'
       + '            )->tag( `Page` )->a( n = `id` v = `p2`\n'
@@ -132,7 +132,7 @@ export default async function ({ section, assert, checkFiles, checkAbapSource, c
     assert(noSnapshot.some((f) => f.type === NAV), 'it needs no metadata: still judged with the property gate off');
   });
 
-  section('round 2026-10-01: the new fixes - abapdoc-html-tag, control-call-arg-kind, duplicate-property', () => {
+  section('the new fixes - abapdoc-html-tag, control-call-arg-kind, duplicate-property', () => {
     const doc = app({ defs: '    "! Returns the <name> of <em>the</em> row\n    METHODS x.\n', methods: '  METHOD x.\n  ENDMETHOD.\n' });
     const tag = of(doc, 'abapdoc-html-tag');
     assert(tag.length === 1 && tag[0].fixes?.length === 2, `one finding, two bracket edits (${tag.length})`);

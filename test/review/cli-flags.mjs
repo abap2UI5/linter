@@ -40,7 +40,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
    * control called `--no-render` and ran the render gate the user had just
    * switched off, `--sarif-out --json` wrote a file literally named `--json`
    * and printed the stylish report. */
-  section('round 2026-10-12: a value flag refuses the next option as its value', () => {
+  section('a value flag refuses the next option as its value', () => {
     const dir = corpus('a2l-flagvalue-');
     for (const [flag, next] of [['--allow', '--no-render'], ['--sarif-out', '--json'], ['--baseline', '--update-baseline'],
       ['--config', '--no-render'], ['--stdin-filename', '--stdin'], ['--badge', '--no-render'], ['--format', '-v']]) {
@@ -61,7 +61,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
    * deleted, or moved under `ignore` - was green: no stale entry reported
    * (exit 0), --update-baseline kept the entries, and a named baseline that
    * was not there was no error. */
-  section('round 2026-10-12: the baseline has its say when the walk collects nothing', () => {
+  section('the baseline has its say when the walk collects nothing', () => {
     const dir = corpus('a2l-emptybase-');
     const bl = path.join(dir, 'abap2ui5lint-baseline.json');
     assert(run(['src', ...base, '--baseline', bl, '--update-baseline'], dir).code === 0 && entriesOf(bl).length > 0,
@@ -101,7 +101,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
   /* The update returned right after writing its file, so a --json-out,
    * --sarif-out or badge beside it was never written - and the Action always
    * adds --json-out for its outputs, which then stayed empty, silently. */
-  section('round 2026-10-12: --update-baseline refuses the outputs it would leave unwritten', () => {
+  section('--update-baseline refuses the outputs it would leave unwritten', () => {
     const dir = corpus('a2l-updateout-');
     for (const [flag, file] of [['--json-out', 'o/r.json'], ['--sarif-out', 'o/r.sarif'], ['--badge', 'o/b.json'], ['--badge-corpus', 'o/c.json']]) {
       const r = run(['src', ...base, '--update-baseline', flag, file], dir);
@@ -120,7 +120,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
   /* `--update-baseline` without `--baseline` wrote abap2ui5lint-baseline.json
    * and no later run looked for it: the file sat there and every run kept
    * reporting the debt it had just frozen. */
-  section('round 2026-10-12: abap2ui5lint-baseline.json is read where --update-baseline put it', () => {
+  section('abap2ui5lint-baseline.json is read where --update-baseline put it', () => {
     const dir = corpus('a2l-defaultbase-');
     const before = run(['src', ...base], dir);
     assert(before.code === 1, `the corpus has findings (exit ${before.code})`);
@@ -173,7 +173,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
 
   /* A baseline entry is keyed on the file's path; an update over a source
    * called <stdin> wrote `<stdin>|...` entries no later run can match. */
-  section('round 2026-10-12: --stdin --update-baseline needs --stdin-filename', () => {
+  section('--stdin --update-baseline needs --stdin-filename', () => {
     const dir = tempDir('a2l-stdinbase-');
     const src = fs.readFileSync(f('abaprules.clas.abap'), 'utf8');
     const bl = path.join(dir, 'bl.json');
@@ -190,7 +190,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
   /* The horizon covers the versions AFTER the target and up to itself; equal
    * to the target that range is empty, and the check (`!withinUi5Floor(ui5,
    * horizon)`) let equality through - a run that reported nothing, silently. */
-  section('round 2026-10-12: a deprecation horizon equal to the target is refused like one below it', () => {
+  section('a deprecation horizon equal to the target is refused like one below it', () => {
     const dir = corpus('a2l-horizoneq-');
     const equal = run(['src', ...base, '--ui5', '1.136', '--deprecated-at', '1.136'], dir);
     assert(equal.code === 2 && /deprecatedAt 1\.136 is equal to the ui5 target 1\.136/.test(equal.err) && /has to lie past the target/.test(equal.err),
@@ -207,7 +207,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
 
   /* ── 7. --no-config --config ─────────────────────────────────────────── */
 
-  section('round 2026-10-12: --no-config beside --config <file> is refused', () => {
+  section('--no-config beside --config <file> is refused', () => {
     const dir = corpus('a2l-noconfig-');
     const cfg = path.join(dir, 'abap2ui5lint.json');
     fs.writeFileSync(cfg, '{ "failOn": "never" }');
@@ -221,7 +221,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
 
   /* lib/config.mjs refuses a `badge` list naming one kind twice; the flags
    * accepted it and wrote the same badge to two files. */
-  section('round 2026-10-12: --badge twice on the command line is refused like in the config', () => {
+  section('--badge twice on the command line is refused like in the config', () => {
     const dir = corpus('a2l-badgetwice-');
     for (const flag of ['--badge', '--badge-corpus']) {
       const r = run(['src', ...base, flag, 'a.json', flag, 'b.json'], dir);
@@ -236,7 +236,7 @@ export default function ({ section, assert, f, FIX, tempDir }) {
 
   /* ── 9. flags with nothing to act on ─────────────────────────────────── */
 
-  section('round 2026-10-12: --cache-location without --cache and --stdin-filename without --stdin are refused', () => {
+  section('--cache-location without --cache and --stdin-filename without --stdin are refused', () => {
     const dir = corpus('a2l-noop-');
     const loc = run(['src', ...base, '--cache-location', 'c.json'], dir);
     assert(loc.code === 2 && /--cache-location has no effect without --cache/.test(loc.err), `--cache-location alone: exit 2 (exit ${loc.code}: ${loc.err.trim()})`);
@@ -248,5 +248,32 @@ export default function ({ section, assert, f, FIX, tempDir }) {
     assert(cfg.code !== 2 && fs.existsSync(path.join(dir, 'd.json')), `with "cache": true in the config it is accepted (exit ${cfg.code}: ${cfg.err.trim()})`);
     const name = run(['src', ...base, '--stdin-filename', 'x.clas.abap'], dir);
     assert(name.code === 2 && /--stdin-filename has no effect without --stdin/.test(name.err), `--stdin-filename alone: exit 2 (exit ${name.code}: ${name.err.trim()})`);
+  });
+
+  /* ── --advisory and --max-warnings (the 2026-10-08 plumbing audit) ───── */
+
+  section('--advisory exits 0 under --max-warnings', () => {
+    const dir = tempDir('a2ui5-audit-adv-');
+    fs.writeFileSync(path.join(dir, 'x.clas.abap'), 'CLASS zcl_x DEFINITION PUBLIC.  \nENDCLASS.\nCLASS zcl_x IMPLEMENTATION.\nENDCLASS.\n');
+    const ARGS = ['x.clas.abap', '--no-render', '--no-config', '--all-classes', '--max-warnings', '0'];
+    const capped = run(ARGS, dir);
+    assert(capped.code === 1 && /exceed --max-warnings 0/.test(capped.err), `over the cap fails (exit ${capped.code})`);
+    const adv = run([...ARGS, '--advisory'], dir);
+    assert(adv.code === 0 && /exceed --max-warnings 0 \(not failing/.test(adv.err), `--advisory: still said, exit 0 (exit ${adv.code}: ${adv.err.trim()})`);
+    const never = run([...ARGS, '--fail-on', 'never'], dir);
+    assert(never.code === 0, `--fail-on never: exit 0 (${never.code})`);
+  });
+
+  /* ── count flags take digits (the 2026-10-08 audit, second read) ─────── */
+
+  section('--max-warnings, --jobs and --render-pages take digits only', () => {
+    const dir = tempDir('a2l-countflags-');
+    fs.copyFileSync(f('good.clas.abap'), path.join(dir, 'good.clas.abap'));
+    for (const [flag, value] of [['--max-warnings', ''], ['--max-warnings', ' '], ['--jobs', '0x2'], ['--render-pages', '1e1']]) {
+      const r = run(['good.clas.abap', '--no-render', '--no-config', flag, value], dir);
+      assert(r.code === 2 && /takes a (non-negative|positive) integer/.test(r.err), `${flag} '${value}' is refused (exit ${r.code})`);
+    }
+    const ok = run(['good.clas.abap', '--no-render', '--no-config', '--max-warnings', '0', '--jobs', '2'], dir);
+    assert(ok.code === 0, `plain digits still work (exit ${ok.code}: ${ok.err.trim()})`);
   });
 }

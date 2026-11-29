@@ -326,4 +326,23 @@ ENDCLASS.
     assert(of(wrap('  PUBLIC SECTION.\n    METHODS run.', '    SELECT * FROM scarr\n      INTO CORRESPONDING FIELDS\n      OF TABLE @DATA( lt_c ).'), 'into-corresponding-inline-decl')[0]?.member === 'lt_c',
       'the phrase is found across line breaks');
   });
+
+  // from the 2026-09-29 round (defects reported against the published 0.8.3)
+  section('WALK_ONLY_RULES is every id the property walk alone emits', async () => {
+    const { WALK_ONLY_RULES } = await import('../../lib/properties.mjs');
+    const lib = path.join(FIX, '..', '..', 'lib');
+    const emitted = (file) => new Set([...fs.readFileSync(path.join(lib, file), 'utf8').matchAll(/type: '([a-z0-9-]+)'/g)].map((m) => m[1]));
+    const walk = emitted('properties.mjs');
+    /* the rules of scope 'node' (lib/rules/) are run by the walk and nowhere
+     * else - they report without a `type:` literal, runRule( ) gives it */
+    const { UNIT_RULES } = await import('../../lib/rules/index.mjs');
+    for (const rule of UNIT_RULES) if (rule.scope === 'node' || rule.scope === 'document') walk.add(rule.id);
+    // run by check.mjs, on a raw view, only inside the property gate
+    walk.add('xml-indentation');
+    const elsewhere = new Set(fs.readdirSync(lib).filter((n) => n.endsWith('.mjs') && !['properties.mjs', 'findings.mjs', 'rule-docs.mjs'].includes(n))
+      .flatMap((n) => [...emitted(n)]));
+    const expected = [...walk].filter((id) => !elsewhere.has(id)).sort();
+    assert(JSON.stringify([...WALK_ONLY_RULES].sort()) === JSON.stringify(expected),
+      `the list matches the emit sites (missing: ${expected.filter((id) => !WALK_ONLY_RULES.has(id)).join(', ') || 'none'}; extra: ${[...WALK_ONLY_RULES].filter((id) => !expected.includes(id)).join(', ') || 'none'})`);
+  });
 }

@@ -38,7 +38,7 @@ export default async function ({ section, assert, checkAbapSource }) {
   const NAV = 'missing-on-navigated-branch';
   const REDISPLAY = 'missing-view-display-on-navigated';
 
-  section('round 2026-09-30: missing-on-navigated-branch --fix puts the arm behind the event arms of a class that calls other apps', () => {
+  section('missing-on-navigated-branch --fix puts the arm behind the event arms of a class that calls other apps', () => {
     const src = app('    IF client->check_on_init( ).\n      client->view_display( render( ) ).\n'
       + '    ELSEIF client->check_on_event( `POPUP` ).\n' + CALL
       + '    ELSEIF client->check_on_event( `POPUP_TRUE` ).\n      mv_text = `confirmed`.\n    ENDIF.\n');
@@ -61,7 +61,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(e.length === 1 && !e[0].fixes, 'a chain ending in ELSE, in a class that calls other apps: reported, no fix');
   });
 
-  section('round 2026-09-30: missing-on-navigated-branch --fix does not copy a display of a variable the init branch declares', () => {
+  section('missing-on-navigated-branch --fix does not copy a display of a variable the init branch declares', () => {
     const src = app('    IF client->check_on_init( ).\n'
       + '      DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
       + '      view->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->ele( `Page` )->tag( `Button` )->a( n = `text` v = client->_bind( mv_text ) )->a( n = `press` v = client->_event( `GO` ) )->end( ).\n'
@@ -74,7 +74,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(of(helper, NAV)[0]?.fixes?.length === 1, 'a local the display does not read does not block the fix');
   });
 
-  section('round 2026-09-30: missing-view-display-on-navigated reads a negated guard as a guard', () => {
+  section('missing-view-display-on-navigated reads a negated guard as a guard', () => {
     const guard = (after) => app('    IF client->check_on_init( ).\n      client->view_display( render( ) ).\n    ELSE.\n      on_after( ).\n    ENDIF.\n',
       { defs: '    METHODS on_after.\n', methods: '  METHOD on_after.\n    IF client->check_on_navigated( ) = abap_false.\n      RETURN.\n    ENDIF.\n' + after + '  ENDMETHOD.\n' });
     const shown = guard('    TRY.\n        mv_text = `back`.\n        client->view_display( render( ) ).\n      CATCH cx_root.\n    ENDTRY.\n');
@@ -103,5 +103,25 @@ export default async function ({ section, assert, checkAbapSource }) {
     const missingOwn = app('    IF client->check_on_init( ).\n      client->view_display( render( ) ).\n    ELSEIF client->check_on_navigated( ).\n      CALL METHOD note.\n    ENDIF.\n',
       { defs: '    METHODS note.\n', methods: '  METHOD note.\n    mv_text = `back`.\n  ENDMETHOD.\n' });
     assert(of(missingOwn, REDISPLAY).length === 1, 'nor is a CALL METHOD of an own method that displays nothing');
+  });
+
+  // ------------------------------------------------ missing-on-navigated-branch
+  // from the 2026-09-27 round (linter 0.8.0 over the abap2UI5 corpora)
+
+  section('missing-on-navigated-branch: a sub-app that builds into its parent\'s view displays nothing, whatever its method is called', () => {
+    /* samples apps 105 and 112: the parent hands over a builder handle and
+     * displays; the sub-app's own `view_display( )` only builds into it. */
+    const sub = (display) => 'CLASS zcl_review_sub0927 DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
+      + '    DATA view_parent TYPE REF TO z2ui5_cl_ui5_view_builder.\n    DATA mv_text TYPE string.\n    METHODS view_display.\n'
+      + '  PROTECTED SECTION.\n    DATA client TYPE REF TO z2ui5_if_client.\n  PRIVATE SECTION.\nENDCLASS.\n\n'
+      + 'CLASS zcl_review_sub0927 IMPLEMENTATION.\n\n  METHOD view_display.\n'
+      + '    view_parent->tag( `Input` )->a( n = `value` v = client->_bind( mv_text ) ).\n'
+      + display
+      + '  ENDMETHOD.\n\n  METHOD z2ui5_if_app~main.\n    me->client = client.\n'
+      + '    IF client->check_on_init( ).\n      view_display( ).\n    ENDIF.\n  ENDMETHOD.\n\nENDCLASS.\n';
+    const quiet = of(sub(''), 'missing-on-navigated-branch');
+    assert(quiet.length === 0, `a method named view_display( ) is not client->view_display( ) (${quiet.length})`);
+    const own = sub('    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n    view->ele( `Page` ).\n    client->view_display( view->stringify( ) ).\n');
+    assert(of(own, 'missing-on-navigated-branch').length === 1, 'the same app displaying its own view still needs the branch');
   });
 }

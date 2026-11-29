@@ -46,19 +46,22 @@ table below says, not here.
 ```bash
 npm ci
 npx playwright install chromium   # BEFORE npm test - the first test uses the render gate
-npm run check                     # npm test + the github-app dry run: the two CI
-                                  # jobs a pull request has to pass on a plain checkout
+npm run check                     # npm test + every generated file in sync: what a
+                                  # pull request has to pass on a plain checkout
 npm run test:static               # the suite WITHOUT the render gate and without a browser:
                                   # every section not written `section.browser( )`, about
                                   # half the time. Needs no playwright install - the loop
                                   # for rule and reconstructor work (test/static.mjs;
                                   # -- --test-name-pattern=fix narrows it)
-npm test                          # node --test test/run.mjs: node:test, over 1000 assertions
-                                  # in ~500 isolated sections (test/sections/ + test/review/,
-                                  # loaded at the end). One of them:
-                                  #   node --test-name-pattern=fix test/run.mjs
-npm run generate-schema           # after adding a rule - the test gates the drift
-npm run generate-rules-page       # ditto: site/index.html, the published reference
+npm test                          # test/parallel.mjs: test/run.mjs (node:test, over 1000 assertions in ~650 isolated
+                                  # sections in test/sections/ + test/review/) split over one
+                                  # process per core; the suite-wide gates (rule coverage,
+                                  # message budget) run over the union. A few of them:
+                                  #   npm test -- --test-name-pattern=fix
+                                  # all in one process: node --test test/run.mjs
+npm run generate                  # after adding a rule: every offline generator (schema,
+                                  # rule page, rule map, sets, compat, peer range);
+                                  # -- --check writes nothing. npm test gates the drift
 npm run sync-portable-profile     # data/portable-v1.json - abap2UI5/protocol's portable
                                   # profile, copied verbatim (-- --local <protocol checkout>,
                                   # -- --check compares only); npm test pins its hash
@@ -101,13 +104,11 @@ so the rest keeps running in the static half. CI
 
 `npm run check` is the entry point CONVENTIONS section 3 asks every repository
 for, and it names what it leaves out: `codeql`, the `action` job (it runs the
-composite action, which does its own `npm ci` into a separate tree) and
+composite action, which does its own `npm ci` into a separate tree),
 `package` (an `npm audit` of the published dependency set plus a tarball
-export check — both facts about a *publish*, not about a checkout). Everything
-else a pull request must pass is in it. It ran `node cli.mjs` until
-2026-08-28, which lints `src` — a directory this repository does not have, so
-the one command an outside developer types first answered `no such file or
-directory`.
+export check — both facts about a *publish*, not about a checkout) and the
+github-app dry run, which is `experimental/` and never blocks. Everything
+else a pull request must pass is in it.
 
 Changing a **severity, a finding type or the reconstructor** additionally
 needs the consumers checked — `.github/workflows/downstream.yml` does that on
@@ -141,20 +142,22 @@ true` when it fixes, `message( finding )` and `check( context )`;
 plus one import line each in `lib/rules/index.mjs` and `lib/rules/cards.mjs`.
 The card is apart so that `./check` bundles none of its prose (#188).
 Severities, `describe( )`, `RULE_DOCS`, `FIXABLE`, `OPT_IN`, `SOURCE_RULES` and
-the rule page read them from there. The scope says where it runs: `'class'`
-for every class (`context.model`, `lib/abap-model.mjs`: tokens, statements,
-sections, methods, attributes, `resolve( name, offset )` - rather than regular
-expressions of its own), `'app'` at its place in `checkAbapRules( )`, `'node'`
-once per view node inside the property walk (the node, its control and
-metadata, the control it sits in; metadata readers are `lib/ui5-meta.mjs`,
-binding-value readers `lib/binding-paths.mjs`),
-`'document'` once per view document after the walk (its root; what the tree
-declares, uses and links is read once by `documentFacts( )` in
-`lib/view-document.mjs`), `'tree'` by the reconstructor while it builds the
-view tree (`lib/reconstruct.mjs`), `'directive'` once per `abap2ui5lint-`
-directive of a source (`applyDirectives( )`). An `'app'`, `'node'`,
-`'document'`, `'tree'` or `'directive'` rule is called with `runRule( )` at
-that place.
+the rule page read them from there. The scope says where it runs. Three are
+**dispatched** - the rule is found in the registry, nothing else names it:
+`'class'` for every class (`context.model`, `lib/abap-model.mjs`: tokens,
+statements, sections, methods, attributes, `resolve( name, offset )` - rather
+than regular expressions of its own), `'app'` once per app class over the
+lazy facts of `appFacts( )` in `lib/abap-rules.mjs` (a rule destructures what
+it reads; a new fact is added there once, never as a second meaning of an
+existing name), `'document'` once per view document after the walk. The others
+are **visited** - a reader calls the rule with `runRule( )` where its verdict
+belongs, in the order the verdicts depend on (a rule returning true decided
+the item): `'node'` in the property walk (`lib/properties.mjs`; metadata
+readers are `lib/ui5-meta.mjs`, binding-value readers `lib/binding-paths.mjs`),
+`'tree'` in the reconstructor, `'wire'` in `lib/frontend-wires.mjs`, `'icon'`
+in `lib/icons.mjs`, `'file'` in `lib/check.mjs`, `'directive'` in
+`applyDirectives( )`. Prefer a dispatched scope; a visited one is for a rule
+that needs the walker's position or another rule's verdict.
 
 Then, for every rule:
 
@@ -162,7 +165,7 @@ Then, for every rule:
    `test/review/<topic>.mjs` (a topic, never a date), not into `test/run.mjs`
    or `test/sections/`; import the checks from
    the harness (`test/observe.mjs`), or the rule-coverage gate does not count them;
-2. `npm run generate-schema && npm run generate-rules-page && npm run generate-rule-map`;
+2. `npm run generate`;
 3. measure it against the sample corpora before shipping, and check that it
    can see anything at all (`docs/agents/roadmap.md`, "Rules of the trade");
 4. a `CHANGELOG.md` entry under *Unreleased*.

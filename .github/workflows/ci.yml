@@ -108,10 +108,13 @@ jobs:
 
   # The GitHub App spike imports six symbols out of lib/ and ships no workflow
   # of its own, so a rename in lib/ used to break it silently. npm test covers
-  # the seam; this runs the end-to-end dry run the README documents.
+  # the seam; this runs the end-to-end dry run the README documents. It is
+  # experimental/ - not shipped, not supported - so it reports and never
+  # blocks a pull request.
   github-app-dryrun:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

@@ -25,6 +25,33 @@ import cp from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+/* The 2026-09-27 round's frame, for the b = abap_false section. A complete
+ * app class around one main( ): `defs` lands in the PUBLIC
+ * SECTION, `main` before the view is built, `attrs` on the view's Button,
+ * `chain` after the Button, `xmlns` beside the two namespace declarations,
+ * `prot` in the PROTECTED SECTION, `methods` after main( ). */
+const frame = ({ defs = '', main = '', attrs = '', chain = '', xmlns = '', prot = '', methods = '' } = {}) =>
+  'CLASS zcl_review_round0927 DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_text TYPE string.\n'
+  + defs
+  + '  PROTECTED SECTION.\n' + prot + '  PRIVATE SECTION.\nENDCLASS.\n\n'
+  + 'CLASS zcl_review_round0927 IMPLEMENTATION.\n\n  METHOD z2ui5_if_app~main.\n\n'
+  + main
+  + '\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
+  + '    view->ele( n = `View` ns = `mvc`\n'
+  + '        )->a( n = `xmlns`     v = `sap.m`\n'
+  + '        )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`\n'
+  + xmlns
+  + '        )->ele( `Page`\n'
+  + '          )->a( n = `id` v = `mainPage`\n'
+  + '          )->tag( `Button`\n'
+  + '            )->a( n = `text` v = client->_bind( mv_text )\n'
+  + attrs
+  + chain
+  + '        )->end( ).\n\n'
+  + '    client->view_display( view->stringify( ) ).\n\n  ENDMETHOD.\n\n'
+  + methods
+  + 'ENDCLASS.\n';
+
 export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepareAbap }) {
   const opts = { render: false };
   const CLI = path.join(FIX, '..', '..', 'cli.mjs');
@@ -44,7 +71,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
    * delta - a `*` comment line among them, which is a comment in column 1
    * only. The rewritten class did not activate. A comment line keeps its
    * column now, `"` comments too: their indent is the author's. */
-  section('round 2026-10-12: chain-house-layout --fix keeps a * comment in column 1', () => {
+  section('chain-house-layout --fix keeps a * comment in column 1', () => {
     const src = cls('', '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
       + '    view->ele( n = `View` ns = `mvc`\n      )->a( n = `xmlns`     v = `sap.m`\n      )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`\n'
       + '* star comment inside\n      )->ele( `Page` )->a( n = `title` v = `T`\n          " line comment\n          )->tag( `Text` )->a( n = `text` v = |one|\n'
@@ -69,7 +96,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
   /* `me->mv_type = \`Error\`` seeded nothing: the enum rendered as "" and
    * the render gate reported it. `me->mo_view = …factory( )` and
    * `me->mo_page->tag( )` were no handle, and the class had no document. */
-  section('round 2026-10-12: me->x = … is the write x = … is, me->mo_view the handle mo_view is', () => {
+  section('me->x = … is the write x = … is, me->mo_view the handle mo_view is', () => {
     const def = '    TYPES: BEGIN OF ty_row, text TYPE string, state TYPE string, END OF ty_row.\n'
       + '    DATA mt_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.\n    DATA mv_type TYPE string.\n    METHODS view_display.\n';
     const body = (own) => `    me->client = client.\n    IF client->check_on_init( ).\n      ${own}mv_type = \`Error\`.\n      ${own}mt_rows = VALUE #( ( text = \`a\` state = \`Success\` ) ).\n      view_display( ).\n    ENDIF.\n`;
@@ -103,7 +130,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
    * the lazy IMPORTING…RETURNING ran from a void method's declaration across
    * its period into the next, so a void method ahead of a RETURNING helper
    * swallowed it; and the returning parameter had to be called `result`. */
-  section('round 2026-10-12: helpers in a METHODS: chain, declared after a void method, returning ro_view', () => {
+  section('helpers in a METHODS: chain, declared after a void method, returning ro_view', () => {
     const main = '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n    DATA(page) = view->ele( n = `View` ns = `mvc`\n'
       + '        )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->ele( `Page` ).\n'
       + '    render_title( page ).\n    add_button( io_view = page text = `Save` ).\n    client->view_display( view->stringify( ) ).\n';
@@ -131,7 +158,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
    * textually, and `\btext\b` matched inside `` `text` `` too: `n = \`text\``
    * became `n = \`\`Save\`\``, which parses as no attribute at all. Code
    * spans only now. */
-  section('round 2026-10-12: a RETURNING helper parameter is substituted in code, never inside a literal', () => {
+  section('a RETURNING helper parameter is substituted in code, never inside a literal', () => {
     const src = cls('  PRIVATE SECTION.\n    METHODS add_button IMPORTING io_view TYPE REF TO z2ui5_cl_ui5_view_builder text TYPE string\n'
       + '      RETURNING VALUE(result) TYPE REF TO z2ui5_cl_ui5_view_builder.\n',
     '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n    DATA(page) = view->ele( n = `View` ns = `mvc`\n'
@@ -150,7 +177,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
    * dropped, its children were reparented into the element above (a false
    * unknown-property on their attributes) and its end( ) closed that one
    * instead (a false excess-shut). The resolver knew the constant all along. */
-  section('round 2026-10-12: n = c_page resolves; an unresolvable name still opens and closes an element', () => {
+  section('n = c_page resolves; an unresolvable name still opens and closes an element', () => {
     const chain = (name, attr) => '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n' + HEAD
       + `        )->ele( n = ${name}\n            )->a( n = ${attr} v = \`Hello\`\n            )->a( n = \`showHeader\` b = abap_true\n`
       + '            )->tag( `Text` )->a( n = `text` v = `hi`\n        )->end(\n        )->end( ).\n    client->view_display( view->stringify( ) ).\n';
@@ -172,7 +199,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
 
   /* ── 6. a pragma after VALUE ─────────────────────────────────────────── */
 
-  section('round 2026-10-12: VALUE \'x\' ##NO_TEXT still declares the variable and the constant', () => {
+  section('VALUE \'x\' ##NO_TEXT still declares the variable and the constant', () => {
     const src = cls('    CONSTANTS c_title TYPE string VALUE \'My Title\' ##NO_TEXT.\n    DATA mv_state TYPE string VALUE \'Success\' ##NO_TEXT.\n',
       '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n' + HEAD
       + '        )->ele( `Page` )->a( n = `title` v = c_title\n            )->tag( `ObjectStatus` )->a( n = `state` v = client->_bind( mv_state )\n'
@@ -185,7 +212,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
 
   /* ── 7. the client under another name ────────────────────────────────── */
 
-  section('round 2026-10-12: mo_client->_bind( ) and me->client->_bind( ) are bindings, as the event rules read them', () => {
+  section('mo_client->_bind( ) and me->client->_bind( ) are bindings, as the event rules read them', () => {
     const src = cls('    DATA mv_name TYPE string.\n    DATA mo_client TYPE REF TO z2ui5_if_client.\n',
       '    mo_client = client.\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n' + HEAD
       + '        )->ele( `Page`\n            )->tag( `Input` )->a( n = `value` v = mo_client->_bind_edit( mv_name )\n'
@@ -203,7 +230,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
   /* The row reader took the seed pair by pair, so `mv_ok = abap_true`
    * inside a COND's WHEN became a FIELD of the row, and the field the COND
    * was the value of was seeded "" - a false render error on an enum. */
-  section('round 2026-10-12: a COND in a row seeds its ELSE and leaks no operand', () => {
+  section('a COND in a row seeds its ELSE and leaks no operand', () => {
     const def = '    TYPES: BEGIN OF ty_row, id TYPE i, text TYPE string, state TYPE string, END OF ty_row.\n'
       + '    DATA mt_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.\n    DATA mv_ok TYPE abap_bool.\n    METHODS get_state RETURNING VALUE(result) TYPE string.\n';
     const view = '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n' + HEAD
@@ -222,7 +249,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
 
   /* ── 9. FINAL( ) ─────────────────────────────────────────────────────── */
 
-  section('round 2026-10-12: FINAL(view) = factory( ) is a handle like DATA(view)', () => {
+  section('FINAL(view) = factory( ) is a handle like DATA(view)', () => {
     const src = cls('  PRIVATE SECTION.\n    METHODS render_title IMPORTING io_page TYPE REF TO z2ui5_cl_ui5_view_builder.\n',
       '    FINAL(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n    FINAL(page) = view->ele( n = `View` ns = `mvc`\n'
       + '        )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->ele( `Page` ).\n'
@@ -235,7 +262,7 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
 
   /* ── 10. IMPORTING DEFAULT, a numeric value ──────────────────────────── */
 
-  section('round 2026-10-12: a DEFAULT is what an omitting call passes; v = 20 is the number', () => {
+  section('a DEFAULT is what an omitting call passes; v = 20 is the number', () => {
     const src = cls('  PRIVATE SECTION.\n    METHODS add_button IMPORTING io_page TYPE REF TO z2ui5_cl_ui5_view_builder text TYPE string DEFAULT `Save`.\n',
       '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n    DATA(page) = view->ele( n = `View` ns = `mvc`\n'
       + '        )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->ele( `Page` ).\n'
@@ -246,5 +273,24 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
     assert(docs.includes('growingThreshold="20"'), `a numeric literal is a value, not a name (${docs})`);
     assert(docs.includes('<Button text="Save"/>') && docs.includes('<Button text="Cancel"/>'),
       `the omitting call passes the DEFAULT, the other its own value (${docs})`);
+  });
+
+  // ------------------------------------------------ reconstruct: b = abap_false
+  // from the 2026-09-27 round (linter 0.8.0 over the abap2UI5 corpora): the
+  // reconstructor rendered a literal `b = abap_false` as "true"
+
+  section('reconstruct: a literal b = abap_false renders "false", as the builder does', () => {
+    const of = (src, type) => checkAbapSource(src, { render: false, properties: true, minUi5: '1.120' }).findings.filter((x) => x.type === type);
+    const doc = (b) => prepareAbap(frame({ attrs: `            )->a( n = \`enabled\` b = ${b}\n` })).docs[0];
+    for (const lit of ['abap_false', 'ABAP_FALSE', 'space', '\' \'', '``']) {
+      assert(/<Button[^>]*enabled="false"/.test(doc(lit)), `b = ${lit} is enabled="false"`);
+    }
+    for (const lit of ['abap_true', 'mv_flag', 'xsdbool( mv_text IS INITIAL )']) {
+      assert(/<Button[^>]*enabled="true"/.test(doc(lit)), `b = ${lit} stays enabled="true" as before`);
+    }
+    // the false positive it caused: a disabled Input fed by a literal is not an input
+    const input = (b) => frame({ chain: `          )->tag( \`Input\` )->a( n = \`enabled\` b = ${b} )->a( n = \`value\` v = \`fixed\`\n` });
+    assert(of(input('abap_false'), 'editable-control-without-binding').length === 0, 'an Input disabled by b = abap_false is not judged');
+    assert(of(input('abap_true'), 'editable-control-without-binding').length === 1, 'the same Input enabled by b = abap_true still is');
   });
 }

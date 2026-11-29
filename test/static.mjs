@@ -13,8 +13,8 @@ import cp from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const suite = path.join(path.dirname(fileURLToPath(import.meta.url)), 'run.mjs');
-const r = cp.spawnSync(process.execPath, ['--test', ...process.argv.slice(2), suite], {
+const runner = path.join(path.dirname(fileURLToPath(import.meta.url)), 'parallel.mjs');
+const r = cp.spawnSync(process.execPath, [runner, ...process.argv.slice(2)], {
   stdio: 'inherit',
   env: { ...process.env, ABAP2UI5LINT_TEST_STATIC: '1', ABAP2UI5LINT_NO_BROWSER: '1' },
 });
