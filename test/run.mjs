@@ -47,7 +47,7 @@ import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { test, after } from 'node:test';
 import nodeAssert from 'node:assert';
-import { checkAbapSource, checkXmlSource, checkFiles, produced, longestMessage } from './observe.mjs';
+import { checkAbapSource, checkXmlSource, checkFiles, produced, suiteGateFailures } from './observe.mjs';
 import { prepareAbap } from '../lib/reconstruct.mjs';
 import { elementBoundSlots } from '../lib/index.mjs';
 import { severityOf, severityRank } from '../lib/findings.mjs';
@@ -83,7 +83,20 @@ export const assert = (cond, msg) => {
 
 /** One section of the suite: isolated, ordered, and failing with every one of
  *  its assertions rather than with the first. */
-const runSection = (name, body, options = {}) => test(name, options, async () => {
+/* SHARDING (test/parallel.mjs): with ABAP2UI5LINT_TEST_SHARD=i/n this
+ * process registers only the sections whose running number is i modulo n,
+ * and writes what its checks produced to ABAP2UI5LINT_TEST_OBSERVED for the
+ * parent, which runs the suite-wide gates over all shards together. A
+ * section therefore shares nothing with the sections around it - which the
+ * isolation above already asks of it. Without the variable everything runs
+ * here, gates included. */
+const SHARD = (process.env.ABAP2UI5LINT_TEST_SHARD ?? '').match(/^(\d+)\/(\d+)$/);
+let registered = 0;
+const ours = () => !SHARD || registered++ % Number(SHARD[2]) === Number(SHARD[1]);
+/* (the record itself is written by test/observe.mjs when the process exits:
+ * a top-level after( ) hook ran before the sections had) */
+
+const runSection = (name, body, options = {}) => ours() && test(name, options, async () => {
   bucket = [];
   try {
     await body();
@@ -173,31 +186,13 @@ if (fs.existsSync(REVIEW)) {
 /* What is recorded is what the checks actually produced (test/observe.mjs),
  * not what the test source appears to mention, so a negated assertion or a
  * renamed idiom cannot pass for coverage. A rule may be exempt, but only in
- * writing, below. */
-section('rule coverage', async () => {
+ * writing (COVERAGE_EXEMPT in test/observe.mjs). The same pass holds every
+ * message to its budget. Under sharding the parent runs this instead. */
+if (!SHARD) {
+  test('rule coverage and message budget', async () => {
     const { RULES } = await import('../lib/findings.mjs');
-
-    /* id -> why this rule cannot be produced by the fixture suite. Keep it
-     * empty if you can: an exemption is a rule nothing proves. */
-    const EXEMPT = {};
-
-    const uncovered = RULES.filter((id) => !produced.has(id) && !(id in EXEMPT));
-    assert(!uncovered.length,
-      `rule coverage: every rule fires somewhere in the suite (never fired: ${uncovered.join(', ') || 'none'})`);
-
-    const stale = Object.keys(EXEMPT).filter((id) => produced.has(id) || !RULES.includes(id));
-    assert(!stale.length,
-      `rule coverage: no stale exemption - a rule that fires needs none (${stale.join(', ') || 'none'})`);
-});
-
-/* A message is what a log line shows: what is wrong, why in a clause, what
- * to do. The full reasoning is the card's (`--explain`, the rule page), and
- * a message that grows past this budget is one that started copying it.
- * Measured over every finding the suite produced. Raise it only for a value
- * the message has to quote (a successor's name, a URL), never for prose. */
-const MESSAGE_BUDGET = 400;
-section('message budget', async () => {
-    const over = [...longestMessage].filter(([, m]) => m.length > MESSAGE_BUDGET).map(([id, m]) => `${id} (${m.length})`);
-    assert(!over.length, `message budget: no finding message is longer than ${MESSAGE_BUDGET} characters (over: ${over.join(', ') || 'none'})`);
-});
+    const failures = suiteGateFailures(RULES);
+    nodeAssert.ok(!failures.length, failures.join('\n'));
+  });
+}
 await (await import('./sections/late.mjs')).default(H);

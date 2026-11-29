@@ -10,8 +10,8 @@ npx playwright install chromium   # the render gate needs a browser
 npm run check                     # what every pull request must pass: npm test
                                   # plus every generated file in sync
 npm run generate                  # after adding a rule: rewrite the generated files
-npm test                          # node --test test/run.mjs - the whole suite alone
-node --test-name-pattern=fix test/run.mjs   # just one section, while iterating
+npm test                          # the whole suite alone, one process per core
+npm test -- --test-name-pattern=fix         # just some sections, while iterating
 ```
 
 `npm test` also gates the generated artefacts, so run `npm run generate-schema`,

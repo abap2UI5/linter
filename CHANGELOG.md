@@ -4,6 +4,14 @@
 
 ### Changed
 
+- **`npm test` runs the suite on every core.** `test/parallel.mjs` runs
+  `test/run.mjs` as one shard per core (section k in shard k mod n) and runs
+  the two suite-wide gates - every rule fires somewhere, every message is
+  within its budget - over the union of what the shards produced. On four
+  cores the static half went from 2:17 to 0:55 and the whole suite from
+  4:05 to 2:08. `node --test test/run.mjs` still runs everything in one
+  process, gates included.
+
 - **`npm run generate` runs every offline generator; `npm run check` no
   longer depends on `experimental/`.** One command after a rule change
   (schema, rule page, rule map, sets, compat, peer range; `-- --check`

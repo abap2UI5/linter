@@ -19,14 +19,23 @@
  * Import these instead of `../lib/index.mjs` / `../lib/abap-rules.mjs` in
  * tests. Everything else those modules export is re-exported untouched.
  */
+import fs from 'node:fs';
 import * as index from '../lib/index.mjs';
 import * as abapRules from '../lib/abap-rules.mjs';
 
 /** Every rule id the suite has produced so far. */
 export const produced = new Set();
 
-/** Rule id -> the longest message it produced (test/run.mjs, "message budget"). */
+/** Rule id -> the longest message it produced (suiteGateFailures( ) below). */
 export const longestMessage = new Map();
+
+/* Under test/parallel.mjs a shard hands what it observed to the parent: one
+ * file, written synchronously as the process exits - after every section. */
+if (process.env.ABAP2UI5LINT_TEST_OBSERVED) {
+  process.on('exit', () => fs.writeFileSync(process.env.ABAP2UI5LINT_TEST_OBSERVED, JSON.stringify({
+    produced: [...produced], longestMessage: [...longestMessage],
+  })));
+}
 
 const note = (findings) => {
   for (const finding of findings ?? []) {
@@ -78,3 +87,32 @@ export const checkSourceRules = (...args) => {
 
 export const { namedModels } = abapRules;
 export const { collectFiles } = index;
+
+/* ── the suite-wide gates ─────────────────────────────────────────────────
+ * Both read what EVERY section produced, so they run once over the whole
+ * suite: at the end of test/run.mjs when it runs alone, and in
+ * test/parallel.mjs over the union of the shards when it is split. */
+
+/** id -> why this rule cannot be produced by the fixture suite. Keep it
+ *  empty if you can: an exemption is a rule nothing proves. */
+export const COVERAGE_EXEMPT = {};
+
+/* A message is what a log line shows: what is wrong, why in a clause, what
+ * to do. The full reasoning is the card's (`--explain`, the rule page), and
+ * a message that grows past this budget is one that started copying it.
+ * Raise it only for a value the message has to quote (a successor's name, a
+ * URL), never for prose. */
+export const MESSAGE_BUDGET = 400;
+
+/** The failures of the two gates over what was observed: each an assertion
+ *  message, empty when both hold. */
+export function suiteGateFailures(rules, seen = produced, longest = longestMessage) {
+  const failures = [];
+  const uncovered = rules.filter((id) => !seen.has(id) && !(id in COVERAGE_EXEMPT));
+  if (uncovered.length) failures.push(`rule coverage: every rule fires somewhere in the suite (never fired: ${uncovered.join(', ')})`);
+  const stale = Object.keys(COVERAGE_EXEMPT).filter((id) => seen.has(id) || !rules.includes(id));
+  if (stale.length) failures.push(`rule coverage: no stale exemption - a rule that fires needs none (${stale.join(', ')})`);
+  const over = [...longest].filter(([, m]) => m.length > MESSAGE_BUDGET).map(([id, m]) => `${id} (${m.length})`);
+  if (over.length) failures.push(`message budget: no finding message is longer than ${MESSAGE_BUDGET} characters (over: ${over.join(', ')})`);
+  return failures;
+}

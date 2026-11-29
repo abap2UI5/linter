@@ -116,7 +116,7 @@
   ],
   "scripts": {
     "check": "npm test && npm run -s generate -- --check",
-    "test": "node --test test/run.mjs",
+    "test": "node test/parallel.mjs",
     "test:static": "node test/static.mjs",
     "generate": "node scripts/generate.mjs",
     "generate-metadata": "node scripts/generate-metadata.mjs",
