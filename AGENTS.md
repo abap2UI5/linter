@@ -46,8 +46,8 @@ table below says, not here.
 ```bash
 npm ci
 npx playwright install chromium   # BEFORE npm test - the first test uses the render gate
-npm run check                     # npm test + the github-app dry run: the two CI
-                                  # jobs a pull request has to pass on a plain checkout
+npm run check                     # npm test + every generated file in sync: what a
+                                  # pull request has to pass on a plain checkout
 npm run test:static               # the suite WITHOUT the render gate and without a browser:
                                   # every section not written `section.browser( )`, about
                                   # half the time. Needs no playwright install - the loop
@@ -57,8 +57,9 @@ npm test                          # node --test test/run.mjs: node:test, over 10
                                   # in ~500 isolated sections (test/sections/ + test/review/,
                                   # loaded at the end). One of them:
                                   #   node --test-name-pattern=fix test/run.mjs
-npm run generate-schema           # after adding a rule - the test gates the drift
-npm run generate-rules-page       # ditto: site/index.html, the published reference
+npm run generate                  # after adding a rule: every offline generator (schema,
+                                  # rule page, rule map, sets, compat, peer range);
+                                  # -- --check writes nothing. npm test gates the drift
 npm run sync-portable-profile     # data/portable-v1.json - abap2UI5/protocol's portable
                                   # profile, copied verbatim (-- --local <protocol checkout>,
                                   # -- --check compares only); npm test pins its hash
@@ -101,13 +102,11 @@ so the rest keeps running in the static half. CI
 
 `npm run check` is the entry point CONVENTIONS section 3 asks every repository
 for, and it names what it leaves out: `codeql`, the `action` job (it runs the
-composite action, which does its own `npm ci` into a separate tree) and
+composite action, which does its own `npm ci` into a separate tree),
 `package` (an `npm audit` of the published dependency set plus a tarball
-export check — both facts about a *publish*, not about a checkout). Everything
-else a pull request must pass is in it. It ran `node cli.mjs` until
-2026-08-28, which lints `src` — a directory this repository does not have, so
-the one command an outside developer types first answered `no such file or
-directory`.
+export check — both facts about a *publish*, not about a checkout) and the
+github-app dry run, which is `experimental/` and never blocks. Everything
+else a pull request must pass is in it.
 
 Changing a **severity, a finding type or the reconstructor** additionally
 needs the consumers checked — `.github/workflows/downstream.yml` does that on
@@ -164,7 +163,7 @@ Then, for every rule:
    `test/review/<topic>.mjs` (a topic, never a date), not into `test/run.mjs`
    or `test/sections/`; import the checks from
    the harness (`test/observe.mjs`), or the rule-coverage gate does not count them;
-2. `npm run generate-schema && npm run generate-rules-page && npm run generate-rule-map`;
+2. `npm run generate`;
 3. measure it against the sample corpora before shipping, and check that it
    can see anything at all (`docs/agents/roadmap.md`, "Rules of the trade");
 4. a `CHANGELOG.md` entry under *Unreleased*.

@@ -4,6 +4,19 @@
 
 ### Changed
 
+- **`npm run generate` runs every offline generator; `npm run check` no
+  longer depends on `experimental/`.** One command after a rule change
+  (schema, rule page, rule map, sets, compat, peer range; `-- --check`
+  writes nothing). `npm run check` is `npm test` plus that check; the
+  github-app dry run stays in CI as a non-blocking job, because
+  `experimental/` is not supported.
+
+- **Messages have a budget.** A finding's message says what is wrong, why in
+  a clause and what to do; the reasoning is the card's. Twelve messages had
+  grown past that (the longest at 464 characters) and are shortened, with
+  nothing lost that the card does not already say. `npm test` now fails on
+  any message over 400 characters it produces.
+
 - **An `'app'` rule is found in the registry, not wired by hand.**
   `checkAbapRules( )` named 75 rules one by one, each with a context of its
   own; it now runs every `scope: 'app'` rule over one set of lazily computed

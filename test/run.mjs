@@ -47,7 +47,7 @@ import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { test, after } from 'node:test';
 import nodeAssert from 'node:assert';
-import { checkAbapSource, checkXmlSource, checkFiles, produced } from './observe.mjs';
+import { checkAbapSource, checkXmlSource, checkFiles, produced, longestMessage } from './observe.mjs';
 import { prepareAbap } from '../lib/reconstruct.mjs';
 import { elementBoundSlots } from '../lib/index.mjs';
 import { severityOf, severityRank } from '../lib/findings.mjs';
@@ -188,5 +188,16 @@ section('rule coverage', async () => {
     const stale = Object.keys(EXEMPT).filter((id) => produced.has(id) || !RULES.includes(id));
     assert(!stale.length,
       `rule coverage: no stale exemption - a rule that fires needs none (${stale.join(', ') || 'none'})`);
+});
+
+/* A message is what a log line shows: what is wrong, why in a clause, what
+ * to do. The full reasoning is the card's (`--explain`, the rule page), and
+ * a message that grows past this budget is one that started copying it.
+ * Measured over every finding the suite produced. Raise it only for a value
+ * the message has to quote (a successor's name, a URL), never for prose. */
+const MESSAGE_BUDGET = 400;
+section('message budget', async () => {
+    const over = [...longestMessage].filter(([, m]) => m.length > MESSAGE_BUDGET).map(([id, m]) => `${id} (${m.length})`);
+    assert(!over.length, `message budget: no finding message is longer than ${MESSAGE_BUDGET} characters (over: ${over.join(', ') || 'none'})`);
 });
 await (await import('./sections/late.mjs')).default(H);

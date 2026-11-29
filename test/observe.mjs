@@ -25,8 +25,16 @@ import * as abapRules from '../lib/abap-rules.mjs';
 /** Every rule id the suite has produced so far. */
 export const produced = new Set();
 
+/** Rule id -> the longest message it produced (test/run.mjs, "message budget"). */
+export const longestMessage = new Map();
+
 const note = (findings) => {
-  for (const finding of findings ?? []) if (finding?.type) produced.add(finding.type);
+  for (const finding of findings ?? []) {
+    if (!finding?.type) continue;
+    produced.add(finding.type);
+    const message = finding.message ?? '';
+    if (message.length > (longestMessage.get(finding.type)?.length ?? -1)) longestMessage.set(finding.type, message);
+  }
 };
 
 export const checkAbapRules = (...args) => {
