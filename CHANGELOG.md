@@ -4,6 +4,17 @@
 
 ### Changed
 
+- **An `'app'` rule is found in the registry, not wired by hand.**
+  `checkAbapRules( )` named 75 rules one by one, each with a context of its
+  own; it now runs every `scope: 'app'` rule over one set of lazily computed
+  facts (`appFacts( )`), and the `'document'` rules are dispatched the same
+  way. The rules a walker calls at a place of its own have scopes that say
+  so: `'wire'`, `'icon'`, `'file'`, beside `'node'`, `'tree'` and
+  `'directive'`. A new rule `collapse: false` replaces the layout rules'
+  private report. `WALK_ONLY_RULES` is read off the registry. No finding
+  changes: the fixtures, with every opt-in rule on, report the same 458
+  findings and fixes before and after.
+
 - **`z2ui5_cl_ui5_headless` is released API.** abap2UI5 added it to `src/02`
   (abap2UI5/abap2UI5#3101): one POST roundtrip without HTTP, the class the
   test harness inherits and abap2UI5/headless-frontend runs on.

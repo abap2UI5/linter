@@ -141,20 +141,22 @@ true` when it fixes, `message( finding )` and `check( context )`;
 plus one import line each in `lib/rules/index.mjs` and `lib/rules/cards.mjs`.
 The card is apart so that `./check` bundles none of its prose (#188).
 Severities, `describe( )`, `RULE_DOCS`, `FIXABLE`, `OPT_IN`, `SOURCE_RULES` and
-the rule page read them from there. The scope says where it runs: `'class'`
-for every class (`context.model`, `lib/abap-model.mjs`: tokens, statements,
-sections, methods, attributes, `resolve( name, offset )` - rather than regular
-expressions of its own), `'app'` at its place in `checkAbapRules( )`, `'node'`
-once per view node inside the property walk (the node, its control and
-metadata, the control it sits in; metadata readers are `lib/ui5-meta.mjs`,
-binding-value readers `lib/binding-paths.mjs`),
-`'document'` once per view document after the walk (its root; what the tree
-declares, uses and links is read once by `documentFacts( )` in
-`lib/view-document.mjs`), `'tree'` by the reconstructor while it builds the
-view tree (`lib/reconstruct.mjs`), `'directive'` once per `abap2ui5lint-`
-directive of a source (`applyDirectives( )`). An `'app'`, `'node'`,
-`'document'`, `'tree'` or `'directive'` rule is called with `runRule( )` at
-that place.
+the rule page read them from there. The scope says where it runs. Three are
+**dispatched** - the rule is found in the registry, nothing else names it:
+`'class'` for every class (`context.model`, `lib/abap-model.mjs`: tokens,
+statements, sections, methods, attributes, `resolve( name, offset )` - rather
+than regular expressions of its own), `'app'` once per app class over the
+lazy facts of `appFacts( )` in `lib/abap-rules.mjs` (a rule destructures what
+it reads; a new fact is added there once, never as a second meaning of an
+existing name), `'document'` once per view document after the walk. The others
+are **visited** - a reader calls the rule with `runRule( )` where its verdict
+belongs, in the order the verdicts depend on (a rule returning true decided
+the item): `'node'` in the property walk (`lib/properties.mjs`; metadata
+readers are `lib/ui5-meta.mjs`, binding-value readers `lib/binding-paths.mjs`),
+`'tree'` in the reconstructor, `'wire'` in `lib/frontend-wires.mjs`, `'icon'`
+in `lib/icons.mjs`, `'file'` in `lib/check.mjs`, `'directive'` in
+`applyDirectives( )`. Prefer a dispatched scope; a visited one is for a rule
+that needs the walker's position or another rule's verdict.
 
 Then, for every rule:
 

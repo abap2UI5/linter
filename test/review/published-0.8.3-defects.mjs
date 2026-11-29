@@ -363,6 +363,8 @@ ENDCLASS.
      * else - they report without a `type:` literal, runRule( ) gives it */
     const { UNIT_RULES } = await import('../../lib/rules/index.mjs');
     for (const rule of UNIT_RULES) if (rule.scope === 'node' || rule.scope === 'document') walk.add(rule.id);
+    // run by check.mjs, on a raw view, only inside the property gate
+    walk.add('xml-indentation');
     const elsewhere = new Set(fs.readdirSync(lib).filter((n) => n.endsWith('.mjs') && !['properties.mjs', 'findings.mjs', 'rule-docs.mjs'].includes(n))
       .flatMap((n) => [...emitted(n)]));
     const expected = [...walk].filter((id) => !elsewhere.has(id)).sort();

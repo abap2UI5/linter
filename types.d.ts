@@ -1996,7 +1996,11 @@ declare module "@abap2ui5/linter/abap-model" {
 declare module "@abap2ui5/linter/rule" {
   import type { AbapModel } from "@abap2ui5/linter/abap-model";
   export const SEVERITIES: readonly ["error", "warning", "hint"];
-  export const SCOPES: readonly ["class", "app", "node", "document", "tree", "directive"];
+  export type Scope = "class" | "app" | "document" | "node" | "tree" | "wire" | "icon" | "file" | "directive";
+  export const SCOPES: readonly ["class", "app", "document", "node", "tree", "wire", "icon", "file", "directive"];
+  /** The scopes whose rules are run from the registry by runRules( ), not
+   *  by a visitor: class, app, document. */
+  export const DISPATCHED_SCOPES: readonly ["class", "app", "document"];
   /** What a rule's check is handed. */
   export interface RuleContext {
     model: AbapModel;
@@ -2013,21 +2017,24 @@ declare module "@abap2ui5/linter/rule" {
     id: string;
     severity: "error" | "warning" | "hint";
     category: string;
-    /** 'class': run for every class by runRules( ); 'app': run at its own
-     *  place in checkAbapRules( ) by runRule( ); 'node': run once per view
-     *  node at its own place in the property walk; 'document': run once per
-     *  view document, after the walk; 'tree': run by the reconstructor while
-     *  it builds the view tree; 'directive': run once per abap2ui5lint-
-     *  directive of a source. */
-    scope: "class" | "app" | "node" | "document" | "tree" | "directive";
+    /** Dispatched from the registry: 'class' for every class, 'app' once
+     *  per app class over its facts, 'document' once per view document after
+     *  the walk. Visited, at the place a reader calls it: 'node' per view
+     *  node in the property walk, 'tree' by the reconstructor, 'wire' per
+     *  frontend wire, 'icon' per icon name, 'file' once per checked file,
+     *  'directive' per abap2ui5lint- directive. */
+    scope: Scope;
     /** True for a rule whose findings can carry a fix; its card then has a
      *  `fixNote`. Default false. */
     fixable?: boolean;
     optIn?: boolean;
+    /** False for a rule whose findings are never merged with an equal one
+     *  (one per chain). Default true. */
+    collapse?: boolean;
     message(finding: Record<string, any>): string;
     check(context: RuleContext): void;
   }
-  export type Rule = Readonly<RuleDefinition & { optIn: boolean; fixable: boolean }>;
+  export type Rule = Readonly<RuleDefinition & { optIn: boolean; fixable: boolean; collapse: boolean }>;
   /** Validate and freeze a definition; throws with the rule's id. */
   export function defineRule(definition: RuleDefinition): Rule;
   /** A rule's card: what `--explain`, the rule page and `RULE_DOCS` show. */
@@ -2068,6 +2075,9 @@ declare module "@abap2ui5/linter/rule" {
   /** The first `n` characters of a value as text (default 80). */
   export function short(value: unknown, n?: number): string;
   /** Run the rules of one scope; `timings` adds up the wall time per rule id. */
-  export function runRules(rules: readonly Rule[], scope: "class" | "app" | "node" | "document" | "tree" | "directive", context: RuleContext, options?: { timings?: Map<string, number> | null }): void;
+  export function runRules(rules: readonly Rule[], scope: Scope, context: RuleContext & { reportRaw?(finding: Record<string, unknown>): void }, options?: { timings?: Map<string, number> | null }): void;
+  /** An object whose properties are computed on first read and then kept;
+   *  each compute function is handed the object itself. */
+  export function lazyFacts<T extends Record<string, (facts: any) => unknown>>(defs: T): { [K in keyof T]: ReturnType<T[K]> };
 }
 
