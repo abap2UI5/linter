@@ -13,11 +13,12 @@
  *   3. an answer that arrives after a document's render window is charged to
  *      that document, never to the next one on the page
  */
+import fs from 'node:fs';
 import http from 'node:http';
 import { openRenderer } from '../../lib/render.mjs';
 import { scalesLinearly } from '../timing.mjs';
 
-export default function ({ section, assert, checkAbapSource, prepareAbap }) {
+export default function ({ section, assert, f, checkAbapSource, prepareAbap }) {
   const opts = { render: false };
   const app = (definition, body) => `CLASS zcl_q DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n${definition}`
     + '    DATA mv TYPE string.\nENDCLASS.\nCLASS zcl_q IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
@@ -32,7 +33,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
    * same name is a different variable: `v = type` in `add( )` came out as
    * main's `DATA(type) = |Bogus|`, and the Button was reported (and rendered)
    * with a type nobody passed. */
-  section('round 2026-10-09: a template name shadowed by a parameter is not resolved', () => {
+  section('a template name shadowed by a parameter is not resolved', () => {
     const src = 'CLASS zcl_t DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_type TYPE string.\n'
       + '    METHODS add IMPORTING page TYPE REF TO z2ui5_cl_ui5_view_builder type TYPE string.\nENDCLASS.\n'
       + 'CLASS zcl_t IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    DATA(type) = |Bogus|.\n'
@@ -64,7 +65,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
    * commented-out block stalled the editor (0.8.5: 2,000 such lines 1 s,
    * 8,000 lines 16 s). Judged by scalesLinearly( ): n against 4n, best of
    * three, so a loaded runner cannot fail it. */
-  section('round 2026-10-09: long tokens, many attributes, many captures, comment blocks - all linear', () => {
+  section('long tokens, many attributes, many captures, comment blocks - all linear', () => {
     const check = (src) => checkAbapSource(src, opts);
     const cases = [
       ['a long hyphenated token', (n) => app('', `    x = ${'a-'.repeat(n)}b.`), check, 6000],
@@ -100,7 +101,7 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
    * run). The harness now counts the requests in flight and lets them settle
    * into the window of the document that sent them; a page still waiting
    * after the bound is reloaded, so the answer is lost rather than misfiled. */
-  section.browser('round 2026-10-09: an answer after the render window is charged to its own document', async () => {
+  section.browser('an answer after the render window is charged to its own document', async () => {
     const server = http.createServer((req) => setTimeout(() => req.socket.destroy(), 400));
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const url = `http://127.0.0.1:${server.address().port}/late`;
@@ -125,6 +126,44 @@ export default function ({ section, assert, checkAbapSource, prepareAbap }) {
       }
     } finally {
       server.close();
+    }
+  });
+
+  /* ── linear in the size of the class (the 2026-10-08 audit, second read) */
+
+  /* default-key-table sliced the rest of the class and matched `(\w+)\s*$`
+   * against everything before each declaration: 10,000 of them took a
+   * minute. And ten regexes anchored on `^\s*` under /m let every blank
+   * line start a scan over all the blank lines behind it - 20,000 empty
+   * lines in a definition took seconds, 100,000 minutes. */
+  section('10,000 keyless tables and 100,000 blank lines are linear', () => {
+    const keysOf = (n) => {
+      let decl = '';
+      for (let i = 0; i < n; i++) decl += `    DATA mt_${i} TYPE TABLE OF string.\n`;
+      return `CLASS zcl_t DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n${decl}ENDCLASS.\nCLASS zcl_t IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n  ENDMETHOD.\nENDCLASS.\n`;
+    };
+    const keyless = (src) => checkAbapSource(src, { ...opts, rules: { 'default-key-table': 'warning' } }).findings.filter((x) => x.type === 'default-key-table');
+    const found = keyless(keysOf(10000));
+    assert(found.length === 10000 && found[0].member === 'mt_0' && found[9999].member === 'mt_9999',
+      `every declaration reported under its own name (${found.length}, ${found[0]?.member} … ${found.at(-1)?.member})`);
+    // n against 4n, best of three (test/timing.mjs): a loaded runner cannot fail it
+    const keysTime = scalesLinearly(keysOf, keyless, 2500);
+    assert(keysTime.ok, `in linear time (${keysTime.small} ms -> ${keysTime.big} ms for four times the declarations; a minute for 10,000 before)`);
+    const chain = checkAbapSource('CLASS zcl_t DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
+      + '    DATA: mt_a TYPE TABLE OF string,\n          mt_b TYPE STANDARD TABLE OF i WITH EMPTY KEY,\n          mt_c TYPE STANDARD TABLE OF i.\n'
+      + 'ENDCLASS.\nCLASS zcl_t IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n  ENDMETHOD.\nENDCLASS.\n', opts)
+      .findings.filter((x) => x.type === 'default-key-table').map((x) => x.member);
+    assert(chain.join() === 'mt_a,mt_c', `a chained declaration: each element on its own (${chain.join()})`);
+
+    const rules = fs.readFileSync(f('abaprules.clas.abap'), 'utf8');
+    const lines = rules.split('\n');
+    const shape = (src) => checkAbapSource(src, opts).findings.map((x) => `${x.type} ${x.member ?? ''}`).sort().join('\n');
+    const base = shape(rules);
+    for (const at of [5, Math.floor(lines.length / 2)]) {
+      const padded = (n) => [...lines.slice(0, at), '\n'.repeat(n), ...lines.slice(at)].join('\n');
+      assert(shape(padded(100000)) === base, `100,000 blank lines at line ${at}: the same findings as without them`);
+      const blanks = scalesLinearly(padded, shape, 25000);
+      assert(blanks.ok, `and in linear time (${blanks.small} ms -> ${blanks.big} ms for four times the blank lines; minutes for 100,000 before)`);
     }
   });
 }

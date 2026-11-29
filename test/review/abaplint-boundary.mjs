@@ -44,7 +44,7 @@ export default async function ({ section, assert, checkAbapSource }) {
   const of = (src, type) => judge(src).filter((x) => x.type === type);
   const fixed = (src, type) => applyFixes(src, of(src, type)).output;
 
-  section('round 2026-09-19: the frames are clean', () => {
+  section('abaplint boundary: the frames are clean', () => {
     const a = judge(frame()).map((x) => x.type);
     const b = judge(dispatcher('    IF client->check_on_init( ).\n      mv_text = `init`.\n      client->view_display( render( ) ).\n    ELSEIF client->check_on_navigated( ).\n      client->view_display( render( ) ).\n    ENDIF.\n')).map((x) => x.type);
     assert(a.length === 0 && b.length === 0, `both frames report nothing on their own (${[...a, ...b].join(', ') || 'none'})`);

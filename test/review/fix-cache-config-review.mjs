@@ -26,7 +26,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * "linted" either, so its entries were kept forever, and --update-baseline
    * over the whole directory kept them too. A suppression outliving what it
    * suppressed, with no command left that could remove it. */
-  section('round 2026-09-29b: an entry of a class the walk no longer collects is stale, and an update drops it', () => {
+  section('an entry of a class the walk no longer collects is stale, and an update drops it', () => {
     const dir = tempDir('a2l-scope-');
     const src = path.join(dir, 'src');
     fs.mkdirSync(src);
@@ -69,7 +69,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * `-->`. A view xmllint accepts came out with three unclosed-tag ERRORS,
    * and the lenient tree lost the elements after the section, so nothing in
    * them was judged either. */
-  section('round 2026-09-29b: malformed-xml - a CDATA section never hides the tags after it', () => {
+  section('malformed-xml - a CDATA section never hides the tags after it', () => {
     const head = '<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:html="http://www.w3.org/1999/xhtml">';
     const script = '<html:script><![CDATA[ if (s.indexOf("<!--") >= 0) { x(); } ]]></html:script>';
     const ok = checkXmlSource(`${head}<Page><content>${script}<Text text="after"/></content></Page><!-- end --></mvc:View>`, { file: 'cdata.view.xml' });
@@ -97,7 +97,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * (`"ignore": ["/src/99/"]`) therefore dropped the frozen package from
    * `abap2ui5lint` and not from `abap2ui5lint src`, where its 17 classes
    * came back with 86 findings and exit 1. */
-  section.browser('round 2026-09-29b: ignore and the render-error exclude match a relative run as they match an absolute one', () => {
+  section.browser('ignore and the render-error exclude match a relative run as they match an absolute one', () => {
     const dir = tempDir('a2l-forms-');
     fs.mkdirSync(path.join(dir, 'src', '99'), { recursive: true });
     fs.copyFileSync(f('broken.clas.abap'), path.join(dir, 'src', 'zcl_broken.clas.abap'));
@@ -141,7 +141,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * upgraded runtime then replayed the old runtime's render errors. The
    * runtime's UI5 version is part of the context now - for a run that
    * renders; a property-only run does not care which runtime is installed. */
-  section.browser('round 2026-09-29b: a render-runtime upgrade misses the cache, a property-only run keeps it', async () => {
+  section.browser('a render-runtime upgrade misses the cache, a property-only run keeps it', async () => {
     const { cacheContext } = await import('../../lib/cache.mjs');
     const at = (runtime, render) => cacheContext({ version: '1', snapshot: '1.152.0', runtime, options: { render } });
     assert(at('1.151.0', true) !== at('1.152.0', true), 'the render runtime\'s UI5 release is part of the context of a rendering run');
@@ -195,7 +195,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * title twice" and "close  with ", and `<mvc:View>` became an autolink to
    * `mvc:View`. A cell escapes `&`, `<` and `>` now, which every markdown
    * renderer turns back into the characters. */
-  section('round 2026-09-29b: --format markdown escapes the markup its messages quote', async () => {
+  section('--format markdown escapes the markup its messages quote', async () => {
     const { formatMarkdown, summarize } = await import('../../lib/report.mjs');
     const results = [{
       file: 'v.view.xml', renderErrors: [], notes: [],
@@ -226,7 +226,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * named the directory `src/`, and code scanning had no file to put the
    * alert on. A blank is not a URI character at all. Each segment is
    * percent-encoded now. */
-  section('round 2026-09-29b: --format sarif percent-encodes the artifact URI', async () => {
+  section('--format sarif percent-encodes the artifact URI', async () => {
     const { formatSarif } = await import('../../lib/report.mjs');
     const finding = { type: 'unknown-control', line: 1, column: 1, severity: 'error', message: 'x' };
     const files = ['src/#abc#cl_app.clas.abap', 'src/my app/zcl_app.clas.abap', 'src/100%/zcl_pct.clas.abap', 'src/zcl_plain.clas.abap'];
@@ -247,7 +247,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * for 12 MB of classes, a quarter of the run. It is memoized now (the
    * findings over both corpora are byte-identical, the run takes ~10 s), and
    * the shared result is frozen so no caller can change it for the next. */
-  section('round 2026-09-29b: splitStatements is memoized and hands out a frozen result', async () => {
+  section('splitStatements is memoized and hands out a frozen result', async () => {
     const { splitStatements } = await import('../../lib/abap.mjs');
     const src = fs.readFileSync(f('good.clas.abap'), 'utf8');
     const a = splitStatements(src);
@@ -268,7 +268,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * (exit 2, "Unexpected token '﻿'") and the `<class>.mock.json` the
    * screenshot picks up by convention (the picture silently came back with
    * empty tables and the parse error beside it). */
-  section.browser('round 2026-09-29b: a byte-order mark in a screenshot model or a mock file is not an error', async () => {
+  section.browser('a byte-order mark in a screenshot model or a mock file is not an error', async () => {
     const { mockModelFor } = await import('../../lib/index.mjs');
     const dir = tempDir('a2l-bommodel-');
     const app = path.join(dir, 'zcl_app.clas.abap');
@@ -295,7 +295,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * a path into a cache nobody commits and npm prunes. A copy reached
    * through a node_modules that is not the nearest one is an install, and
    * gets the published schema of its version. */
-  section('round 2026-09-29b: --init writes no $schema into an npx cache below the new file', () => {
+  section('--init writes no $schema into an npx cache below the new file', () => {
     const home = tempDir('a2l-npxhome-');
     const L = path.join(home, '.npm', '_npx', 'f00d', 'node_modules', '@abap2ui5', 'linter');
     fs.mkdirSync(L, { recursive: true });
@@ -328,7 +328,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * of the report path: a piped report larger than the pipe buffer was cut
    * off at 64 KiB. Both are now one line on stderr and exit 2, set as the
    * exit code, after the report has drained. */
-  section('round 2026-09-29b: a sidecar or badge that cannot be written is exit 2, and the report arrives whole', () => {
+  section('a sidecar or badge that cannot be written is exit 2, and the report arrives whole', () => {
     const dir = tempDir('a2l-outfail-');
     const blocker = path.join(dir, 'a-file');
     fs.writeFileSync(blocker, 'not a directory');
@@ -363,7 +363,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * "fixed …, 10 deferred to the next run (overlapping)" (the `\r` of each
    * deleted line, part of the one crlf-line-ending finding) and the next run
    * had nothing left to do - a promise --fix could not keep. */
-  section('round 2026-09-29b: --fix does not defer an edit inside text it deleted', async () => {
+  section('--fix does not defer an edit inside text it deleted', async () => {
     const { applyFixes } = await import('../../lib/fix.mjs');
     const moot = applyFixes('abcdef', [{ fixes: [{ start: 1, end: 5, text: '' }] }, { fixes: [{ start: 2, end: 3, text: 'Z' }] }]);
     assert(moot.output === 'af' && moot.applied === 1 && moot.deferred === 0,
@@ -395,7 +395,7 @@ export default async function ({ section, assert, f, FIX, tempDir, checkXmlSourc
    * \`value\`` - unresolvable, dropped with a note, and the Input lost its
    * binding in every gate's view of the class. The arguments are read with
    * the same paren- and literal-aware splitter the rules use now. */
-  section('round 2026-09-29b: a( v = … n = … ) reconstructs like a( n = … v = … )', () => {
+  section('a( v = … n = … ) reconstructs like a( n = … v = … )', () => {
     const wrap = (attrs) => `CLASS zcl_t DEFINITION PUBLIC.
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
@@ -434,7 +434,7 @@ ENDCLASS.
    * a fresh .jsonc - which from then on silently won: a repository with
    * `"failOn": "never"` in its .json went from exit 0 to exit 1 with nothing
    * saying why. */
-  section('round 2026-09-29b: --init refuses beside an abap2ui5lint.json as well', () => {
+  section('--init refuses beside an abap2ui5lint.json as well', () => {
     const dir = tempDir('a2l-initjson-');
     fs.writeFileSync(path.join(dir, 'abap2ui5lint.json'), '{ "failOn": "never" }\n');
     const r = run(['--init'], { cwd: dir });
@@ -454,7 +454,7 @@ ENDCLASS.
    * the view root", an error, exit 1, for every class the commit touched.
    * An abapGit document is recognised by its root element and not collected;
    * piped through --stdin it is nothing to check. */
-  section('round 2026-09-29b: abapGit metadata XML named on the command line is not read as a view', () => {
+  section('abapGit metadata XML named on the command line is not read as a view', () => {
     const dir = tempDir('a2l-abapgit-');
     fs.copyFileSync(f('good.clas.abap'), path.join(dir, 'zcl_good.clas.abap'));
     const meta = '﻿<?xml version="1.0" encoding="utf-8"?>\n<abapGit version="v1.0.0" serializer="LCL_OBJECT_CLAS" serializer_version="v1.0.0">\n'
@@ -485,7 +485,7 @@ ENDCLASS.
    * reported "would fix 216 problem(s)" under a dry-run list of six lines.
    * The summary counts the findings a pass settled, and the deferred count
    * the findings with an edit left for the next pass. */
-  section('round 2026-09-29b: the --fix summary counts the problems it lists', () => {
+  section('the --fix summary counts the problems it lists', () => {
     const dir = tempDir('a2l-fixcount-');
     const file = path.join(dir, 'zcl_crlf.clas.abap');
     fs.writeFileSync(file, fs.readFileSync(f('obsolete.clas.abap'), 'utf8').replace(/\n/g, '\r\n'));
@@ -505,7 +505,7 @@ ENDCLASS.
    * the same window from the other side and failed on a loaded machine.)
    * The watchers now exist before the first run, and what they see while it
    * runs is one more run after it. */
-  section.browser('round 2026-09-29b: --watch sees a file saved while its first run is still rendering', async () => {
+  section.browser('--watch sees a file saved while its first run is still rendering', async () => {
     const dir = tempDir('a2l-watchfirst-');
     fs.copyFileSync(f('good.clas.abap'), path.join(dir, 'good.clas.abap'));
     fs.copyFileSync(f('viewbuilder.clas.abap'), path.join(dir, 'viewbuilder.clas.abap'));
@@ -544,7 +544,7 @@ ENDCLASS.
    * `--no-properties` still said "suppressed nothing … remove the
    * directive". It is unjudged now whenever the run left a gate out; with
    * every gate on it is judged as before. */
-  section('round 2026-09-29b: a bare directive is not called unused by a run that left the property gate out', () => {
+  section('a bare directive is not called unused by a run that left the property gate out', () => {
     const src = (attr) => `CLASS zcl_bare DEFINITION PUBLIC.
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
@@ -587,7 +587,7 @@ ENDCLASS.
    * round made across abap2UI5 and samples-controls. A rule that stood down
    * did not judge the class; by the round's own rule for rules that did not
    * run, its waiver is unjudged, not unused. */
-  section('round 2026-09-29b: a waiver of unused-namespace-declaration where the rule stood down is not unused', () => {
+  section('a waiver of unused-namespace-declaration where the rule stood down is not unused', () => {
     /* helperns' create_layout_form( ) is followed since the reconstructor
      * replays a captured RETURNING helper (reconstruction-reach.mjs), and
      * a static CALL METHOD … RECEIVING since 2026-11 (helper-call-shapes.mjs);

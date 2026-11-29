@@ -39,7 +39,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * this source with a test of its own. Every one of them is a copy that
    * drifts. `./check` exports the originals from a module that does not
    * reach the renderer. */
-  section('round 2026-10-09c: ./check loads neither the renderer nor the entry point', () => {
+  section('./check loads neither the renderer nor the entry point', () => {
     /* At RUNTIME: every module the import resolves, recorded by a resolve
      * hook in a child process, so a dynamic import or a re-export through a
      * third module counts as well as a static one. */
@@ -159,7 +159,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
     assert(!leaked.length, `no card's text in the ${sources.length} modules (${Math.round(bytes / 1024)} kB of source) ./check reaches - the ${Math.round(cardBytes / 1024)} kB of cards stay out (leaked: ${leaked.join(', ') || 'none'})`);
   });
 
-  section('round 2026-10-09c: ./check and the entry point export the same functions', async () => {
+  section('./check and the entry point export the same functions', async () => {
     const check = await import('@abap2ui5/linter/check');
     const main = await import('@abap2ui5/linter');
     for (const name of ['checkAbapSource', 'checkXmlSource', 'declaresApp', 'isXmlSource', 'isAbapGitXml']) {
@@ -190,7 +190,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
   /* standDownUnusedNamespaces is the block that sat inside checkAbapSource;
    * the extension's port of it is what it replaces, so it is held to the
    * entry point's answer on the cases the block distinguishes. */
-  section('round 2026-10-09c: standDownUnusedNamespaces decides what checkAbapSource decides', async () => {
+  section('standDownUnusedNamespaces decides what checkAbapSource decides', async () => {
     const { standDownUnusedNamespaces } = await import('@abap2ui5/linter/check');
     const app = (extra) => 'CLASS zcl_ns DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\nENDCLASS.\n'
       + 'CLASS zcl_ns IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
@@ -218,7 +218,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * extension's browser host reads it through workspace.fs) and the class it
    * already reconstructed: checkAbapSource takes both now, and judges
    * exactly as from the path. */
-  section('round 2026-10-09c: checkAbapSource takes the snapshot and the reconstruction from the caller', async () => {
+  section('checkAbapSource takes the snapshot and the reconstruction from the caller', async () => {
     const { snapshotFromJson, loadSnapshot } = await import('@abap2ui5/linter/properties');
     const text = fs.readFileSync(path.join(ROOT, 'data', 'properties.json'), 'utf8');
     const data = snapshotFromJson(text);
@@ -288,7 +288,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
     }
   };
 
-  section('round 2026-10-09c: the class index reads every class under the configured paths', () => {
+  section('the class index reads every class under the configured paths', () => {
     const dir = repo();
     const full = run(['--no-progress', '--format', 'json'], dir);
     assert(full.code !== 2 && unbound(full.out) === 0,
@@ -318,7 +318,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
     assert(unbound(bare.out) === 0, `--no-config: the classes under the paths given, collected or not (${unbound(bare.out)})`);
   });
 
-  section('round 2026-10-09c: --cache re-judges a class when a class only the index reads changes', () => {
+  section('--cache re-judges a class when a class only the index reads changes', () => {
     const dir = repo();
     const args = ['src/ui/zcl_pop.clas.abap', '--cache', '--no-progress', '--format', 'json'];
     assert(unbound(run(args, dir).out) === 0, 'first run: read from outside, silent');
@@ -338,7 +338,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * in turn. No real view nests that deep; a linter still may not crash on
    * its input. tree.mjs walks without recursion now. */
   const DEPTH = 5000;
-  section('round 2026-10-09c: a view nested 5,000 levels deep is judged, not a RangeError', async () => {
+  section('a view nested 5,000 levels deep is judged, not a RangeError', async () => {
     let chain = '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
       + '    view->ele( n = `View` ns = `mvc` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:foo` v = `sap.ui.foo`\n      )->ele( `Page` )';
     for (let i = 0; i < DEPTH; i++) chain += '\n      ->ele( `VBox` )';
@@ -370,7 +370,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
       `the CLI reports both files (exit ${cli.code}${cli.err ? `, ${cli.err.split('\n')[0]}` : ''})`);
   });
 
-  section('round 2026-10-09c: walkTree visits in the order the recursion did', () => {
+  section('walkTree visits in the order the recursion did', () => {
     const tree = { name: 'a', children: [
       { name: 'b', children: [{ name: 'c', children: [] }, { name: 'd', children: [] }] },
       { name: 'e', children: [{ name: 'f', children: [] }] },
@@ -392,7 +392,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * against the open one and vanished with it. parenRegion( ) has the rule
    * the scan lacked - a `.` before a blank ends the statement at any depth,
    * since no ABAP call reaches past one. */
-  section('round 2026-10-09c: chain-unbalanced-parens ends an unclosed call at its period', () => {
+  section('chain-unbalanced-parens ends an unclosed call at its period', () => {
     const app = (body) => 'CLASS zcl_p DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_text TYPE string.\nENDCLASS.\n'
       + `CLASS zcl_p IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n${body}  ENDMETHOD.\nENDCLASS.\n`;
     const open = '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n    view->ele( `Page`\n      )->tag( `Input` )->a( n = `value` v = client->_bind( mv_text ).\n'
@@ -426,7 +426,7 @@ export default function ({ section, assert, tempDir, checkAbapSource, checkXmlSo
    * value that resolves - one call whose arguments are not read (`CALL
    * METHOD`), or one passing a variable, and the parameter is a variable
    * again. */
-  section('round 2026-10-09c: a void helper\'s parameter resolves from the call being replayed', () => {
+  section('a void helper\'s parameter resolves from the call being replayed', () => {
     const cls = (main, helpers, defs) => 'CLASS zcl_h DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_type TYPE string.\n'
       + `${defs}ENDCLASS.\nCLASS zcl_h IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n`
       + '    DATA(page) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->ele( `Page` ).\n'

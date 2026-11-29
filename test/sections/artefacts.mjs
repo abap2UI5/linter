@@ -506,6 +506,58 @@ section('rules page', async () => {
 });
 
 
+// ----------------------------------------------- the docs' builder verbs ----
+/* The rule reference shows code a reader copies, and 11 of its 49 examples
+ * called methods the view builder does not have (`view->leaf( … )`,
+ * `->_generic( name = … )`) - the ROLE names lib/builders.mjs uses internally,
+ * which were the verbs of a builder that is gone. It rendered on the published
+ * page and in the README, and no reader could have known.
+ *
+ * Derived from the builder rather than from a list of bad spellings, so a
+ * future rename of a verb takes the docs with it. */
+section('rule docs', async () => {
+    const { RULE_DOCS } = await import('../../lib/rule-docs.mjs');
+    const { VIEW_BUILDER } = await import('../../lib/builders.mjs');
+
+    const REAL = new Set([
+      VIEW_BUILDER.open, VIEW_BUILDER.leaf, VIEW_BUILDER.att, VIEW_BUILDER.shut,
+      'factory', 'stringify', 'render', 'xml_escape',
+    ]);
+    // a builder chain in the docs is written `view->x(` or `)->x(`; a client
+    // call is `client->x(` and is not this gate's business
+    const CHAIN_CALL = /(?:^|[\s(])(?:\w*view\w*|popup|popover|\)|\w*_x)->(\w+)\s*\(/g;
+
+    /* One rule is ABOUT the builder that does not have these methods. Its example
+     * has to show `page( )`/`button( )` or it is not showing the reader the code
+     * they have in front of them. Named here rather than loosened for everyone,
+     * so the gate still holds for the other 85. A second one REPORTS the old
+     * builder's `_z2ui5( )->timer( )` helpers and has to name them in its
+     * prose - its example and remedy are current-builder code and stay gated,
+     * so only the two prose fields are named. */
+    const ABOUT_THE_OLD_BUILDER = new Map([
+      ['frozen-view-builder', null],
+      ['obsolete-custom-control', new Set(['summary', 'detail'])],
+      // reports the old builder's per-control calls written on the current one:
+      // its example IS that call, its remedy stays gated
+      ['unknown-builder-method', new Set(['summary', 'detail', 'example'])],
+    ]);
+
+    const wrong = [];
+    for (const [id, doc] of Object.entries(RULE_DOCS)) {
+      if (ABOUT_THE_OLD_BUILDER.has(id) && ABOUT_THE_OLD_BUILDER.get(id) === null) continue;
+      for (const field of ['summary', 'detail', 'example', 'remedy', 'fixNote']) {
+        if (ABOUT_THE_OLD_BUILDER.get(id)?.has(field)) continue;
+        const text = doc[field];
+        if (typeof text !== 'string') continue;
+        for (const [, verb] of text.matchAll(CHAIN_CALL)) {
+          if (!REAL.has(verb)) wrong.push(`${id}.${field}: ->${verb}( )`);
+        }
+      }
+    }
+    assert(!wrong.length,
+      `rule docs: every builder call names a method the builder has (${wrong.join('; ') || 'all real'})`);
+});
+
 // ------------------------------------------------------------- AGENTS.md ----
 /* AGENTS.md was the only ungated document in the repository.
  *

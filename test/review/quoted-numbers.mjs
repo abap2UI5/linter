@@ -22,7 +22,7 @@ export default function ({ section, assert }) {
    * have to agree with the README, and the README has to be within a quarter
    * of what `npm pack` actually produces - the tarball, since that is what
    * `npx @abap2ui5/linter` downloads and the sentence is about that line. */
-  section('round 2026-10-12: the quoted package size is the tarball\'s', () => {
+  section('the quoted package size is the tarball\'s', () => {
     const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
     const quoted = /~(\d+) kB\s+and no dependencies/.exec(readme);
     assert(quoted, 'README: the first paragraph quotes the package size as "~N kB and no dependencies"');

@@ -4,6 +4,14 @@
 
 ### Changed
 
+- **The test suite is organized by topic.** The occasion-named review files
+  (`corpus-defects-0.8.0.mjs`, `published-0.8.3-defects.mjs`,
+  `plumbing-audit.mjs`, `plumbing-audit-leftovers.mjs`) are dissolved into
+  topic files such as `baseline.mjs`, `cache.mjs`, `render-runtime.mjs` and
+  `report-formats.mjs`, `test/sections/late.mjs` is `source-reading.mjs`, and
+  section names no longer start with a round or audit date - same sections,
+  same assertions.
+
 - **`npm test` runs the suite on every core.** `test/parallel.mjs` runs
   `test/run.mjs` as one shard per core (section k in shard k mod n) and runs
   the two suite-wide gates - every rule fires somewhere, every message is

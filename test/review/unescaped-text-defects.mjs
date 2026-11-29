@@ -69,7 +69,7 @@ export default async function ({ section, assert, FIX, tempDir, checkAbapSource,
     } catch (e) { return { out: e.stdout ?? '', err: e.stderr ?? '', code: e.status }; }
   };
 
-  section('round 2026-09-25: the frames are clean', () => {
+  section('unescaped text: the frames are clean', () => {
     const a = judge(frame()).map((x) => x.type);
     const b = judge(dispatcher('    IF client->check_on_init( ).\n      mv_text = `init`.\n      view_display( ).\n    ELSEIF client->check_on_navigated( ).\n      view_display( ).\n    ELSEIF client->check_on_event( `CLOSE` ).\n      view_display( ).\n    ENDIF.\n')).map((x) => x.type);
     assert(a.length === 0 && b.length === 0, `both frames report nothing on their own (${[...a, ...b].join(', ') || 'none'})`);

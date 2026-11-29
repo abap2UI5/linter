@@ -44,7 +44,7 @@ export default async function ({ section, assert, tempDir, checkAbapSource, chec
   const of = (src, type, o = opts) => checkAbapSource(src, o).findings.filter((x) => x.type === type);
   const fixed = (src, type) => applyFixes(src, of(src, type)).output;
 
-  section('round 2026-10-03: invalid-css-value - a size without a unit, and what the type accepts', () => {
+  section('invalid-css-value - a size without a unit, and what the type accepts', () => {
     const src = app({ chain: '          )->tag( `Button` )->a( n = `text` v = `a` )->a( n = `width` v = `100`\n'
       + '          )->tag( `Button` )->a( n = `text` v = `b` )->a( n = `width` v = `100 px`\n'
       + '          )->tag( `Button` )->a( n = `text` v = `c` )->a( n = `width` v = `calc(100%-2rem)`\n'
@@ -68,7 +68,7 @@ export default async function ({ section, assert, tempDir, checkAbapSource, chec
     assert(out.includes('v = `100px`') && of(out, 'invalid-css-value').length === 3, '--fix writes 100px; the others stay reported');
   });
 
-  section('round 2026-10-03: invalid-css-value - a colour name is lower case, raw XML is judged too, a guess is not', () => {
+  section('invalid-css-value - a colour name is lower case, raw XML is judged too, a guess is not', () => {
     const src = app({ root: '        )->ele( `Shell` )->a( n = `backgroundColor` v = `Red`\n' }).replace('        )->end( ).\n', '        )->end( )->end( ).\n');
     const hits = of(src, 'invalid-css-value');
     assert(hits.length === 1 && hits[0].memberType === 'sap.ui.core.CSSColor' && hits[0].suggestion === 'red',
@@ -87,7 +87,7 @@ export default async function ({ section, assert, tempDir, checkAbapSource, chec
       'a guessed value is never judged; the literal it rebuilds as is');
   });
 
-  section('round 2026-10-03: unknown-binding-type - a model type no release has, by global name', () => {
+  section('unknown-binding-type - a model type no release has, by global name', () => {
     const src = app({ chain: typed('sap.ui.model.type.Decimal')
       + typed('sap.ui.model.type.datetime')
       + typed('sap.ui.model.odata.type.Decimal')
@@ -104,7 +104,7 @@ export default async function ({ section, assert, tempDir, checkAbapSource, chec
     assert(out.includes("type: 'sap.ui.model.type.DateTime'") && of(out, 'unknown-binding-type').length === 2, '--fix rewrites the name in the binding info');
   });
 
-  section('round 2026-10-03: unknown-binding-type - the core:require half, judged at the require', () => {
+  section('unknown-binding-type - the core:require half, judged at the require', () => {
     const src = app({
       root: "        )->a( n = `core:require` v = `\\{ Dec: 'sap/ui/model/type/Decimal', Dt: 'sap/ui/model/type/Datetime', F: 'sap/ui/model/type/Float', J: 'sap/ui/model/json/JSONModel', Z: 'zmy/Type' \\}`\n",
       chain: typed('Dec') + typed('F'),
@@ -120,7 +120,7 @@ export default async function ({ section, assert, tempDir, checkAbapSource, chec
     assert(x.length === 1 && x[0].value === 'sap.ui.model.odata.type.Integer', `a raw view's require too - the OData integer types are Int16/Int32/Int64 (${x.length})`);
   });
 
-  section('round 2026-10-03: binding-type-too-new - the floor decides, the snapshot carries the release', () => {
+  section('binding-type-too-new - the floor decides, the snapshot carries the release', () => {
     const src = app({ chain: typed('sap.ui.model.odata.type.DateTimeWithTimezone', 'mv_text') + typed('sap.ui.model.odata.type.DateTimeOffset', 'mv_text') });
     const hits = of(src, 'binding-type-too-new');
     assert(hits.length === 1 && hits[0].severity === 'warning' && hits[0].since === '1.99.0',
@@ -128,7 +128,7 @@ export default async function ({ section, assert, tempDir, checkAbapSource, chec
     assert(of(src, 'binding-type-too-new', { ...opts, minUi5: '1.120' }).length === 0, 'silent on a floor that has it');
   });
 
-  section('round 2026-10-03: a snapshot without typePatterns/modelTypes leaves the three rules silent', () => {
+  section('a snapshot without typePatterns/modelTypes leaves the three rules silent', () => {
     const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'properties.json'), 'utf8'));
     delete data.typePatterns;
     delete data.modelTypes;
@@ -144,7 +144,7 @@ export default async function ({ section, assert, tempDir, checkAbapSource, chec
       'the committed snapshot carries the CSSSize regex');
   });
 
-  section('round 2026-10-03: the generator harvests single-regex DataTypes and the model types', () => {
+  section('the generator harvests single-regex DataTypes and the model types', () => {
     const run = (names, base) => JSON.parse(execFileSync(process.execPath,
       [GENERATOR, '--parse', ...names.map((n) => path.join(ROOT, 'test', 'fixtures', 'metadata', n)), '--base', base], { encoding: 'utf8' }));
     const { typePatterns } = run(['pattern-types.js'], 'my/lib');

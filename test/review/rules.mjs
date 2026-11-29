@@ -6,6 +6,34 @@
 import { applyFixes } from '../../lib/fix.mjs';
 import { RULE_DOCS } from '../../lib/rule-docs.mjs';
 
+/* The 2026-09-27 round's frame (linter 0.8.0 over the abap2UI5 corpora),
+ * for the unbound-public-attribute section below. A complete app class
+ * around one main( ): `defs` lands in the PUBLIC
+ * SECTION, `main` before the view is built, `attrs` on the view's Button,
+ * `chain` after the Button, `xmlns` beside the two namespace declarations,
+ * `prot` in the PROTECTED SECTION, `methods` after main( ). */
+const corpusFrame = ({ defs = '', main = '', attrs = '', chain = '', xmlns = '', prot = '', methods = '' } = {}) =>
+  'CLASS zcl_review_round0927 DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_text TYPE string.\n'
+  + defs
+  + '  PROTECTED SECTION.\n' + prot + '  PRIVATE SECTION.\nENDCLASS.\n\n'
+  + 'CLASS zcl_review_round0927 IMPLEMENTATION.\n\n  METHOD z2ui5_if_app~main.\n\n'
+  + main
+  + '\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
+  + '    view->ele( n = `View` ns = `mvc`\n'
+  + '        )->a( n = `xmlns`     v = `sap.m`\n'
+  + '        )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`\n'
+  + xmlns
+  + '        )->ele( `Page`\n'
+  + '          )->a( n = `id` v = `mainPage`\n'
+  + '          )->tag( `Button`\n'
+  + '            )->a( n = `text` v = client->_bind( mv_text )\n'
+  + attrs
+  + chain
+  + '        )->end( ).\n\n'
+  + '    client->view_display( view->stringify( ) ).\n\n  ENDMETHOD.\n\n'
+  + methods
+  + 'ENDCLASS.\n';
+
 /* A complete app class around a main( ) body and a view: every gate runs, and
  * what a section asks about is the one thing it adds. `defs` lands in the
  * PUBLIC SECTION, `main` in z2ui5_if_app~main before the view is built,
@@ -389,5 +417,41 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(of(handsOn, 'missing-view-display-on-navigated').length === 0, 'a branch that hands client to another object is not judged');
     const silent = handsOn.replace('mo_helper->on_navigated( client ).', 'mv_text = client->get( )-event.');
     assert(of(silent, 'missing-view-display-on-navigated').length === 1, 'a branch that displays nothing and hands client to nobody is reported');
+  });
+
+  // ------------------------------------------------ unbound-public-attribute
+  // from the 2026-09-27 round: the rule measured its offsets on the collapsed
+  // text, so a TYPES structure shifted the findings and broke the TYPE REF TO check
+
+  section('unbound-public-attribute: a TYPES structure before the attributes shifts neither the line nor the TYPE REF TO check', () => {
+    const src = corpusFrame({
+      defs: '    TYPES:\n'
+        + '      BEGIN OF ty_s_row,\n'
+        + '        carrid TYPE string,\n'
+        + '        connid TYPE string,\n'
+        + '      END OF ty_s_row.\n\n'
+        + '    " a comment the shifted offset used to land in\n'
+        + '    " and a second one\n'
+        + '    DATA mv_state TYPE string.\n'
+        + '    DATA mo_other TYPE REF TO zcl_review_other.\n'
+        + '    DATA mt_data  TYPE REF TO data.\n'
+        + '    DATA mv_dead  TYPE string.\n',
+      main: '    mv_state = `x`.\n    mo_other = NEW #( ).\n    CREATE DATA mt_data TYPE string.\n',
+    });
+    const unbound = of(src, 'unbound-public-attribute');
+    assert(unbound.length === 1 && unbound[0].member === 'mv_state',
+      `only mv_state is reported - mo_other and mt_data are references (${unbound.map((x) => x.member).join(', ')})`);
+    assert(unbound[0]?.line === lineOf(src, 'DATA mv_state'), `on its declaration, not in the comment above (${unbound[0]?.line} vs ${lineOf(src, 'DATA mv_state')})`);
+    const unused = of(src, 'unused-public-attribute');
+    assert(unused.length === 1 && unused[0].member === 'mv_dead' && unused[0].line === lineOf(src, 'DATA mv_dead'),
+      `the unused sibling reads the same walk and lands on its line too (${unused.map((x) => `${x.member}@${x.line}`).join(', ')})`);
+    // the inline DATA structure the collapse was written for still registers as ONE attribute
+    const inline = corpusFrame({
+      defs: '    DATA: BEGIN OF ms_email,\n            text TYPE string,\n          END OF ms_email.\n    DATA mv_after TYPE string.\n',
+      main: '    ms_email-text = `x`.\n    mv_after = `y`.\n',
+    });
+    const both = of(inline, 'unbound-public-attribute').map((x) => `${x.member}@${x.line}`).sort();
+    assert(both.join() === [`ms_email@${lineOf(inline, 'BEGIN OF ms_email')}`, `mv_after@${lineOf(inline, 'DATA mv_after')}`].sort().join(),
+      `an inline structure is one attribute, and the one after it keeps its line (${both.join(', ')})`);
   });
 }
