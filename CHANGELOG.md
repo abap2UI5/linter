@@ -7,8 +7,10 @@
 - **The reconstructor reads declarations and signatures through the shared
   model.** `declarationElements( )` takes its statements and chained elements
   from `lib/abap-model.mjs` instead of splitting statements itself, and the
-  value resolver takes every method's parameters and their DEFAULT values
-  from the model's signatures instead of a regex. The reconstructed views of
+  value resolver takes every method's parameters, their DEFAULT values and
+  every method's local variables from the model instead of regexes of its
+  own. `scripts/corpus-snapshot.mjs` is the measurement: every reconstructed
+  document and finding of a corpus in one file, to compare two checkouts. The reconstructed views of
   samples-controls (792 documents) and every finding are unchanged.
 
 ### Fixed
