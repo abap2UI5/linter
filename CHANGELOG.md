@@ -104,6 +104,10 @@
 
 ### Fixed
 
+- **`z2ui5.cc.FileUploader` has the event `typeMissmatch`** (`fileName`,
+  `fileType`, `mimeType`), as abap2UI5 1.152.0 fires it for a file of a type
+  the uploader does not accept - wiring it was reported as an unknown event.
+
 - **A DEFAULT no longer ends a method's parameter list in the shared model**
   (`signature( )`, `resolve( )`): `IMPORTING a TYPE string DEFAULT \`x\` b
   TYPE i` has two parameters, and each carries its `default`. And a
