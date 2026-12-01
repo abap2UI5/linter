@@ -4,6 +4,59 @@
 
 ### Changed
 
+- **The run summary says when a view was read in part.** A value or a call
+  the reconstructor could not read is missing from the document the rules
+  judge; until now only `--verbose` in the stylish format said so. The
+  summary has a `read in part` line (`stats.readInPart`, `stats.unread` in
+  the JSON document), printed only where there is something to say.
+
+### Added
+
+- **Preset `abap2ui5:with-abaplint`.** For a repository that runs abaplint
+  beside the linter: the ten rules about ABAP as a language that abaplint
+  decides too are off (`boolc-instead-of-xsdbool`, `abapdoc-html-tag`,
+  `delete-index-in-loop`, `empty-catch-block`, `trailing-whitespace`, …), so
+  one defect is one finding. `lib/presets.mjs` names the abaplint rule and
+  version behind each.
+- **`builder-call-raises`** (error): a builder call `z2ui5_cl_ui5_view_builder`
+  refuses at run time - `a( n = … )` with none of `v`, `b` and `t`, `a( )` with
+  more than one of them, a namespace prefix with a colon, a prefixed name
+  beside `ns`, a name that is no XML name. The builder raises in `main( )`,
+  so the app answers with an error; until now the first was dropped as an
+  "unparsed attribute call" note and the second read as its `v`.
+- **`server-action-wired-in-view`** (error): `cs_event-hash_set`,
+  `hash_replace`, `hash_attach_changed`, `hash_routing` or
+  `app_state_set_active` in `_event_client( )` or in a `follow_up_action( )`
+  whose result is wired. The server consumes these five; wired, the frontend
+  logs an unknown action and does nothing.
+- **`hash-write-without-listener`** (warning): `hash_set( )` /
+  `hash_replace( )` in a class that never registers
+  `cs_event-hash_attach_changed`, or that runs under `hash_routing` - nothing
+  is written. Not judged for a class that inherits or hands its client on.
+- **`hash-mode-conflict`** (warning): two of `hash_routing`,
+  `hash_attach_changed` and `app_state_set_active( )` in one class; each
+  claims the whole app hash.
+- **`rtti-attribute-in-app-state`** (warning): an instance attribute of an
+  app typed `REF TO cl_abap_*descr` or `abap_component_tab` - a type
+  description does not survive the draft.
+- **`event-without-handler` reads the event a client call declares**:
+  `window_bind_tab( event = )` and `timer_set( event = )` without a handler.
+
+### Fixed
+
+- **`handler-without-event` counts `window_bind_tab( event = )` and
+  `timer_set( event = )` as a raise.** The `ROWS` handler of every windowed
+  table was reported as dead (samples apps 546, 547). A non-literal `event`
+  makes the raised set unknowable and the class is not judged.
+- **`namespaced-row-binding` leaves a name alone that starts with a literal
+  other than a slash.** `DATA(name) = |COL{ sy-index … }|` can never be
+  `/NS/COLUMN` (samples-stack app 027); a head that is an embed, a second
+  value from a component and a value an `INTO` gives are still reported.
+
+## 0.13.1 - 2026-12-01
+
+### Changed
+
 - **The test suite is organized by topic.** The occasion-named review files
   (`corpus-defects-0.8.0.mjs`, `published-0.8.3-defects.mjs`,
   `plumbing-audit.mjs`, `plumbing-audit-leftovers.mjs`) are dissolved into
@@ -77,6 +130,8 @@
   `ui5` segment would otherwise suggest. The old names stay recognized.
   `data/abap2ui5-manifest.json` is synced.
 
+### Changed
+
 - **`_bind( custom_mapper = … )` / `_bind( custom_filter = … )` are
   `removed-api` errors now, no longer `obsolete-bind-argument` warnings.**
   abap2UI5 removed both parameters after 1.151.0 (1.152.0 in the deprecations
@@ -85,43 +140,7 @@
   `_bind( view = … )` alone; the pair is `removed-api`'s, with the release
   and `omit_initial` / `omit_initial_paths` / `json` as what to write.
 
-- **The run summary says when a view was read in part.** A value or a call
-  the reconstructor could not read is missing from the document the rules
-  judge; until now only `--verbose` in the stylish format said so. The
-  summary has a `read in part` line (`stats.readInPart`, `stats.unread` in
-  the JSON document), printed only where there is something to say.
-
 ### Added
-
-- **Preset `abap2ui5:with-abaplint`.** For a repository that runs abaplint
-  beside the linter: the ten rules about ABAP as a language that abaplint
-  decides too are off (`boolc-instead-of-xsdbool`, `abapdoc-html-tag`,
-  `delete-index-in-loop`, `empty-catch-block`, `trailing-whitespace`, …), so
-  one defect is one finding. `lib/presets.mjs` names the abaplint rule and
-  version behind each.
-- **`builder-call-raises`** (error): a builder call `z2ui5_cl_ui5_view_builder`
-  refuses at run time - `a( n = … )` with none of `v`, `b` and `t`, `a( )` with
-  more than one of them, a namespace prefix with a colon, a prefixed name
-  beside `ns`, a name that is no XML name. The builder raises in `main( )`,
-  so the app answers with an error; until now the first was dropped as an
-  "unparsed attribute call" note and the second read as its `v`.
-- **`server-action-wired-in-view`** (error): `cs_event-hash_set`,
-  `hash_replace`, `hash_attach_changed`, `hash_routing` or
-  `app_state_set_active` in `_event_client( )` or in a `follow_up_action( )`
-  whose result is wired. The server consumes these five; wired, the frontend
-  logs an unknown action and does nothing.
-- **`hash-write-without-listener`** (warning): `hash_set( )` /
-  `hash_replace( )` in a class that never registers
-  `cs_event-hash_attach_changed`, or that runs under `hash_routing` - nothing
-  is written. Not judged for a class that inherits or hands its client on.
-- **`hash-mode-conflict`** (warning): two of `hash_routing`,
-  `hash_attach_changed` and `app_state_set_active( )` in one class; each
-  claims the whole app hash.
-- **`rtti-attribute-in-app-state`** (warning): an instance attribute of an
-  app typed `REF TO cl_abap_*descr` or `abap_component_tab` - a type
-  description does not survive the draft.
-- **`event-without-handler` reads the event a client call declares**:
-  `window_bind_tab( event = )` and `timer_set( event = )` without a handler.
 
 - **`event-read-by-struct` (hint, fixable).** `client->get( )-event` where
   `client->get_event( )` is the idiom - the same read, documented in
@@ -136,22 +155,15 @@
 
 ### Fixed
 
-- **`handler-without-event` counts `window_bind_tab( event = )` and
-  `timer_set( event = )` as a raise.** The `ROWS` handler of every windowed
-  table was reported as dead (samples apps 546, 547). A non-literal `event`
-  makes the raised set unknowable and the class is not judged.
-- **`namespaced-row-binding` leaves a name alone that starts with a literal
-  other than a slash.** `DATA(name) = |COL{ sy-index … }|` can never be
-  `/NS/COLUMN` (samples-stack app 027); a head that is an embed, a second
-  value from a component and a value an `INTO` gives are still reported.
+- **`z2ui5.cc.FileUploader` has the event `typeMissmatch`** (`fileName`,
+  `fileType`, `mimeType`), as abap2UI5 1.152.0 fires it for a file of a type
+  the uploader does not accept - wiring it was reported as an unknown event.
 
 - **A DEFAULT no longer ends a method's parameter list in the shared model**
   (`signature( )`, `resolve( )`): `IMPORTING a TYPE string DEFAULT \`x\` b
   TYPE i` has two parameters, and each carries its `default`. And a
   parameter called `type` no longer turns the name of the type before it
   into a parameter (`page TYPE REF TO zcl_x type TYPE string`).
-
-## 0.13.1 - 2026-11-27
 
 ### Changed
 
