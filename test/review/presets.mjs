@@ -22,7 +22,17 @@ export default async function ({ section, assert, tempDir }) {
     assert(!('extends' in strict), 'and extends is resolved away');
     assert(load('{ "extends": "abap2ui5:adopt", "failOn": "warning" }').failOn === 'warning', 'a key of the file beats the preset');
     const bad = load('{ "extends": "abap2ui5:strikt" }');
-    assert(/no preset \(known: abap2ui5:recommended, abap2ui5:strict, abap2ui5:adopt\)/.test(bad.error ?? ''), `an unknown preset is refused with the list (${bad.error})`);
+    assert(/no preset \(known: abap2ui5:recommended, abap2ui5:strict, abap2ui5:adopt, abap2ui5:with-abaplint\)/.test(bad.error ?? ''), `an unknown preset is refused with the list (${bad.error})`);
+  });
+
+  section('presets: with-abaplint switches off what abaplint decides too', () => {
+    const cfg = load('{ "extends": "abap2ui5:with-abaplint", "rules": { "trailing-whitespace": "warning" } }');
+    assert(cfg.rules?.['boolc-instead-of-xsdbool'] === false && cfg.rules?.['empty-catch-block'] === false, `the duplicates are off (${JSON.stringify(cfg.rules)})`);
+    assert(cfg.rules?.['trailing-whitespace'] === 'warning', 'and a repository without whitespace_end switches one back on');
+    assert(cfg.failOn === 'warning', 'the gate is the recommended one');
+    for (const id of ['default-key-table', 'byte-order-mark', 'crlf-line-ending', 'source-line-too-long']) {
+      assert(!(id in PRESETS['abap2ui5:with-abaplint'].rules), `${id} stays on: abaplint has no rule that decides the same`);
+    }
   });
 
   section('presets: every preset is a valid config', () => {

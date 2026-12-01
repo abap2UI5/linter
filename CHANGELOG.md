@@ -77,8 +77,6 @@
   `ui5` segment would otherwise suggest. The old names stay recognized.
   `data/abap2ui5-manifest.json` is synced.
 
-### Changed
-
 - **`_bind( custom_mapper = … )` / `_bind( custom_filter = … )` are
   `removed-api` errors now, no longer `obsolete-bind-argument` warnings.**
   abap2UI5 removed both parameters after 1.151.0 (1.152.0 in the deprecations
@@ -87,8 +85,20 @@
   `_bind( view = … )` alone; the pair is `removed-api`'s, with the release
   and `omit_initial` / `omit_initial_paths` / `json` as what to write.
 
+- **The run summary says when a view was read in part.** A value or a call
+  the reconstructor could not read is missing from the document the rules
+  judge; until now only `--verbose` in the stylish format said so. The
+  summary has a `read in part` line (`stats.readInPart`, `stats.unread` in
+  the JSON document), printed only where there is something to say.
+
 ### Added
 
+- **Preset `abap2ui5:with-abaplint`.** For a repository that runs abaplint
+  beside the linter: the ten rules about ABAP as a language that abaplint
+  decides too are off (`boolc-instead-of-xsdbool`, `abapdoc-html-tag`,
+  `delete-index-in-loop`, `empty-catch-block`, `trailing-whitespace`, …), so
+  one defect is one finding. `lib/presets.mjs` names the abaplint rule and
+  version behind each.
 - **`builder-call-raises`** (error): a builder call `z2ui5_cl_ui5_view_builder`
   refuses at run time - `a( n = … )` with none of `v`, `b` and `t`, `a( )` with
   more than one of them, a namespace prefix with a colon, a prefixed name

@@ -62,8 +62,8 @@ export function buildSchema() {
       $schema: { type: 'string', description: 'URL of this schema — editor completion only' },
       extends: {
         type: 'string',
-        description: 'A preset - "abap2ui5:recommended" (the defaults), "abap2ui5:strict" (hints fail, the house chain layout and the size-limit rule on), "abap2ui5:adopt" (only errors fail) - or the path (relative to this config) of another abap2ui5lint.jsonc/.json whose settings are the base. This file wins per key; the two "rules" blocks merge per rule id. Chains follow; a cycle is refused.',
-        examples: ['abap2ui5:recommended', 'abap2ui5:strict', 'abap2ui5:adopt'],
+        description: 'A preset - "abap2ui5:recommended" (the defaults), "abap2ui5:strict" (hints fail, the house chain layout and the size-limit rule on), "abap2ui5:with-abaplint" (the rules abaplint decides too are off - for a repository that runs both), "abap2ui5:adopt" (only errors fail) - or the path (relative to this config) of another abap2ui5lint.jsonc/.json whose settings are the base. This file wins per key; the two "rules" blocks merge per rule id. Chains follow; a cycle is refused.',
+        examples: ['abap2ui5:recommended', 'abap2ui5:strict', 'abap2ui5:adopt', 'abap2ui5:with-abaplint'],
       },
       paths: {
         type: 'array',

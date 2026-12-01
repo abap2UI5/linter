@@ -178,6 +178,20 @@ ENDCLASS.
     assert(!/not judged/.test(text([{ ...known, file: 'b.clas.abap' }, { ...known, file: 'c.clas.abap' }])), 'and no such line where everything was judged');
   });
 
+  section('run summary: a view read in part is counted, and said', async () => {
+    const clean = listOf(['name TYPE string'], ['NAME']);
+    const part = clean.replace(")->ele( \`Table\`", ")->tag( \`Text\` )->a( n = \`text\` v = zcl_other=>text_of( 1 ) )\n            )->ele( \`Table\`");
+    const r = checkAbapSource(part, opts);
+    const known = checkAbapSource(clean, opts);
+    assert(r.notes.some((n) => /^unresolved /.test(n)), `the reconstructor notes what it dropped (${r.notes.join(' | ')})`);
+    const { runStats, formatStylish, summarize } = await import('../../lib/report.mjs');
+    const stats = runStats([r, known]);
+    assert(stats.readInPart === 1 && stats.unread >= 1, `one of the two sources was read in part (${stats.readInPart}, ${stats.unread})`);
+    const text = (results) => formatStylish(results, summarize(results), { stats: runStats(results), color: false });
+    assert(/read in part\s+1 source with \d+ values? or calls? the reconstructor could not read/.test(text([{ ...r, file: 'a.clas.abap' }, { ...known, file: 'b.clas.abap' }])), 'the summary carries the caveat');
+    assert(!/read in part/.test(text([{ ...known, file: 'b.clas.abap' }])), 'and no such line where everything was read');
+  });
+
   section('project-index: an object is read off its abapGit file name', () => {
     assert(objectNameOf('src/z2ui5_t_26.tabl.xml') === 'z2ui5_t_26', 'a table');
     assert(objectNameOf('src/Z2UI5_CL_X.clas.locals_imp.abap') === 'z2ui5_cl_x', 'a class include, case folded');

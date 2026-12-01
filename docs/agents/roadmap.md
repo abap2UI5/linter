@@ -28,6 +28,16 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   and `missing-accessibility` (a text only the author has) lead; none is
   mechanical, which is why they have none. Rerun it before writing a fix.
 
+- **A newer abap2UI5 manifest from the checked repository.** The mirrors of
+  abap2UI5's closed sets (`lib/abap2ui5-sets.mjs`) are module constants, so
+  a constant the framework adds is unknown until a linter release follows -
+  the framework's own gate goes red on it (`release-due.yml`). A config key
+  naming a manifest would need the sets to be read per run instead of per
+  import; nothing reads them that way today.
+- **`window_bind_tab( )` on a table that is no STANDARD table.** The
+  interface asks for one in a sentence; no case of a sorted or hashed table
+  handed over has happened, and the framework does not check it.
+
 ## Rules of the trade
 
 **A corpus run also measures the RECONSTRUCTOR, not only the rule.** The

@@ -83,6 +83,12 @@ Rules that hold for all three:
   counts the paths it asks about and the ones it could not answer (`tally`:
   `stats.paths`, `stats.pathsOpaque`), and the summary prints the line only
   where something was left unjudged.
+- **`read in part` is the same caveat for the view itself.** A value or a
+  call the reconstructor could not read (its `unresolved …` / `unparsed …`
+  notes) is not in the document, so no property rule saw it.
+  `runStats( )` counts the sources that carry such a note and the notes
+  (`stats.readInPart`, `stats.unread`); the line is printed only where there
+  is one, and `--verbose` lists them.
 - **`--timing` accounts, it does not benchmark.** It adds a `slowest` line
   (and `stats.timings` to the JSON document): every rule under `rule:<id>`
   (a few the property walk runs untimed stay inside `properties`), and what

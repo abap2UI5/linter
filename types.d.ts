@@ -1575,6 +1575,10 @@ declare module "@abap2ui5/linter/report" {
     /** Binding paths asked about, and those left unjudged (see ResultStats). */
     paths: number;
     pathsOpaque: number;
+    /** Sources whose view was read in part, and the values and calls the
+     *  reconstructor left out of it (its `unresolved` / `unparsed` notes). */
+    readInPart: number;
+    unread: number;
     rendered: number;
     renderSkipped: number;
     /** Control name -> occurrences. */
