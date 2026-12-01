@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.13.1 - 2026-12-01
+
 ### Changed
 
 - **The test suite is organized by topic.** The occasion-named review files
@@ -107,8 +109,6 @@
   TYPE i` has two parameters, and each carries its `default`. And a
   parameter called `type` no longer turns the name of the type before it
   into a parameter (`page TYPE REF TO zcl_x type TYPE string`).
-
-## 0.13.1 - 2026-11-27
 
 ### Changed
 
