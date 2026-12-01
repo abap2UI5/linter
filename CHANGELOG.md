@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.13.2 - 2026-12-01
+
+### Fixed
+
+- **`enum-binding-no-fallback` no longer throws on a check without ABAP
+  source.** The cache of the literal tables started as `{ source: null,
+  names: null }`, so the first call that handed the rule no source - an
+  XML-only check, as the VS Code extension's gate runs one - hit that entry
+  and threw `Cannot read properties of null (reading 'has')`.
+
 ### Changed
 
 - **The run summary says when a view was read in part.** A value or a call
