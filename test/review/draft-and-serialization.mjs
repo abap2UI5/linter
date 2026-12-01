@@ -105,6 +105,24 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(judge('', [], { name: 'zcl_draft_app' }).length === 0 && of(app('    DATA lo_v TYPE REF TO z2ui5_cl_ui5_view_builder.'), 'nonserializable-attribute').length === 0, 'a local variable');
   });
 
+  /* ── rtti-attribute-in-app-state (2026-12, abap-check §5) ─────────── */
+  section('rtti-attribute-in-app-state: a type description does not survive the draft', () => {
+    const T = 'rtti-attribute-in-app-state';
+    const at = (decl, o = {}) => of(app('    client->view_display( `` ).', { decl, ...o }), T);
+    const comp = at('    DATA mt_comp TYPE abap_component_tab.\n');
+    assert(comp.length === 1 && comp[0].member === 'mt_comp' && comp[0].kind === 'components' && comp[0].severity === 'warning', `abap_component_tab (${comp.length})`);
+    const descr = at('    DATA mo_struct TYPE REF TO cl_abap_structdescr.\n');
+    assert(descr.length === 1 && descr[0].value === 'cl_abap_structdescr' && descr[0].kind === 'descr', `a REF TO cl_abap_structdescr (${descr[0]?.value})`);
+    assert(/next roundtrip/.test(descr[0].message), 'the message says when it breaks');
+    assert(at('    DATA MO_TYPE TYPE REF TO CL_ABAP_TYPEDESCR.\n').length === 1, 'in any case');
+    assert(at('  PRIVATE SECTION.\n    DATA mo_tab TYPE REF TO cl_abap_tabledescr.\n').length === 1, 'a private attribute is in the draft too');
+    // what is not reported
+    assert(at('    CLASS-DATA so_struct TYPE REF TO cl_abap_structdescr.\n').length === 0, 'CLASS-DATA');
+    assert(at('    DATA mr_tab TYPE REF TO data.\n').length === 0, 'a data reference, which the draft keeps');
+    assert(at('    DATA mo_struct TYPE REF TO cl_abap_structdescr.\n', { intf: false }).length === 0, 'a class that is no app');
+    assert(of(app('    DATA(lo_struct) = CAST cl_abap_structdescr( cl_abap_typedescr=>describe_by_data( mv_text ) ).'), T).length === 0, 'a local variable');
+  });
+
   section('nonserializable-attribute: the cache key follows the referenced class', () => {
     const src = app(NOP, { decl: '    DATA mo_log TYPE REF TO zcl_my_log.\n' });
     const a = classIndexDeps(src, classIndexOf([src, helper('zcl_my_log')]));

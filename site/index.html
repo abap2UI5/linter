@@ -141,8 +141,8 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <p class="lede">Every rule the <a href="https://github.com/abap2UI5/linter">abap2UI5 view linter</a> can report — the id it prints,
       what it means, and what to do about it.</p>
     <div class="counts">
-      <span class="badge error">78 error</span>
-      <span class="badge warning">77 warning</span>
+      <span class="badge error">80 error</span>
+      <span class="badge warning">80 warning</span>
       <span class="badge hint">39 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 193 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 198 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -450,6 +450,25 @@ view-&gt;ele( `Page` )-&gt;a( n = `title` v = `Hi` )</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRfj5pAEP8qE540qWvapg-aaEJ1TUkUjdJLLrWBFRZvk92FLIvoXdrP3iyCJ16y5YVh5vdnFmb49eZIIqgzdl5jHqqSUxRzUiByILnzySmyUsWmOlu6ux20GJjjhed7gbf2YfPz-9KbwcLz3SXMttgNcJNDewlteYdnBl2nADw_wNuFO8M7eP1Ssm8hS0OS50117gYuxJxRqSF43mDY4gUE63fotYb2EvvzujG0l3v50KK32izxCvuBezNe4eDHet6x_CsIk42voINpYzuBm0fbUU9lme7DpKHHPDS3E6NVeCgZT6iaTFMS60xdetC_JxqMIRqBwZRy2gMJE4ieGK0ikIWJxSmOrhRz9QdT0oDOgssigpOJC5IjYYGNjco7tGQozhRFdu2xwXxk2Ri8C-fkkpXaRkjvCKkNWJ5Jfi9uHi1wTQ78ofdrynZcopIuhUlNj4polklUseRIdWEVeHxZQmTSyii7jFKylNHExigEUfqDT47q_H-PWE9ow65jFFsn4EWL9pO-aJ2Ph8OqqlD1FWXqOPw8Go2G5xrSkajnONqQI41u424mva0sWaGjey-mqWgm-bpcg2l4YDLpgdChyqoC-jehFlCvV8KKnJNLr5EvtGLyyFKzZg0B-_Prbnf_Cc6f3_8A" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/bound-aggregation-without-template.mjs#L58"><code>lib/rules/bound-aggregation-without-template.mjs</code></a></p>
+      </article>
+      <article class="rule" id="builder-call-raises" data-search="builder-call-raises a builder call z2ui5_cl_ui5_view_builder refuses at run time the view builder checks what it is handed and raises z2ui5_cx_ui5_util_error — in main( ), before a view exists, so the app answers with an error instead of a screen. five calls are refused: a( n = … ) with none of v, b and t (it would render visible=""); a( ) with more than one of them (an empty v beside b or t is tolerated, so v counts only where it is a literal with content or a client-&gt; call — a variable may be empty and is not judged); a namespace prefix that carries a colon (ns = core:, the builder writes the colon); a prefixed element name beside ns (n = core:icon ns = core); and an element name no xml parser reads (empty, a first character that is a digit, ., - or :, a trailing or second colon, any other character). only names and prefixes the source spells out are judged. error">
+        <h3><a href="#builder-call-raises">builder-call-raises</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">a builder call <code>z2ui5_cl_ui5_view_builder</code> refuses at run time</p>
+        <p class="detail">The view builder checks what it is handed and raises <code>z2ui5_cx_ui5_util_error</code> — in <code>main( )</code>, before a view exists, so the app answers with an error instead of a screen. Five calls are refused: <code>a( n = … )</code> with none of <code>v</code>, <code>b</code> and <code>t</code> (it would render <code>visible=""</code>); <code>a( )</code> with more than one of them (an EMPTY <code>v</code> beside <code>b</code> or <code>t</code> is tolerated, so <code>v</code> counts only where it is a literal with content or a <code>client-&gt;</code> call — a variable may be empty and is not judged); a namespace prefix that carries a colon (<code>ns = </code>core:`<code>, the builder writes the colon); a prefixed element name beside </code>ns<code> (</code>n = <code>core:Icon</code> ns = <code>core</code><code>); and an element name no XML parser reads (empty, a first character that is a digit, </code>.<code>, </code>-<code> or </code>:`, a trailing or second colon, any other character). Only names and prefixes the source spells out are judged.</p>
+        <div class="ba" id="builder-call-raises-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>view-&gt;tag( `Button`
+    )-&gt;a( n = `enabled` v = `true` b = mv_enabled   " two of v, b and t
+    )-&gt;a( n = `visible` ).                           " none of them</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>view-&gt;tag( `Button`
+    )-&gt;a( n = `enabled` b = mv_enabled
+    )-&gt;a( n = `visible` b = abap_true ).</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRfr5owFP8qJzxpcq3Zlj1ooglXa0aiaJQtWcYCFQo2KS2BAnqX7bMvBfSK947xQjnn9-ccetofvwxBEmpMjZeAe1nBKQo4yRE5ktR4MnJZZIHOLtbm4QBXDCzxyrItx9rasPv6vLYWsLJscw2LPTYd3MaQK-CaPuCFRtchAMt28H5lLvABXj4W7LPHIo-kaZtdmo4JAWdUKHC-7zDs8Qqc7Su0ySFXYHtZF4Zc4YqHEq3Nbo032HbMm_EGO1-2y47ln4Qw0fomdDRvbWdw87hWNMikVEOYtfSAe_pVMlp5x4LxkGazeUQCJbPLAIb3RI3RRC0wmlNOByBgBv43RisfRK7XSRn4DUU_w9GctKBzwkXuQ6nXOUlR0gObapVXaMFQIDOK-rWnGvOW1cfgXTgnF1moPkJ0R4j6gMWZpPfi-rMHrsiRP9TehPraJVnYpTChaJwRxaRAFQtjqvJegceflSRS9DKKLqMQLGI07GPkCcnUG58U1fH_tlhPaMuu1yjonYCTSq5belIqnY7HVVWh6hOSWTz-MJlMxuca0pGo59jfkZj6t3HXkz6aKxIPwH8ulJLifVsqdAvXbVBZQX04wgyS0mtTAOAaoCoJMoLyCY5ARAjqXbWS5ayegyGCfz-uAUIKqvXUiSaNUnPKR_P6GIcsTzm5DNo2cpUxEbNIH-e2Q2wvmzuke_cYv3_-BQ" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/builder-call-raises.mjs#L43"><code>lib/rules/builder-call-raises.mjs</code></a></p>
       </article>
       <article class="rule" id="byte-order-mark" data-search="byte-order-mark a utf-8 bom at the start of a .abap file abapgit writes the bom on .xml sidecars and never on .abap source, so a source file carrying one diffs against what the system serializes back — permanently, on every pull, for everyone (the classic "fix abapgit diffs" commit). the sidecar half of the same rule is abaplint's xml_bom; the .abap half had no rule anywhere. a warning, not an error: the import works, the tree just never stops diffing. warning">
         <h3><a href="#byte-order-mark">byte-order-mark</a>
@@ -1825,6 +1844,29 @@ ENDIF.</code></pre></figure>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRRb9owEP4rpzxMIC1mrN0DSCBlYLRINEUlmzSNKbiJA9YcO4odAp223z45CZRQyfNLznff993ZvtyP344gGXXGzkvMo6LkFMWcKESeSe68d5Qsi9hEZ0tvvYYzBuZ44Qd-6D8GsPr6eenPYOEH3hJmT9gLcetDGwHn8BrPDLp2AfhBiJ8W3gyv4eVjyT5FLI1InrfRuRd6EHNGhYbw-wrDE15A-PgKbWJoI3AwrwtDG7ERNyX6D6slfsBB6F0SP-Dwy-O8k_JvRpho82bUnbZpJ3DJca6oV0ip-zBp6TGPzOfAaBU9l4wntJhMUxJrWZx60L8mGowhGgF3SjntgYAJbL8xWm1BKGNnh3jbUMzqu1PSgo4ZF2oLB2MrkqPMAhsblVdoyVAsC4rs2mODecuyMXgXzslJltpGSK8IqQ1YHkl-LW62Frgmz_ym9sZlOy4pki6FCU13BdFMClSxZEe1sgrcXlaWSWFllF1GKVjKaGJjqIwU-k2eHNX-_x6x7tCWXdsotnbAXmfnJ91rnY8Hg6qqUHWHZLEbDEej0eBYQzoSdR9vV2RHt5d2b34ad6qojvJS7SOliTawd9nJJXnu1vtJQjVh3NDgam0cKGgmDzQBJmCIhvf3aNjVTSXnsorKPCKxea7eJRKriB6MZVILcogKWWomdk0Oi7S_6M6DeE_jXxETTDPC2QtNYAJmGEYp4Yoia7136EMjioO5v7i5k3pSJEzlnJx6YHbuVOmCiR1LzcRoLxEH82ZMdceb8-fnPw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/removed-api.mjs#L142"><code>lib/rules/removed-api.mjs</code></a></p>
       </article>
+      <article class="rule" id="rtti-attribute-in-app-state" data-search="rtti-attribute-in-app-state an app attribute that holds a type description (rtti) abap2ui5 writes the app into the draft after every roundtrip. a type description — ref to cl_abap_structdescr, cl_abap_tabledescr, cl_abap_typedescr and the rest of the family — is serialized without its object reference, and so is the type column of an abap_component_tab. code that describes a table in one roundtrip and rebuilds it "from the components" in the next reads an initial reference: cl_abap_structdescr=&gt;create( ) raises cx_sy_struct_comp_type. the first roundtrip works, the second does not, and a transpiled test suite that keeps its objects in memory never shows it. reported: an instance attribute (data) of an app class typed as a reference to one of the cl_abap_descr classes, or as abap_component_tab / abap_componentdescr. not reported: class-data (not part of the instance), a local variable, and a class that is not an app. warning">
+        <h3><a href="#rtti-attribute-in-app-state">rtti-attribute-in-app-state</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">an app attribute that holds a type description (RTTI)</p>
+        <p class="detail">abap2UI5 writes the app into the draft after every roundtrip. A type description — <code>REF TO cl_abap_structdescr</code>, <code>cl_abap_tabledescr</code>, <code>cl_abap_typedescr</code> and the rest of the family — is serialized without its object reference, and so is the <code>type</code> column of an <code>abap_component_tab</code>. Code that describes a table in one roundtrip and rebuilds it "from the components" in the next reads an initial reference: <code>cl_abap_structdescr=&gt;create( )</code> raises <code>CX_SY_STRUCT_COMP_TYPE</code>. The first roundtrip works, the second does not, and a transpiled test suite that keeps its objects in memory never shows it. Reported: an instance attribute (<code>DATA</code>) of an app class typed as a reference to one of the <code>cl_abap_*descr</code> classes, or as <code>abap_component_tab</code> / <code>abap_componentdescr</code>. Not reported: <code>CLASS-DATA</code> (not part of the instance), a local variable, and a class that is not an app.</p>
+        <div class="ba" id="rtti-attribute-in-app-state-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>CLASS zcl_app DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES z2ui5_if_app.
+    DATA mt_comp TYPE abap_component_tab.   " its type references are gone after the draft
+ENDCLASS.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>CLASS zcl_app DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES z2ui5_if_app.
+    DATA mr_tab TYPE REF TO data.   " the draft keeps it - describe it again per roundtrip
+ENDCLASS.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2LY7BCoJAGIRfZdhz7CHo0s10hYWwSDtEhvxtvyXouqzbIaN3D63bzHwDM-e3sNSxWIvRtBU5J01Lg6QrObEQQ__0ZoLxNspz_CtIVKozXehdhv1xs9WxLC3-ErmKJzJHgM4KdUijWOUYl89mVTX1vPKjSVRE6EJl-s6hOO0VpuHZ9pZtqAJdJYBSoAkDwssxPNfs2RoeQJ5x7y2D6sAe4cG4eapDaVWWzJdlacXn8gU" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/rtti-attribute-in-app-state.mjs#L37"><code>lib/rules/rtti-attribute-in-app-state.mjs</code></a></p>
+      </article>
       <article class="rule" id="separate-lifecycle-ifs" data-search="separate-lifecycle-ifs lifecycle checks in separate if blocks instead of one if/elseif chain the lifecycle flags (check_on_init, check_on_event, check_on_navigated, …) are not all mutually exclusive, so separate if blocks can execute more than one branch on a single roundtrip — the classic symptom is work done twice after a navigation. one if/elseif chain makes the branches exclusive by construction. the guard idiom is exclusive too and is never reported: an if block that leaves the method (if client-&gt;check_on_event( \go\ ). … return. endif.) cannot flow into the next block. warning">
         <h3><a href="#separate-lifecycle-ifs">separate-lifecycle-ifs</a>
           <span class="badge warning">warning</span>
@@ -2311,7 +2353,7 @@ ENDCASE.</code></pre></figure>
 "      WHEN `SAVE`.</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVTvqpswFH-Vg58srCnb2IcWWvC2KVdobWndHWMdmmq0gRglxnp7x8aeZg-2JxnxT2_tBecXk3N-f0705Hz7YQiSUGNivATckwWnKOAkR-RIMuOdkaeFDHR2vrL2e2gxsMBL27Fde-PA9vPDyp7D0nasFcx32HJxE0MHAW16j-caXYUAbMfFu6U1x3t4-VCwTx6LPJJlTXZhuRYEnFGhwP26xbDDS3A3r9A6hw4CO4uqMHQQB3FXor3ervAaO651NV5j93Gz6Fj-SggTjW9Ch7PGdgpXj7YiU6apGsC0oQfc068zo6V3LBgPqZzOIhKoVF5MGNwSNUYTtcBwRjk1QcAU_CdGSx9ErtfJOfBrin4GwxlpQM8JF7kPZ73OSYaSHthEq7xCC4aCVFLUrz3RmLesPgbvwjm5pIXqI0Q3hKgPWDyT7FZcb3vgihz5Xe11qO-4RIZdChOKxpIolgpUsjCmKu8VuP9YSZKKXkbRZRSCRYyGfYw8IVK98clQFf_vEasObdjVGgW9HXBSSftLT0plk9GoLEtUfkSpjEfvx-Px6LmCdCSqPva3JKb-td11pw9nisQm-A-FUqnwb90ySfOml-vrNZx59EyFMsHfW0_Yh8FV6mDA399_gIgQRApfHrHTYoi4lCcqKTAB6kRBz6u8JrWq1a0MWZ5xcjGbqnIlmYhZpG9n44KdRT0SuqPE-Pn9Hw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
-        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/event-without-handler.mjs#L18"><code>lib/rules/event-without-handler.mjs</code></a></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/event-without-handler.mjs#L24"><code>lib/rules/event-without-handler.mjs</code></a></p>
       </article>
       <article class="rule" id="filter-groups-not-arrays" data-search="filter-groups-not-arrays a binding_call filter payload whose groups are objects — it clears the binding instead of filtering it the compound filter form is an array of groups, each an array of [path, operator, value1, value2?] rows. buildfiltergroups keeps only elements that pass array.isarray, so an array of objects — [{"path":…,"operator":…,"value1":…}] — is dropped whole, the group list empties, and control falls into binding.filter([]): the filter is cleared, never applied. nothing is logged on that path, because the root is an array so the malformed-json guard passes and the per-group drop is silent by construction. an intentional clear is [], which is empty to begin with and is not reported. error">
         <h3><a href="#filter-groups-not-arrays">filter-groups-not-arrays</a>
@@ -2391,7 +2433,54 @@ CASE client-&gt;get_event( ).
 ENDCASE.</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRtq5swFMe_ysFXLawp29iLFip425QrtLZUd8dYh6YabUCjJLH23sv22Ud86NMF5xuTc_6_86An-fVucJJRY2q8hakvypSiMCUSkQMpjE-GzEsRau98ZbkudBpY4KXt2J69cWD7_Wllz2FpO9YK5jtsebi1oT2Hzu3iuVbXJgDb8fBuac2xC29fSvbNZ7FPiqL1LizPgjBllCvwfm4x7PASvM1V2vjQnmNnUReG9nzPH0q019sVXmPHsy6J19h73izuUv7NCONt3oyOzDbtDC45uooGIs_VEGYtHqa-fp0YrfxDydKIipkZk1Dl4nUAw1tQazSoA4xMmtIBcJhB8MJoFQCXep2dwqBB9DMcmaQVnbOUywBOei1JgbIe2VRHuUpLhsJcUNQfe6o1H6k-Ir2Xp-Q1L1UfEN8AcZ-wPJPiNrje9sgVOaQPtTemvnaJiO4RxhVNBFEs56hiUUKV7A3w-LGyLOe9RHlPlJzFjEZ9hMyIUB_yFKi2_7fFekJbul6jsHcCjirrfulRqWI6HldVhaqvKBfJ-PNkMhmfa8ldiHqOgy1JaHAZdz3pI1ORZADBU6lUzoPbbIWgsp3l5niNTJ-eKFcDCFzrBQcwvISaWy6-qBKqOmHnB_jxjJ2G8wMEAHsDeK6OjCcgCJNUQu27Ft1Fy6iUJKG-yolUfsRkkZLXgf7QJxpdm9GXi-XidtfB9YG_ME3DUgnGExbrg9_i2Fk0t839LWX8-f0P" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
-        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/handler-without-event.mjs#L57"><code>lib/rules/handler-without-event.mjs</code></a></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/handler-without-event.mjs#L65"><code>lib/rules/handler-without-event.mjs</code></a></p>
+      </article>
+      <article class="rule" id="hash-mode-conflict" data-search="hash-mode-conflict two of the three ways to claim the app hash in one class abap2ui5 knows three uses of the app's url hash, and each claims the whole of it: cs_event-hash_routing (the router keeps the running app in the hash, for back/forward and bookmarks), cs_event-hash_attach_changed (the app owns the hash and writes it with hash_set( ) / hash_replace( )), and app_state_set_active( ) (the hash carries the id of the current app state). they are mutually exclusive — the router derives one outcome from all of them together. a class that switches on two is reported once, at the first use of the second. app_state_set_active( abap_false ) switches the tracking off and is not a claim. a warning: where the two sit in different branches, which one runs is a runtime matter. warning">
+        <h3><a href="#hash-mode-conflict">hash-mode-conflict</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">two of the three ways to claim the app hash in one class</p>
+        <p class="detail">abap2UI5 knows three uses of the app's URL hash, and each claims the WHOLE of it: <code>cs_event-hash_routing</code> (the router keeps the running app in the hash, for Back/Forward and bookmarks), <code>cs_event-hash_attach_changed</code> (the app owns the hash and writes it with <code>hash_set( )</code> / <code>hash_replace( )</code>), and <code>app_state_set_active( )</code> (the hash carries the id of the current app state). They are mutually exclusive — the router derives one outcome from all of them together. A class that switches on two is reported once, at the first use of the second. <code>app_state_set_active( abap_false )</code> switches the tracking off and is not a claim. A warning: where the two sit in different branches, which one runs is a runtime matter.</p>
+        <div class="ba" id="hash-mode-conflict-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>IF client-&gt;check_on_init( ).
+  client-&gt;follow_up_action( z2ui5_if_client=&gt;cs_event-hash_routing ).
+  client-&gt;app_state_set_active( ).   " both claim the whole hash
+ENDIF.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>IF client-&gt;check_on_init( ).
+  client-&gt;app_state_set_active( ).
+ENDIF.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRrz5owFP4rJ3zSZNZsyz5oIgmTkpEoGmVLlrnUWos0Ky2BIu8l229finh9F8YXyjnP5bSc0x-vjqIZd8bOC5OkqCRHTNIS0R3NnXdOqauC2ex05q3XcMaAj4MwCuNwEcHy6-dZOIUgjLwZTFfYi3EbQxsF5_QaTy26CQGEUYxXgTfFa3j5UIlPRCSE5nmb9b3YAyYFVwbi70sMKxxAvLhCTzm0UTjym8LQRm3UQ4nhfDnDcxzF3sV4juMvC__O8k9GhWp9Mz5wW9sJXDzOFfUKrU0fJi2dSWJfR8FrsquE3PNi4iaUGV0896B_S7QYS7QCA5dL3gMFE9h-E7zegirtOjuy7Ylin_7ApS3oKZOq3MLRrkuao6wDNrYqV2glENMFR93aY4t5y-piyHu4pM-6Ml2E5IaQdAGrJ5rfitvPDrihO_lQ-ynUtV1a7O8pQhl-KKgRWqFa7A_clJ0Cj4eVZVp1Mqp7RqVEIvi-i1FmtDBvfHLUxP-7xaZDW3azRqyzA1KTnX9pakw-Hg7rukb1R6SLw_D9aDQaPjWQO4mmj7dLeuDbS7uHQTs3A5elnP0iWhGhhLkOBFwAiZZS16TKCWX26HuP8z1xWUn40YJTWqak0JUR6vAPKZrnpDTUcFJy08gdubUEgI0DO21SYJKKDEzKoU615GAVTzI48sOgkcSRf7oh7m8W5_fPvw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/hash-mode-conflict.mjs#L22"><code>lib/rules/hash-mode-conflict.mjs</code></a></p>
+      </article>
+      <article class="rule" id="hash-write-without-listener" data-search="hash-write-without-listener the url hash is written by an app that does not own it client-&gt;hash_set( ) and client-&gt;hash_replace( ) (and the cs_event-hash_set / cs_event-hash_replace constants in follow_up_action( )) write the whole app hash, and only for an app that owns it: one that registered a listener with cs_event-hash_attach_changed. without a listener — and under hash_routing, where the hash belongs to the router — the frontend writes nothing and says so in its log. nothing fails: the url simply stays as it was, and the browser back button has no step to take. reported once per class, at its first write. not judged: a class that inherits (the base class may register the listener) and one that hands its client to another object. warning">
+        <h3><a href="#hash-write-without-listener">hash-write-without-listener</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">the URL hash is written by an app that does not own it</p>
+        <p class="detail"><code>client-&gt;hash_set( )</code> and <code>client-&gt;hash_replace( )</code> (and the <code>cs_event-hash_set</code> / <code>cs_event-hash_replace</code> constants in <code>follow_up_action( )</code>) write the WHOLE app hash, and only for an app that owns it: one that registered a listener with <code>cs_event-hash_attach_changed</code>. Without a listener — and under <code>hash_routing</code>, where the hash belongs to the router — the frontend writes nothing and says so in its log. Nothing fails: the URL simply stays as it was, and the browser Back button has no step to take. Reported once per class, at its first write. Not judged: a class that inherits (the base class may register the listener) and one that hands its <code>client</code> to another object.</p>
+        <div class="ba" id="hash-write-without-listener-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>METHOD z2ui5_if_app~main.
+  IF client-&gt;check_on_event( `DETAIL` ).
+    client-&gt;hash_set( `/Detail` ).   " nothing is written: no listener
+  ENDIF.
+ENDMETHOD.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>METHOD z2ui5_if_app~main.
+  IF client-&gt;check_on_init( ).
+    client-&gt;follow_up_action( val   = z2ui5_if_client=&gt;cs_event-hash_attach_changed
+                              t_arg = VALUE #( ( `HASH_CHANGED` ) ) ).
+  ENDIF.
+  IF client-&gt;check_on_event( `DETAIL` ).
+    client-&gt;hash_set( `/Detail` ).
+  ENDIF.
+ENDMETHOD.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZNvq9owFMa_yqGvFGZkG3uhcIXOpqygVbQbjDlqjNGGpWlJUuu9Y_vsI229_rmQ9U1Pzvk9zzlpkx-_PUly5o29FypSVQmGqCAakR0pvXeeLipFbXU689druDAQ4DCKoyRaxLD8-nkWTSGMYn8G0xX2E9zl0EbCpbzGU0s3KYAoTvAq9Kd4DS8fKv4p5YeUlGVXDfzEByo4kwaS70sMKxxCsriibQ1tJI6DZjC0kRv5MGI0X87wHMeJ_9p4jpMvi-Cu5d-ccHnTt3firO7DUwdRkdqXTaa7ios9U0-TA6GmUM896HdCWx5MmGA9kPAE22-c1VuQ2sb5iW5byj79wYR00DkXUm_hZGNNSpQ7sLF1uaIVR7RQDLm9x5Z5q3IpxD0uyHNRGZfgcCM4uMDqTMpbc7t04IbsxMPsbcq1XaL29xIuDTsqYnghUc33R2a00-DxY-V5IZ2K6l5RSX7gbO9S6Jwo86ZPiZr8f7fYHMpO3cSIOk9AZvLLL82MKcfDYV3XqP6ICnUcvh-NRsNzi1xOchR2F28woRmjv9JCpuzEpOnBNsCJH82uLLyiGdFZqpmFhgEzhDeOALDxQBYm4_IIXEOtuDFMjkEWILg2TDLVWuE4iMLGFsdBe0vvb7f35-c_" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/hash-write-without-listener.mjs#L25"><code>lib/rules/hash-write-without-listener.mjs</code></a></p>
       </article>
       <article class="rule" id="invalid-action-payload" data-search="invalid-action-payload a json action payload the runtime silently downgrades the object-kind control methods (setsticky, sethiddeninpopin, setp13ndata) run their argument through castarg, whose catch turns a literal that does not parse as json into {} — a setsticky with a typo'd payload then un-sticks everything instead of failing. for the enum-array payloads the values are judged too: an unknown sap.m.sticky / sap.ui.core.priority key is dropped by ui5 with the same silence. binding_call's compound filter-groups json is judged the same way, including each row's operator. error">
         <h3><a href="#invalid-action-payload">invalid-action-payload</a>
@@ -2654,6 +2743,28 @@ ENDMETHOD.</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVTRrppAEP2VCS8XkrqmbfqgiSZU15RG0Sht0tQGVli4myy7ZFlEb9N-e7OIXvEmlBdmZ845M7PM8PO3JUhOrbH1EvNQVZyimJMSkQMprHdWKSsVm-hs6e52cMXAHC883wu8tQ-bb5-X3gwWnu8uYbbFboBbH9oLuIZ3eGbQjQvA8wO8XbgzvIOXDxX7FLI0JEXRRudu4ELMGRUagh8bDFu8gGD9Cr3E0F5gf94UhvZiLx5K9FabJV5hP3BviVc4-LKed1L-zQkTbd6cDqZt2gncclwrspWU2oFJS495aF5HRuvwUDGeUDWZpiTWUp1tcO6JBmOIRmAwpZzaIGAC0XdG6whEaez8GEcXinmcwZS0oFPORRnB0dglKVDeAxsblVdoxVAsFUX92mODecvqY_AunJOzrHQfIb0jpH3A6kSKe3Fz7IFrcuAPtV9cfe0SlXQpTGiaKaKZFKhmSUZ12SvweFl5LkUvo-oyKsFSRpM-RpkTpd_kKVDj_2-LzYS27MZGce8EPOv8-kmftS7Gw2Fd16j-iKTKhu9Ho9Hw1EA6Es0cRxuS0eg27pelGUxTybmsw6oISWyu1YYj4Xe9ZFTPpKK2gw5nL7GfTk8OSmVclbZjxABgb4EiNXzddYWbdUtYWXBytsGcBtNSKyYylpq1ayvB_vyy691_hPXn1z8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/raw-javascript-to-frontend.mjs#L68"><code>lib/rules/raw-javascript-to-frontend.mjs</code></a></p>
+      </article>
+      <article class="rule" id="server-action-wired-in-view" data-search="server-action-wired-in-view a backend-only cs_event constant wired into a view cs_event-hash_set, hash_replace, hash_attach_changed, hash_routing and app_state_set_active are consumed by the server: client-&gt;follow_up_action( ) reads them as options of the response it is building, and they never enter the frontend's dispatch table. that works only as a statement in a handler. written where the browser dispatches on a press — client-&gt;_event_client( … ), or a follow_up_action( ) whose result becomes a view attribute — the name arrives as an action nobody knows: the frontend logs it and the control does nothing. of the hash family only cs_event-hash_back is a frontend action and can be wired. reported for the constant and for its value written as a literal (set_nav_routing, set_push_state, set_app_state_active). error">
+        <h3><a href="#server-action-wired-in-view">server-action-wired-in-view</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">a backend-only <code>cs_event</code> constant wired into a view</p>
+        <p class="detail"><code>cs_event-hash_set</code>, <code>hash_replace</code>, <code>hash_attach_changed</code>, <code>hash_routing</code> and <code>app_state_set_active</code> are consumed by the SERVER: <code>client-&gt;follow_up_action( )</code> reads them as options of the response it is building, and they never enter the frontend's dispatch table. That works only as a statement in a handler. Written where the browser dispatches on a press — <code>client-&gt;_event_client( … )</code>, or a <code>follow_up_action( )</code> whose result becomes a view attribute — the name arrives as an action nobody knows: the frontend logs it and the control does nothing. Of the hash family only <code>cs_event-hash_back</code> is a frontend action and can be wired. Reported for the constant and for its value written as a literal (<code>SET_NAV_ROUTING</code>, <code>SET_PUSH_STATE</code>, <code>SET_APP_STATE_ACTIVE</code>).</p>
+        <div class="ba" id="server-action-wired-in-view-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>view-&gt;tag( `Button`
+    )-&gt;a( n = `press` v = client-&gt;_event_client( val   = z2ui5_if_client=&gt;cs_event-hash_set
+                                                 t_arg = VALUE #( ( `/Detail` ) ) ) ).</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>view-&gt;tag( `Button`
+    )-&gt;a( n = `press` v = client-&gt;_event( `DETAIL` ) ).
+" …and in the handler:
+IF client-&gt;check_on_event( `DETAIL` ).
+  client-&gt;hash_set( `/Detail` ).
+ENDIF.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2lVRtq9owFP4rB_elwoxsYx8ULPRqZAWtor0XxhxtrLEG0rQkqdV72X77SFtf6h0dSz80Oed5znNOe05-vHUESWhn2HmNeCBzTlHEiUJkS7LOx45KcxkZ73jmrNdwwcAET13P9d2FB8vnp5k7hqnrOTMYr7Dj49qGNgIu7jUeG3RpAnA9H6-mzhiv4fVzzr4GbB-QLKu9E8d3IOKMCg3-9yWGFZ6Cv7hBKx_aCOxNysTQRmzEQ4rufDnDc-z5zlV4jv1vi0lD8ndCmKh1E9qza9kRXDUuGVkyTXUXRjU94oF5HRktgm3O-I7Kkb0nkU7l2YLuPdFgDNEE6NmUUwsEjCB8YbQIQSizT45RWFHM6vZsUoNOCRcqhKPZK5KhpAU2NFFu0JyhKJUUtcceGsx7VhuDN-GcnNNctxH2d4R9GzA_kew-uDm2wDXZ8ofcK1NbuUTumhQmNI0l0SwVqGC7mGrVGuDxYyVJKloZeZORC7ZndNfGUAmR-p1Ohkr7P0ssO7Rml3sUtXbAQSeXX3rQOhv2-0VRoOILSmXc_zQYDPqnEtIIUfZxuCQxDa_tbjq9Z2sSWxA-5Vqn4u-ymaSqbupqznp2QI9U6Hq0LTgSDnAdtuvMj-xIVcjegahDoKi-CfzX0gGRMYzgxZk9Y_hggQVhf0I1YTyEbvXUVV1SLGd9x1TGydmqa1VaMhGzvZn5moC9SXXRNC-ozq-ffwA" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/server-action-wired-in-view.mjs#L31"><code>lib/rules/server-action-wired-in-view.mjs</code></a></p>
       </article>
       <article class="rule" id="settable-property-via-action" data-search="settable-property-via-action a control_by_id set…( ) where the control has a bindable property of that name the project rule is prefer a bindable property over a frontend action: a two-way bound property keeps the state in the model, where it survives a view rebuild, a draft restore and the browser back button — a frontend action does not, and it also needs a round-trip to be re-applied. only properties are reported: an association (sap.uxap.objectpagelayout.selectedsection) and an aggregation cannot be data-bound at all, so driving those imperatively is the only way and is never flagged. a hint, not an error — an imperative call can still be the right answer when the sample's point is the imperative api itself. hint">
         <h3><a href="#settable-property-via-action">settable-property-via-action</a>
@@ -3481,7 +3592,7 @@ CLASS zcl_app IMPLEMENTATION.
 ENDCLASS.</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2fVLRatswFP2Vi58cWFwY7KWQgGor1Mx2TK0tC0uxFVkpAkkxlpKsKd23DyVa0qSletFF59x7jnT0-yXQVPHgNtgzWdOui5ikJqJL2gVfArPe9MyBcYaqCjwFEjxJi5Sk0wLKH3dZGkcLDb6ECscOORwBpAXBDxMU4wr2XzfiWy1WB5UjmiCCQNm6X-8MkHmJoSKoSNBDAgTdZRimE9iznaoVtbwXVMIsJfeA85LM4TueRwuNi-RgLlrohb60meZlhnNcEHQylGNyP00urPxVVOg3fsKt4LsBjDyJydpt7rBeboRseT8aryiz6_45hIFvdPBwzCUPQcMImp-C7xrQxtVqy5ojy63BcEw96Y-S2jSwdbWhXaQ-od26KWfqRkRs3fPo3eyzhZI-8TfYOzwTxl7hV8LCcuX9MSm4tsNxvRS6DU-RDT7sP2tUluqW9q3TSi1XH-hdaVphJfcXfbmJZ_nNr3iWI_LanN76v5dDJK0wnaTPoU_A2F7oJ7Fy0fgGXCTH1C8_S_D6-A8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
-        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/namespaced-row-binding.mjs#L88"><code>lib/rules/namespaced-row-binding.mjs</code></a></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/namespaced-row-binding.mjs#L95"><code>lib/rules/namespaced-row-binding.mjs</code></a></p>
       </article>
       <article class="rule" id="omit-initial-drops-false" data-search="omit-initial-drops-false omit_initial = abap_true on a table whose boolean the control defaults to true an abap field is never absent — it is initial — so by default every field reaches the browser as an explicit ""/0/false and overrides the control's own default; omit_initial = abap_true is the blanket answer, keeping initial fields out of the model so each control keeps its ui5 default. a boolean the view binds to a property that defaults to true is the one field that turns that around: abap_false is itself initial, so the flag drops exactly the value that had to arrive, and the control shows true. the interface's abap doc on omit_initial_paths: "an abap_false that must reach the client is itself initial, so omit_initial would drop it and the control would fall back to its own default — list the numeric/enum columns instead and leave the booleans". judged from what the entry point already knows — the row field is bound to a boolean property whose snapshot defaultvalue is true (the same read absent-boolean-overrides-default makes), and the class declares that component with a boolean type. no fix: which columns to list in omit_initial_paths is the author's call. warning">
         <h3><a href="#omit-initial-drops-false">omit-initial-drops-false</a>
@@ -4131,9 +4242,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    193 configurable rules, plus <code>render-error</code> — the render gate's
+    198 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “193 rules passed” while this page has 194 cards.
+    <code>--badge</code> says “198 rules passed” while this page has 199 cards.
   </footer>
 </div>
 <script>

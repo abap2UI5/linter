@@ -125,6 +125,14 @@ export default async function ({ section, assert, checkAbapSource, checkXmlSourc
     none('a literal embed', frame({ view: cell('Text', 'text', '|\\{{ `NAME` }\\}|') }));
     none('a constant', frame({ data: '    CONSTANTS c_col TYPE string VALUE `NAME`.\n', view: cell('Text', 'text', '|\\{{ c_col }\\}|') }));
     none('a variable assigned only from literals', frame({ locals: '    DATA lv_fix TYPE string.\n    lv_fix = `NAME`.\n', view: cell('Text', 'text', '|\\{{ lv_fix }\\}|') }));
+    // samples-stack 027: COL01..COL12 in a DO loop - the name begins with a literal that is no slash
+    const head = (assign) => frame({ view: '    DO 12 TIMES.\n' + assign + '      cells->tag( `Text` )->a( n = `text` v = |\\{{ name }\\}| ).\n    ENDDO.\n' });
+    none('a template with a literal head', head('      DATA(name) = |COL{ sy-index WIDTH = 2 ALIGN = RIGHT PAD = `0` }|.\n'));
+    none('a concatenation that starts with a literal', head('      DATA(name) = `COL` && sy-index.\n'));
+    assert(of(head('      DATA(name) = |{ comp-name }|.\n'), NS).length === 1, 'a head that is an embed is still reported');
+    assert(of(head('      DATA(name) = |/{ ns }/{ col }|.\n'), NS).length === 1, 'a literal head that IS a slash is still reported');
+    assert(of(head('      DATA(name) = |COL{ sy-index }|.\n      name = ls_comp-name.\n'), NS).length === 1, 'one literal-headed value and one from a component: still reported');
+    assert(of(head('      DATA(name) = |COL{ sy-index }|.\n      SELECT SINGLE fieldname FROM dd03l INTO name.\n'), NS).length === 1, 'a value an INTO gives: still reported');
     none('a path from _bind_path( )', frame({ locals: '    DATA(lv_p) = client->_bind_path( mv_title ).\n', view: cell('Text', 'text', '|\\{{ lv_p }\\}|') }));
     none('the framework\'s cell binding', frame({ view: '    LOOP AT t_rows INTO DATA(row).\n'
       + '      cells->tag( `Input` )->a( n = `value` v = client->_bind( val = row-name tab = t_rows tab_index = sy-tabix ) ).\n    ENDLOOP.\n' }));

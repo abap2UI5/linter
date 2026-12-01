@@ -851,3 +851,53 @@ abap2UI5-addons/rap-ext, 3 there and all true - its client wrapper
 `z2ui5_cl_rap_fcl_client` still forwards `window_get_row( )` and passes
 `t_sort` / `t_filter` to `window_bind_tab( )`, none of which `z2ui5_if_client`
 has since 1.151.0.
+
+## 2026-12-01 — the client API nobody read: hash ownership, builder raises, RTTI in the app state
+
+A review of `z2ui5_if_client` and `z2ui5_cl_ui5_view_builder` against the
+rule registry: which methods and which of the builder's own `raise( )` calls
+does no rule read. Five rules came out of it, each for a contract the
+framework documents and enforces only at run time or in the browser's log.
+
+**`builder-call-raises`** mirrors the builder's input checks (`ele`,
+`name_check`, `attr_value`). Three of its raises were mirrored already
+(`attribute-without-element`, `duplicate-property`, `excess-shut`); the
+other five were not, and two of those were actively hidden: `a( n = … )`
+without a value ended as an "unparsed attribute call" note, and `a( v = … b
+= … )` was read as its `v`. The class tolerates an EMPTY `v` beside `b` or
+`t`, so `v` counts only where the source shows content (a literal with
+text, a `client->` call) - rule 5. A `tree` rule, because the reconstructor
+is the one reader that already holds the parsed arguments.
+
+**`server-action-wired-in-view`**, **`hash-write-without-listener`**,
+**`hash-mode-conflict`**: the five `SERVER_EVENTS` were accepted in any
+position because a statement is where they belong; wired they are an
+unknown action. The two app rules share one reader, `lib/hash-modes.mjs`.
+`hash-write-without-listener` stands down for a class that inherits or
+hands its client on - the listener may be registered there.
+
+**`rtti-attribute-in-app-state`** is `nonserializable-attribute` for the
+classes that rule cannot hold: SAP's type descriptions, known by name
+(abap-check §5, CX_SY_STRUCT_COMP_TYPE on the second roundtrip).
+
+**Not built, on purpose.** A tab in the source, an `&&` chain of more than
+90 operands and `MESSAGE`/`WRITE` in an app class are rules about ABAP as a
+language (the 2026-09-19 line): abaplint has `contains_tab`, and the other
+two are items of abap2UI5's `backlog/ABAPLINT.md`. `window_bind_tab( )` on
+a sorted or hashed table has a sentence in the interface and no case that
+happened.
+
+**Two refinements from abap2UI5's backlog** in the same round:
+`handler-without-event` and `event-without-handler` read the `event` of
+`window_bind_tab( )` and `timer_set( )` (`clientDeclaredEvents( )`), and
+`namespaced-row-binding` skips a name whose every value starts with a
+literal other than a slash (`everyAssignment( )`).
+
+**Measured** (2026-12-01, `--no-render`, against `main`): samples 13 → 11
+findings, the two `ROWS` handlers of apps 546/547 gone; samples-stack 38 →
+37, app 027 gone; samples-controls 2802 → 2802; abap2UI5 `src` + `node/srv`
+unchanged. Nothing added anywhere. That the hash rules see anything: ten
+classes of samples and samples-controls write the hash, all ten register
+the listener and are judged in silence; the defects are held by
+`test/review/hash-ownership.mjs`.
+

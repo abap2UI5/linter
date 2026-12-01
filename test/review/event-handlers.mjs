@@ -49,6 +49,28 @@ export default async function ({ section, assert, checkAbapSource }) {
 
   // ------------------------------------------------ handler-without-event
 
+  section('a client call that declares its event raises it: window_bind_tab( ) and timer_set( )', () => {
+    // samples 546/547: the ROWS handler of every windowed table was reported as dead
+    const press = '            )->a( n = `press` v = client->_event( `SAVE` )\n';
+    const defs = '    DATA mt_rows TYPE STANDARD TABLE OF string WITH EMPTY KEY.\n    DATA mv_total TYPE i.\n';
+    const bind = (event) => '    DATA(lv_rows) = client->window_bind_tab( val = mt_rows total = mv_total event = ' + event + ' ).\n';
+    const handlers = '    IF client->check_on_event( `SAVE` ).\n    ENDIF.\n    IF client->check_on_event( `ROWS` ).\n    ENDIF.\n';
+    const windowed = frame({ defs, attrs: press, main: handlers + bind('`ROWS`') });
+    assert(of(windowed, 'handler-without-event').length === 0, 'the handler of a window_bind_tab( event = ) is no dead branch');
+    assert(of(windowed, 'event-without-handler').length === 0, 'and the event has its handler');
+    const typo = frame({ defs, attrs: press, main: handlers.replace('`ROWS`', '`ROWS_`') + bind('`ROWS`') });
+    assert(of(typo, 'handler-without-event').map((x) => x.value).join() === 'ROWS_', 'a handler for ROWS_ against event = `ROWS` is still reported');
+    const unhandled = of(typo, 'event-without-handler');
+    assert(unhandled.map((x) => x.value).join() === 'ROWS', `and ROWS, which nothing handles (${unhandled.map((x) => x.value).join()})`);
+    assert(unhandled[0]?.line === lineOf(typo, 'client->window_bind_tab'), 'on the call that declares it');
+    const dynamic = frame({ defs, attrs: press, main: handlers.replace('`ROWS`', '`GHOST`') + bind('lv_event') });
+    assert(of(dynamic, 'handler-without-event').length === 0, 'an event named by a variable: the raised set is unknowable');
+    const timer = frame({ attrs: press, main: handlers.replace('`ROWS`', '`TICK`') + '    client->timer_set( interval_ms = 1000 event = `TICK` ).\n' });
+    assert(of(timer, 'handler-without-event').length === 0, 'timer_set( event = ) raises too');
+    const dead = frame({ attrs: press, main: '    IF client->check_on_event( `SAVE` ).\n    ENDIF.\n    client->timer_set( interval_ms = 1000 event = `TICK` ).\n' });
+    assert(of(dead, 'event-without-handler').map((x) => x.value).join() === 'TICK', 'a timer event nothing handles');
+  });
+
   section('handler-without-event: only the WHENs of a CASE over the event are handlers', () => {
     const src = frame({
       attrs: '            )->a( n = `press` v = client->_event( `SAVE` )\n',
