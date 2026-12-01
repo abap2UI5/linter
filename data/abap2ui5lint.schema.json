@@ -12,11 +12,12 @@
     },
     "extends": {
       "type": "string",
-      "description": "A preset - \"abap2ui5:recommended\" (the defaults), \"abap2ui5:strict\" (hints fail, the house chain layout and the size-limit rule on), \"abap2ui5:adopt\" (only errors fail) - or the path (relative to this config) of another abap2ui5lint.jsonc/.json whose settings are the base. This file wins per key; the two \"rules\" blocks merge per rule id. Chains follow; a cycle is refused.",
+      "description": "A preset - \"abap2ui5:recommended\" (the defaults), \"abap2ui5:strict\" (hints fail, the house chain layout and the size-limit rule on), \"abap2ui5:with-abaplint\" (the rules abaplint decides too are off - for a repository that runs both), \"abap2ui5:adopt\" (only errors fail) - or the path (relative to this config) of another abap2ui5lint.jsonc/.json whose settings are the base. This file wins per key; the two \"rules\" blocks merge per rule id. Chains follow; a cycle is refused.",
       "examples": [
         "abap2ui5:recommended",
         "abap2ui5:strict",
-        "abap2ui5:adopt"
+        "abap2ui5:adopt",
+        "abap2ui5:with-abaplint"
       ]
     },
     "paths": {
@@ -139,7 +140,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 193 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 198 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -233,6 +234,10 @@
         "bound-aggregation-without-template": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'bound-aggregation-without-template' — default severity: error"
+        },
+        "builder-call-raises": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'builder-call-raises' — default severity: error"
         },
         "byte-order-mark": {
           "$ref": "#/definitions/rule",
@@ -494,6 +499,14 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'hardcoded-binding-path' — default severity: warning"
         },
+        "hash-mode-conflict": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'hash-mode-conflict' — default severity: warning"
+        },
+        "hash-write-without-listener": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'hash-write-without-listener' — default severity: warning"
+        },
         "html-content-not-markup": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'html-content-not-markup' — default severity: error"
@@ -738,6 +751,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'rows-hidden-by-visible' — default severity: warning"
         },
+        "rtti-attribute-in-app-state": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'rtti-attribute-in-app-state' — default severity: warning"
+        },
         "sapui5-only-control": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'sapui5-only-control' — default severity: error"
@@ -749,6 +766,10 @@
         "separate-lifecycle-ifs": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'separate-lifecycle-ifs' — default severity: warning"
+        },
+        "server-action-wired-in-view": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'server-action-wired-in-view' — default severity: error"
         },
         "settable-property-via-action": {
           "$ref": "#/definitions/rule",
