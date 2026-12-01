@@ -15,6 +15,7 @@
  *   and a Button).
  */
 import { applyFixes } from '../../lib/fix.mjs';
+import enumBindingNoFallback from '../../lib/rules/enum-binding-no-fallback.mjs';
 
 const frame = ({ data = '', locals = '', view = '', extra = '' } = {}) =>
   'CLASS zcl_row_shapes DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
@@ -177,5 +178,13 @@ export default async function ({ section, assert, checkAbapSource, checkXmlSourc
     none('a mixed-case path (no ABAP field: UI5 keeps the default)', frame({ view: cell('Button', 'type', '`{Type}`') }));
     none('a field the row does not have (UI5 keeps the default)', frame({ view: cell('Button', 'type', '`{KIND}`') }));
     none('a path from _bind( )', frame({ locals: '    DATA(lv_p) = client->_bind( val = mv_title path = abap_true ).\n', view: cell('Button', 'type', '|\\{{ lv_p }\\}|') }));
+ 
+    /* An XML-only check (the editor's gate) hands the rule no source: the
+     * cache of the literal tables started as { source: null, names: null },
+     * so the first source-less call hit it and threw on names.has. */
+    const args = (source) => ({ attr: 'type', ctx: { path: '{TYPE}' }, enums: { 'sap.m.ButtonType': ['Default', 'Emphasized'] }, member: { set: 'properties', decl: { type: 'sap.m.ButtonType' } }, node: { guessedAttrs: new Set() }, ownerControl: { inBoundAgg: true }, source, value: '{TYPE}', report: () => {} });
+    let threw = null;
+    try { enumBindingNoFallback.check(args(null)); enumBindingNoFallback.check(args(undefined)); } catch (e) { threw = e.message; }
+    assert(threw === null, `a check without a source does not throw (${threw})`);
   });
 }
