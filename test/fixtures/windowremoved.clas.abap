@@ -11,12 +11,17 @@ CLASS zcl_fx_window DEFINITION PUBLIC FINAL CREATE PUBLIC.
       END OF ty_s_row.
     DATA mt_rows  TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
     DATA mt_plain TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.
+    DATA mv_total TYPE i.
 
 ENDCLASS.
 
 CLASS zcl_fx_window IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
+
+    IF client->check_on_event( `ROWS` ).
+      RETURN.
+    ENDIF.
 
     IF client->check_on_event( `HIGHEST_ID` ).
       client->window_bind_tab( val    = mt_rows
@@ -32,22 +37,18 @@ CLASS zcl_fx_window IMPLEMENTATION.
             )->ele( `Page`
                 )->tag( `Title`
                     )->a( n = `text` v = |\{/__WINDOW{ client->_bind_path( mt_rows ) }/TOTAL\} rows|
-                )->tag( `Text`
-                    )->a( n = `text` v = |\{/__WINDOW{ client->_bind_path( mt_rows ) }/COUNT\} of \{/__WINDOW{ client->_bind_path( mt_rows ) }/SIZE\}|
-                )->tag( `Text`
-                    )->a( n = `text` v = |\{/__WINDOW{ client->_bind_path( mt_rows ) }/Total\}|
-                )->tag( `Text`
-                    )->a( n = `text` v = |\{/__WINDOW{ client->_bind_path( mt_rows ) }/ROWS\}|
-                )->tag( `Text`
-                    )->a( n = `text` v = |\{/__WINDOW{ client->_bind_path( mt_plain ) }/TOTAL\}|
+                )->tag( `Button`
+                    )->a( n = `text`  v = `Highest id first`
+                    )->a( n = `press` v = client->_event( `HIGHEST_ID` )
                 )->ele( `List`
                     )->a( n = `items` v = client->_bind( mt_plain )
                     )->tag( `StandardListItem`
                         )->a( n = `title` v = `{NAME}`
                 )->end(
                 )->ele( `Table`
-                    )->a( n = `items`   v = client->window_bind_tab( val    = mt_rows
-                                                                     window = 50 )
+                    )->a( n = `items`   v = client->window_bind_tab( val   = mt_rows
+                                                                     total = mv_total
+                                                                     event = `ROWS` )
                     )->a( n = `growing` v = `true`
                     )->ele( `columns`
                         )->ele( `Column`

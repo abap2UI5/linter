@@ -117,7 +117,8 @@ export default async function ({ section, assert, checkAbapSource, checkXmlSourc
     const none = (label, src) => assert(of(src, NS).length === 0, label);
     none('a relative namespaced path', frame({ view: cell('Text', 'text', '`{CWM/XCWMAT}`') }));
     none('an absolute path into a public attribute ({/MV_TITLE/…} per row)', frame({ data: '    DATA ms_head TYPE ty_s_row.\n', view: cell('Text', 'text', '`{/MS_HEAD/NAME}`') }));
-    none('the window state of the framework', frame({ view: cell('Text', 'text', '`{/__WINDOW/T_ROWS/TOTAL}`') }));
+    // unknown-binding-path reports it as the path the model does not have - one finding, not two
+    none('a path under a `__` name, which no attribute carries', frame({ view: cell('Text', 'text', '`{/__WINDOW/T_ROWS/TOTAL}`') }));
     none('outside a row template - a root binding is absolute on purpose', frame({ extra: root('Text', 'text', '`{/CWM/XCWMAT}`') }));
     none('the dynamic shape outside a row template', frame({ extra: '    LOOP AT lt_comp INTO DATA(comp).\n' + root('Text', 'text', '|\\{{ comp-name }\\}|') + '    ENDLOOP.\n' }));
     none('component_path( ) around the name', frame({ view: loop('Text', 'text', '|\\{{ z2ui5_cl_ui5_view_builder=>component_path( comp-name ) }\\}|') }));

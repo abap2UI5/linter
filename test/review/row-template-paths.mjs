@@ -85,18 +85,6 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(paths(nested(inline, 'T_ITEM', 'NAME')).length === 0, 'the right field is not');
   });
 
-  section('unknown-binding-path: _bind_tab( ) binds the table like _bind( )', () => {
-    /* samples app 546, the windowed table */
-    const src = (field) => frame({
-      types: ITEM, data: '    DATA t_rows TYPE STANDARD TABLE OF ty_s_item WITH EMPTY KEY.\n',
-      view: '        )->ele( `List` )->a( n = `items` v = client->_bind_tab( val    = t_rows\n'
-        + '                                                             window = 200 )\n'
-        + '          )->tag( `StandardListItem` )->a( n = `title` v = `{' + field + '}`\n',
-    });
-    assert(paths(src('NAMEX')).includes('NAMEX'), 'a misspelled field under _bind_tab( ) is reported');
-    assert(paths(src('NAME')).length === 0, 'the right field is not');
-  });
-
   section('enum-value-too-new: not said a second time on a member that is too new itself', () => {
     /* sap.m.Avatar.badgeIconColor and its values are both newer than 1.71 */
     const src = frame({ view: '        )->tag( `Avatar` )->a( n = `badgeIconColor` v = `Indication1`\n' });

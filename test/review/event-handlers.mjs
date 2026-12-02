@@ -49,22 +49,29 @@ export default async function ({ section, assert, checkAbapSource }) {
 
   // ------------------------------------------------ handler-without-event
 
-  section('a client call that declares its event raises it: window_bind_tab( ) and timer_set( )', () => {
-    // samples 546/547: the ROWS handler of every windowed table was reported as dead
+  section('a client call that declares its event raises it: timer_set( ) - and the event of a removed call is nobody\'s finding', () => {
+    /* window_bind_tab( val total event ) raised its event whenever the table
+     * needed rows; abap2UI5 1.153.0 removed the method. The call is
+     * removed-api's: its event is no raise that wants a handler, and its
+     * handler no dead branch - the class was written for a release that
+     * raised it. Read off the deprecations, not off the method's name. */
     const press = '            )->a( n = `press` v = client->_event( `SAVE` )\n';
     const defs = '    DATA mt_rows TYPE STANDARD TABLE OF string WITH EMPTY KEY.\n    DATA mv_total TYPE i.\n';
     const bind = (event) => '    DATA(lv_rows) = client->window_bind_tab( val = mt_rows total = mv_total event = ' + event + ' ).\n';
     const handlers = '    IF client->check_on_event( `SAVE` ).\n    ENDIF.\n    IF client->check_on_event( `ROWS` ).\n    ENDIF.\n';
     const windowed = frame({ defs, attrs: press, main: handlers + bind('`ROWS`') });
-    assert(of(windowed, 'handler-without-event').length === 0, 'the handler of a window_bind_tab( event = ) is no dead branch');
-    assert(of(windowed, 'event-without-handler').length === 0, 'and the event has its handler');
+    assert(of(windowed, 'removed-api').map((x) => `${x.value} ${x.line}`).join() === `window_bind_tab ${lineOf(windowed, 'client->window_bind_tab')}`, 'the call is reported as removed');
+    assert(of(windowed, 'handler-without-event').length === 0, 'the handler of the event a removed call declared is no dead branch');
+    assert(of(windowed, 'event-without-handler').length === 0, 'and nothing is unhandled');
     const typo = frame({ defs, attrs: press, main: handlers.replace('`ROWS`', '`ROWS_`') + bind('`ROWS`') });
-    assert(of(typo, 'handler-without-event').map((x) => x.value).join() === 'ROWS_', 'a handler for ROWS_ against event = `ROWS` is still reported');
-    const unhandled = of(typo, 'event-without-handler');
-    assert(unhandled.map((x) => x.value).join() === 'ROWS', `and ROWS, which nothing handles (${unhandled.map((x) => x.value).join()})`);
-    assert(unhandled[0]?.line === lineOf(typo, 'client->window_bind_tab'), 'on the call that declares it');
+    assert(of(typo, 'handler-without-event').map((x) => x.value).join() === 'ROWS_', 'a handler for ROWS_ against event = `ROWS` is still a dead branch');
+    assert(of(typo, 'event-without-handler').length === 0, 'the event of a call that does not compile asks for no handler: removed-api is the one finding at that call');
     const dynamic = frame({ defs, attrs: press, main: handlers.replace('`ROWS`', '`GHOST`') + bind('lv_event') });
     assert(of(dynamic, 'handler-without-event').length === 0, 'an event named by a variable: the raised set is unknowable');
+    const migrated = frame({ defs, attrs: press, main: handlers + '    DATA(lv_rows) = client->_bind( mt_rows ).\n' });
+    assert(of(migrated, 'handler-without-event').map((x) => x.value).join() === 'ROWS', 'once the call is gone, the handler it left behind is a dead branch');
+    const other = frame({ attrs: press, main: handlers + '    lo_grid->window_bind_tab( val = mt_rows event = `ROWS` ).\n' });
+    assert(of(other, 'handler-without-event').map((x) => x.value).join() === 'ROWS', 'a method of that name on another object declares nothing');
     const timer = frame({ attrs: press, main: handlers.replace('`ROWS`', '`TICK`') + '    client->timer_set( interval_ms = 1000 event = `TICK` ).\n' });
     assert(of(timer, 'handler-without-event').length === 0, 'timer_set( event = ) raises too');
     const dead = frame({ attrs: press, main: '    IF client->check_on_event( `SAVE` ).\n    ENDIF.\n    client->timer_set( interval_ms = 1000 event = `TICK` ).\n' });

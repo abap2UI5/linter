@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+### Removed
+
+- **Windowed tables are no longer modelled.** abap2UI5 removed
+  `client->window_bind_tab( )`, its types and `cs_window_reason`, the model
+  key `/__WINDOW/<path>` and the windowed list binding after 1.152.0
+  (abap2UI5/abap2UI5#3160, shipping with 1.153.0); an app binds the rows on
+  screen with `_bind( )` and reads the next page on an event
+  ([Paging in the App](https://abap2ui5.github.io/docs/cookbook/model/tables#paging-in-the-app)).
+  The linter follows: `window_bind_tab( )` - and `_bind_tab( )`, its
+  pre-release name - is no list binding any more, so a table bound with it
+  has an unresolved `items` and its row template is not judged;
+  `{/__WINDOW/<table>/TOTAL}` is an `unknown-binding-path` like any path the
+  model does not have (its own sentence and its did-you-mean are gone);
+  `event-without-handler` no longer reads `window_bind_tab( event = )`.
+  `windowed` left the result of `prepareAbap( )` and the options of
+  `checkNodes( )` (`types.d.ts`).
+
+### Changed
+
+- **`removed-api` reports `client->window_bind_tab( )`** (error, removed in
+  1.153.0, with the replacement) - the deprecations were refreshed from
+  abap2UI5/docs (`data/deprecations.json`, 51 entries). Two names arrived:
+  `window_bind_tab` as `removed`, and `_event_client` moved from
+  `deprecated` to `removed` (1.152.0) - that token stays
+  `obsolete-frontend-event`'s, which carries the fix. A method that is gone
+  is one finding per call; `t_sort` / `t_filter` are no longer reported
+  beside it. The types and the constant that went with the method are not in
+  the data and not judged.
+- **`removed-api` reads the configured release.** With `"abap2ui5"` (or
+  `--abap2ui5`) set, a name removed or moved in a LATER release is not
+  reported - it is still there on that system: on `1.152.0`,
+  `window_bind_tab( )` is no finding and its `t_sort` (gone since 1.151.0)
+  is. Unset, every entry is judged as before. `checkSourceRules( )` takes
+  `abap2ui5` too.
+- **`handler-without-event` counts the `event =` of a removed client call as
+  raised**, read from the deprecations: the `ROWS` handler of a class that
+  still calls `window_bind_tab( )` is not called a dead branch on top of the
+  `removed-api` error. Once the call is replaced, the handler is reported.
+- `data/abap2ui5-since.json` regenerated over the release tags up to
+  1.152.0 (no name was added; `latest` moved).
+
 ## 0.13.2 - 2026-12-01
 
 ### Fixed
