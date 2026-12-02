@@ -125,13 +125,13 @@ findings as editor diagnostics while you type. All of them read the same
 
 **11 public repositories** declare `@abap2ui5/linter` in a manifest — [GitHub's own list](https://github.com/abap2UI5/linter/network/dependents), refreshed here monthly:
 
-- [abap2UI5-addons/layout-management](https://github.com/abap2UI5-addons/layout-management)
-- [abap2UI5-addons/popups](https://github.com/abap2UI5-addons/popups)
-- [abap2UI5-addons/rfc-connector](https://github.com/abap2UI5-addons/rfc-connector)
-- [abap2UI5-addons/se16n](https://github.com/abap2UI5-addons/se16n)
-- [abap2UI5-addons/selection-screen](https://github.com/abap2UI5-addons/selection-screen)
-- [abap2UI5-addons/sql-console](https://github.com/abap2UI5-addons/sql-console)
-- [abap2UI5-addons/table-maintenance](https://github.com/abap2UI5-addons/table-maintenance)
+- [abap2UI5-addons/app-sql-console](https://github.com/abap2UI5-addons/app-sql-console)
+- [abap2UI5-addons/connector-rfc](https://github.com/abap2UI5-addons/connector-rfc)
+- [abap2UI5-addons/legacy-layout-management](https://github.com/abap2UI5-addons/legacy-layout-management)
+- [abap2UI5-addons/legacy-popups](https://github.com/abap2UI5-addons/legacy-popups)
+- [abap2UI5-addons/legacy-range-filter](https://github.com/abap2UI5-addons/legacy-range-filter)
+- [abap2UI5-addons/legacy-se16n](https://github.com/abap2UI5-addons/legacy-se16n)
+- [abap2UI5-addons/legacy-table-maintenance](https://github.com/abap2UI5-addons/legacy-table-maintenance)
 - [abap2UI5/abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5/docs](https://github.com/abap2UI5/docs)
 - [abap2UI5/samples](https://github.com/abap2UI5/samples)
