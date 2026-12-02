@@ -56,8 +56,9 @@ declare module "@abap2ui5/linter" {
      *  as `deprecated-after-target`. Unset (the default): no such findings. */
     deprecatedAt?: string | null;
     /** The abap2UI5 release the app runs on (e.g. "1.140.0"): a client API
-     *  name newer than it is `abap2ui5-api-too-new`. Unset (the default):
-     *  nothing is judged against a release. */
+     *  name newer than it is `abap2ui5-api-too-new`, and a name removed in a
+     *  later release is no `removed-api` yet. Unset (the default): nothing
+     *  is judged against a release. */
     abap2ui5?: string | null;
     /** Which distribution the target serves. Unset (the default) is its own
      *  answer, not a synonym for "sapui5": a SAPUI5-only control is then a
@@ -405,10 +406,6 @@ declare module "@abap2ui5/linter/reconstruct" {
     /** The full paths bound with `json = abap_true`, for
      *  json-bind-on-scalar-property. */
     jsonPaths: Set<string>;
-    /** The tables the class binds with `window_bind_tab( )`, as model paths
-     *  (`/MT_ROWS`), and whether a call hands over something whose path is
-     *  not knowable - what `/__WINDOW/<table>/TOTAL` is judged against. */
-    windowed: { paths: Set<string>; open: boolean };
     /** Index-aligned with `docs`: how each document is LOADED, taken from the
      *  consuming call rather than sniffed from its root tag. `undefined` where
      *  no consumer was in the same statement - the renderer sniffs then. */
@@ -714,9 +711,6 @@ declare module "@abap2ui5/linter/properties" {
       /** The paths bound as JSON (prepareAbap) — without it
        *  json-bind-on-scalar-property never fires. */
       jsonPaths?: Set<string> | null;
-      /** The windowed tables (prepareAbap's `windowed`) — without it a
-       *  `/__WINDOW/<table>/…` path has only its last segment judged. */
-      windowed?: { paths: Set<string>; open: boolean } | null;
       /** Root fields still initial on the first display (prepareAbap's
        *  initialFields), for a document the first display shows — without it
        *  enum-bound-to-initial-field never fires. */
@@ -882,7 +876,7 @@ declare module "@abap2ui5/linter/abap-rules" {
    *  by under `allClasses`: the abapGit round-trip family, the activation and
    *  hygiene rules, the released-API check, and the frozen builder's
    *  obsolete companion-control helpers. */
-  export function checkSourceRules(source: string, opts?: { ownObjects?: readonly string[] | null; timings?: Map<string, number> | null }): PropertyFinding[];
+  export function checkSourceRules(source: string, opts?: { ownObjects?: readonly string[] | null; abap2ui5?: string | null; timings?: Map<string, number> | null }): PropertyFinding[];
   /** The rule ids checkSourceRules( ) can emit. */
   export const SOURCE_RULES: ReadonlySet<string>;
 

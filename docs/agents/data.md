@@ -267,9 +267,15 @@ data as well. The weekly `upstream-sync.yml` runs `--check` as a warning.
 **Who reads it, through `lib/deprecations.mjs` and nothing else:**
 
 - `removed-api` - the rule made of it: a removed or moved name with its
-  status, release, successor and repository.
+  status, release, successor and repository. With the release the app runs
+  on configured (`abap2ui5`), an entry whose `since` is later is not
+  reported.
 - `non-released-api` - WHICH objects left is its mirror's (`released-api.mjs`,
   checked against abap2UI5's manifest); WHEN is the data's (`since`).
+- `handler-without-event` - the `event =` of a client method the data lists
+  as removed counts as raised (`clientDeclaredEvents( )`,
+  `lib/abap-helpers.mjs`): the handler of a call `removed-api` reports is not
+  called a dead branch as well.
 - `frozen-view-builder` - where the builder is today. Its sentence said
   "planned to move into a separate addon" for a release after 1.151.0 had
   moved it, because the fact was typed into the message.

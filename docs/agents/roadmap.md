@@ -34,9 +34,6 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   the framework's own gate goes red on it (`release-due.yml`). A config key
   naming a manifest would need the sets to be read per run instead of per
   import; nothing reads them that way today.
-- **`window_bind_tab( )` on a table that is no STANDARD table.** The
-  interface asks for one in a sentence; no case of a sorted or hashed table
-  handed over has happened, and the framework does not check it.
 
 ## Rules of the trade
 

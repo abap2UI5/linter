@@ -106,11 +106,78 @@ export default async function ({ section, assert, f, FIX, checkAbapSource }) {
   });
 
   section('removed-api: a removed parameter of a call', () => {
-    const found = of(app('    client->window_bind_tab( val = mt_rows t_sort = mt_sort total = 10 ).\n    client->window_bind_tab( val = mt_rows total = lines( VALUE string_table( ( `t_sort = x` ) ) ) ).'))
-      .filter((x) => x.type === 'removed-api');
+    /* window_bind_tab( ) lost t_sort in 1.151.0 and went itself in 1.153.0:
+     * the parameter is a finding of its own only where the method still is
+     * there - an installation on 1.152.0 */
+    const src = app('    client->window_bind_tab( val = mt_rows t_sort = mt_sort total = 10 ).\n    client->window_bind_tab( val = mt_rows total = lines( VALUE string_table( ( `t_sort = x` ) ) ) ).');
+    const found = of(src, { abap2ui5: '1.152.0' }).filter((x) => x.type === 'removed-api');
     assert(found.length === 1 && found[0].value === 't_sort' && found[0].line === 8,
       `removed-api: t_sort on the call that passes it, nothing for the one that does not (${found.map((x) => `${x.line}:${x.value}`).join()})`);
     assert(/the parameter t_sort of window_bind_tab\( \) was removed from abap2UI5 in 1\.151\.0/.test(found[0].message), found[0].message);
+    const now = of(src).filter((x) => x.type === 'removed-api');
+    assert(now.map((x) => `${x.line} ${x.member} ${x.value}`).join() === '8 method window_bind_tab,9 method window_bind_tab',
+      `removed-api: a method that is gone is one finding per call, its removed parameter no second one (${now.map((x) => `${x.line} ${x.member} ${x.value}`).join()})`);
+  });
+
+  section('removed-api: window_bind_tab( ), removed with 1.153.0 - the call, with what to write instead', () => {
+    const SRC = read('windowremoved.clas.abap');
+    const found = of(SRC).filter((x) => x.type === 'removed-api');
+    assert(found.map((x) => `${x.line} ${x.member} ${x.value} ${x.severity}`).join() === '27 method window_bind_tab error,49 method window_bind_tab error',
+      `removed-api: the statement in the handler and the value of items, an error each (${found.map((x) => `${x.line} ${x.member} ${x.value}`).join()})`);
+    assert(/client->window_bind_tab\( \) was removed from abap2UI5 in 1\.153\.0/.test(found[0].message) && /instead: _bind\( \) on the rows on screen, and an event that reads the next page/.test(found[0].message)
+      && /cookbook\/model\/tables#paging-in-the-app/.test(found[0].message), `removed-api: the release and the replacement are the documentation's (${found[0].message})`);
+    const lines = SRC.split('\n');
+    assert(found.every((x) => lines[x.line - 1].slice(x.column - 1).startsWith('window_bind_tab')), 'removed-api: the finding points at the name');
+    // a helper class that forwards the call, a client kept in an attribute, another letter case
+    const helper = 'CLASS zcl_h DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    DATA mo_client TYPE REF TO z2ui5_if_client.\n    METHODS go.\nENDCLASS.\n\nCLASS zcl_h IMPLEMENTATION.\n  METHOD go.\n    DATA(lv) = mo_client->WINDOW_BIND_TAB( val = mt_rows total = 1 event = `ROWS` ).\n  ENDMETHOD.\nENDCLASS.\n';
+    assert(of(helper, { allClasses: true }).filter((x) => x.type === 'removed-api').map((x) => x.value).join() === 'window_bind_tab', 'removed-api: a wrapper class under allClasses, any handle ending in client');
+    // not the client's: a method of that name on another object, the name in a string
+    assert(!of(app('    lo_grid->window_bind_tab( val = mt_rows ).\n    client->message_toast_display( `client->window_bind_tab( ) is gone` ).')).some((x) => x.type === 'removed-api'),
+      'removed-api: window_bind_tab( ) on another object and in a literal is no use of the client method');
+    /* The types and the constant that went with the method (ty_s_window_request,
+     * ty_s/ty_t_bind_tab_sort, ty_s/ty_t_bind_tab_filter, cs_window_reason)
+     * are no rows of the documentation's table, so nothing is known about
+     * them here - not judged until the data lists them (rule 17). */
+    assert(!of(app('    DATA ls_req TYPE z2ui5_if_client=>ty_s_window_request.\n    IF ls_req-reason = z2ui5_if_client=>cs_window_reason-scroll.\n    ENDIF.')).some((x) => x.type === 'removed-api'),
+      'removed-api: a name the data does not list is unknown, not removed');
+  });
+
+  section('removed-api: a name that leaves in a later release than the configured one is still there', () => {
+    const SRC = read('windowremoved.clas.abap');
+    const at = (abap2ui5) => of(SRC, { abap2ui5 }).filter((x) => x.type === 'removed-api').map((x) => x.value).join();
+    assert(at('1.152.0') === 't_sort', `on 1.152.0 window_bind_tab( ) exists - only t_sort, gone since 1.151.0, is reported (${at('1.152.0')})`);
+    assert(at('1.150.0') === '', `on 1.150.0 neither has left (${at('1.150.0')})`);
+    assert(at('1.153.0') === 'window_bind_tab,window_bind_tab' && at('1.160.0') === at('1.153.0'), `from 1.153.0 on the method is reported (${at('1.153.0')})`);
+    // the same reading for every entry, and for a class with no view
+    const old = (abap2ui5) => of(app('    client->set_nav_back( `X` ).\n    client->set_push_state( `s` ).'), { abap2ui5 }).filter((x) => x.type === 'removed-api').map((x) => x.value).join();
+    assert(old('1.143.0') === 'set_nav_back' && old('1.144.1') === 'set_nav_back,set_push_state' && old('1.142.0') === '',
+      `set_nav_back went with 1.143.0, set_push_state with 1.144.1 (${old('1.143.0')} / ${old('1.144.1')} / ${old('1.142.0')})`);
+    const helper = 'CLASS zcl_h DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    METHODS go IMPORTING client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\nCLASS zcl_h IMPLEMENTATION.\n  METHOD go.\n    client->set_nav_back( `X` ).\n  ENDMETHOD.\nENDCLASS.\n';
+    assert(!of(helper, { allClasses: true, abap2ui5: '1.142.0' }).some((x) => x.type === 'removed-api') && of(helper, { allClasses: true, abap2ui5: '1.143.0' }).some((x) => x.type === 'removed-api'),
+      'a helper class under allClasses is read against the same release');
+  });
+
+  section('a class that still calls window_bind_tab( ): removed-api is its message, and no rule reads the call as working API', () => {
+    const SRC = read('windowremoved.clas.abap');
+    const result = checkAbapSource(SRC, { render: false, properties: true });
+    const got = result.findings.map((x) => `${x.line} ${x.type} ${x.value}`).sort().join('\n');
+    const want = ['27 removed-api window_bind_tab', '39 unknown-binding-path /__WINDOW/MT_ROWS/TOTAL', '49 removed-api window_bind_tab'].join('\n');
+    assert(got === want, `the two calls, and the window state no release keeps any more\n${got}`);
+    /* unknown-binding-path: the call is no binding any more - `items` is an
+     * unresolved expression, so the row template under it is NOT judged
+     * ({NAEM} is a typo nobody can know of), and /__WINDOW/<table>/TOTAL is
+     * what it is on 1.153.0: a path the model does not have */
+    assert(result.notes.some((n) => /unresolved value expression dropped: client->window_bind_tab/.test(n)), 'the call is an unresolved value, said in a note');
+    assert(!result.findings.some((x) => x.value === 'NAEM'), 'the rows of a table nobody can follow are not judged');
+    const state = result.findings.find((x) => x.type === 'unknown-binding-path');
+    assert(/the model has no such path \(silently empty\)/.test(state.message) && !state.fixes?.length, `the window state is an unknown path like any other, with no did-you-mean (${state.message})`);
+    // handler-without-event / event-without-handler: see test/review/event-handlers.mjs
+    assert(!result.findings.some((x) => x.type === 'handler-without-event' || x.type === 'event-without-handler'), 'the ROWS handler is no dead branch, the event of the removed call no unhandled one');
+    // the paged table the documentation describes instead is judged like every table
+    const paged = SRC.replace(/client->window_bind_tab\( val {3}= mt_rows\n[^\n]*\n[^\n]*\)/, 'client->_bind( mt_rows )')
+      .replace(/ {6}client->window_bind_tab\( val {4}= mt_rows\n[^\n]*\n[^\n]*\n/, '').replace(/\{\/__WINDOW\{ client->_bind_path\( mt_rows \) \}\/TOTAL\\\}/, '{ client->_bind( mv_total ) }');
+    const after = checkAbapSource(paged, { render: false, properties: true }).findings.map((x) => `${x.type} ${x.value}`).join();
+    assert(after === 'unknown-binding-path NAEM,handler-without-event ROWS', `_bind( ) on the rows: the template is judged again, and the handler of the event that went is a dead branch (${after})`);
   });
 
   section('removed-api: one token, one finding - what another rule reports is left to it', () => {
@@ -152,9 +219,10 @@ export default async function ({ section, assert, f, FIX, checkAbapSource }) {
     // a hand-rolled attribute called check_initialized is not the interface's
     assert(!of(read('frozenoldstyle.clas.abap')).some((x) => x.type === 'removed-api'),
       'check_initialized as the class\'s own attribute is manual-init-flag\'s, not a removed name');
-    // deprecated is not removed
-    assert(!of(app('    client->follow_up_action( client->_event_client( client->cs_event-popup_close ) ).')).some((x) => x.type === 'removed-api'),
-      '_event_client( ) still compiles: obsolete-frontend-event, not removed-api');
+    // removed with 1.152.0, and obsolete-frontend-event's token: that rule carries the fix
+    const wire = of(app('    client->follow_up_action( client->_event_client( client->cs_event-popup_close ) ).'));
+    assert(!wire.some((x) => x.type === 'removed-api') && wire.filter((x) => x.type === 'obsolete-frontend-event').length === 1,
+      '_event_client( ) is obsolete-frontend-event\'s, not removed-api\'s');
   });
 
   section('removed-api: a moved name is a warning, a removed one an error, and the config has the last word', () => {

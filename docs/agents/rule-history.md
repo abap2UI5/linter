@@ -901,3 +901,64 @@ classes of samples and samples-controls write the hash, all ten register
 the listener and are judged in silence; the defects are held by
 `test/review/hash-ownership.mjs`.
 
+
+## 2026-12-02 — windowed tables are gone: `window_bind_tab( )` is a removed name, not an API
+
+abap2UI5 removed the windowed table after 1.152.0 and without a deprecation
+release (abap2UI5/abap2UI5#3160; it ships with 1.153.0):
+`z2ui5_if_client~window_bind_tab( )`, the types and the constant around it,
+the frontend's windowed list binding, the model key `/__WINDOW/<path>` and
+the wire event `___ZZZ_WIN`. An app binds the rows on screen with `_bind( )`
+and reads the next page on an ordinary event. The linter had modelled the
+feature since 0.11.1 (the binding, the window state) and 0.13.2 (the event); all of it went, and the name
+arrived in the deprecations instead (abap2UI5/docs#477).
+
+**What went.** `bindingOf( )` reading `window_bind_tab( )` and its
+pre-release name `_bind_tab( )` as a list binding; `windowedTables( )` and
+`windowed` on `prepareAbap( )` and `checkNodes( )`; `windowProblem( )` in
+the property walk with its `TOTAL` / `COUNT` / `SIZE` set, its did-you-mean
+and its own sentence in `unknown-binding-path`; `window_bind_tab` in
+`clientDeclaredEvents( )`.
+
+**What a class that still calls it gets, rule by rule.**
+
+| Rule | Now | Why |
+| --- | --- | --- |
+| `removed-api` | an error at each call, with the release and the replacement from the data | the message such a class should get |
+| `unknown-binding-path` | the row template under `items = client->window_bind_tab( … )` is not judged - the value is an unresolved expression and the aggregation has no binding (a note says so). `{/__WINDOW/<table>/TOTAL}` is an unknown path like any other | rule 5 for the rows. The window state is a different token than the call, has to go as well, and is silently empty on 1.153.0 - no code is needed to say so, and none was kept to stay quiet |
+| `namespaced-row-binding` | keeps skipping a path whose first segment starts with `__` | no attribute carries such a name; `unknown-binding-path` reports the path, and "write it relative" would be a second finding with the wrong advice |
+| `handler-without-event` | the literal `event =` of a client method the DEPRECATIONS list as removed counts as raised (`declaredRaised.removed`) | the class was written for a release that raised it; "dead branch" beside `removed-api` is a second finding about one migration. No method name is typed - the next removed call with an `event` is read the same way. Once the call is replaced, the handler left behind is reported |
+| `event-without-handler` | does not read the event of a removed call | a handler does not make a call compile; one finding at that call |
+
+**The release the app runs on.** `removed-api` judged every entry whatever
+`abap2ui5` said, and its card sent an older installation to `"rules": {
+"removed-api": "warning" }`. That was bearable while every removal lay in a
+release already out. This one is ahead of every installed system, so the
+rule now reads the setting: an entry whose `since` is later than the
+configured release is not reported (for every entry, and for a helper class
+under `allClasses`). Unset, every entry is judged - abap2UI5 ships from
+main. On `"abap2ui5": "1.152.0"` the fixture gets `t_sort` (gone since
+1.151.0) and not the method. A method that is gone is one finding: its
+removed parameters are not reported beside it. What the setting does NOT
+bring back is the modelling: on 1.152.0 the rows under a windowed table are
+unjudged and `/__WINDOW/…` is an unknown path, because the view rules judge
+against main as they always have.
+
+**Not judged: the types and the constant.** `ty_s_window_request`,
+`ty_s_bind_tab_sort` / `ty_t_bind_tab_sort`, `ty_s_bind_tab_filter` /
+`ty_t_bind_tab_filter` and `cs_window_reason` are no rows of the
+documentation's table, so the data does not list them and the rule says
+nothing (rule 17, and "unknown is not missing"). `cs_window_reason-…` would
+be read by the existing `constant` branch the day a row names it; a type
+needs a `kind` the file does not have yet.
+
+**The refresh brought a second name.** `_event_client( )` is `removed`
+since 1.152.0 in the same file (it was `deprecated`). `obsolete-frontend-event`
+reports that token with its fix, so `removed-api` stands down for it like
+for `_bind_edit( )`; the severity of `obsolete-frontend-event` did not move
+(rule 8, as on 2026-11-27).
+
+**Measured.** The fixture corpus: `windowstate` became `windowremoved` (two
+`removed-api`, one `unknown-binding-path`), nothing else moved.
+`test/review/window-state.mjs` went; the behaviour above is held by
+`test/review/removed-api.mjs` and `test/review/event-handlers.mjs`.
