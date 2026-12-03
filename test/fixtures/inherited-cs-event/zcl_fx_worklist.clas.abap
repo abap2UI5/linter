@@ -1,4 +1,4 @@
-* Inherits cs_event from zcl_fx_list_report (the rap-ext worklist shape):
+* Inherits cs_event from zcl_fx_list_report (the rap-runtime worklist shape):
 * every _event( ) below raises one of the superclass's BACKEND events.
 CLASS zcl_fx_worklist DEFINITION PUBLIC
   INHERITING FROM zcl_fx_list_report
