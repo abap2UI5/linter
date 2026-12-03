@@ -2,6 +2,6 @@
   "note": "Verbatim copy of abap2UI5/docs docs/public/api/deprecations.json, read at the commit below - what abap2UI5 deprecated, removed or moved out, generated there from resources/deprecations.md. Refresh with npm run sync-deprecations (scripts/sync-deprecations.mjs); never hand-edit data/deprecations.json or lib/abap2ui5-deprecations.mjs, npm test recomputes the hash and the module.",
   "repository": "abap2UI5/docs",
   "path": "docs/public/api/deprecations.json",
-  "commit": "58be2b55c10326f27e06ee999348d4cbb373f35f",
-  "sha256": "26ebbe9af5c8e1920e485b81d1c9195041ee00bf7b59322ab228065a6966896b"
+  "commit": "ab51b5fcc574e8649876d3fd91957a71066ff5c8",
+  "sha256": "22b983c86d324f1284bb9064c10245068b88f5d68aa5cc151128c8d0884ac49e"
 }
