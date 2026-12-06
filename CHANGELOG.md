@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Six app rules judge an app that inherits `main( )` from a base class.**
+  The base-app design with a hook - the base implements `z2ui5_if_app~main`
+  once (often `FINAL`) and hands the client to a method every concrete app
+  redefines (`app_main( client )`) - left these rules off every concrete
+  app, although such an app has been collected and judged as an app since
+  0.12.0: `unbound-public-attribute` and `private-app-attribute` asked for
+  the class's own `INTERFACES z2ui5_if_app`, `missing-on-navigated-branch`
+  and `unconditional-popup-display` for its own `METHOD z2ui5_if_app~main`,
+  `redundant-serializable` for its own statement, and
+  `nav-target-never-displays` skipped every target with a superclass.
+  Found on an ERP app suite moving its apps onto such a base: a waiver of
+  `unbound-public-attribute` went "suppressed nothing", and a private
+  attribute in a migrated app - which fails every roundtrip on the
+  transpiled runtime - was no longer reported. Two facts of `appFacts( )`
+  answer it once: `isApp` (own interface, or a superclass chain of the run
+  reaching one) and `dispatchers` (`z2ui5_if_app~main`, or the hooks the
+  app ancestor's `main( )` hands the client to that the class implements).
+  The class index records those hooks per app class (`hooks`, `appHooks( )`
+  in `lib/guide-rules.mjs`), and `inheritedShows( )` judges a called app
+  over its family - the base handing the client to the subclass's hook is
+  not "given away". A chain that leaves the run is unknown, not "no app":
+  without the base such a class is judged as before. The `--cache` key
+  follows the target's family. Regression sections in
+  `test/review/inherited-apps.mjs`.
+
 ### Removed
 
 - **Windowed tables are no longer modelled.** abap2UI5 removed
