@@ -8,7 +8,7 @@
 import fs from 'fs';
 import path from 'path';
 import { collectFiles } from '../../lib/index.mjs';
-import { classIndexOf, classIndexDeps, inheritsApp, inheritsDynamicCall } from '../../lib/guide-rules.mjs';
+import { classIndexOf, classIndexDeps, inheritsApp, inheritsDynamicCall, appHooks, inheritedShows } from '../../lib/guide-rules.mjs';
 
 export const BASE = 'CLASS zcl_base DEFINITION PUBLIC ABSTRACT.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
   + '  PROTECTED SECTION.\n    DATA client TYPE REF TO z2ui5_if_client.\n    METHODS on_event.\nENDCLASS.\n\n'
@@ -127,5 +127,71 @@ export default async function ({ section, assert, tempDir, checkAbapSource }) {
     const viewOnly = viewOrPopup.replace('client->popup_display', 'client->view_display');
     assert(back(classIndexOf([viewOnly, app(fromTarget)]), fromTarget) === 1, 'one that only displays views is still reported');
     assert(back(null, fromTarget) === 1, 'and so is one the run does not hold');
+  });
+
+  /* The base-app design with a hook: the base implements main( ) once, FINAL,
+   * and hands the client to an abstract method every concrete app redefines
+   * (`app_main( client )`). Found on an ERP app suite (2026-12-06): the
+   * attribute rules and the two that read the dispatcher keyed on the
+   * class's own INTERFACES statement or its own `METHOD z2ui5_if_app~main`,
+   * so moving an app onto such a base silently took six rules off it - a
+   * waiver of unbound-public-attribute went "suppressed nothing". */
+  const HOOK_BASE = 'CLASS zcl_hook_base DEFINITION PUBLIC ABSTRACT.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app\n      FINAL METHODS main.\n'
+    + '  PROTECTED SECTION.\n    METHODS app_main ABSTRACT\n      IMPORTING\n        client TYPE REF TO z2ui5_if_client.\nENDCLASS.\n\n'
+    + 'CLASS zcl_hook_base IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    zcl_mode=>set( ).\n    app_main( client ).\n  ENDMETHOD.\nENDCLASS.\n';
+  const PAGE = '    DATA(page) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->ele( `Page` ).\n'
+    + '    page->tag( `Input` )->a( n = `value` v = client->_bind( mv_name ) ).\n';
+  const hookApp = ({ name = 'zcl_hook_app', pub = '', prot = '', priv = '', body = '' } = {}) => `CLASS ${name} DEFINITION PUBLIC INHERITING FROM zcl_hook_base.\n`
+    + `  PUBLIC SECTION.\n    DATA mv_name TYPE string.\n${pub}  PROTECTED SECTION.\n    METHODS app_main REDEFINITION.\n${prot}  PRIVATE SECTION.\n${priv}ENDCLASS.\n\n`
+    + `CLASS ${name} IMPLEMENTATION.\n  METHOD app_main.\n${body}  ENDMETHOD.\nENDCLASS.\n`;
+  const displayed = '    IF client->check_on_navigated( ).\n' + PAGE + '      client->view_display( page->stringify( ) ).\n    ENDIF.\n';
+  const hookTypes = (src, index) => checkAbapSource(src, { render: false, classIndex: index }).findings.map((f) => f.type);
+  const count = (src, index, type) => hookTypes(src, index).filter((t) => t === type).length;
+
+  section('hook base: the hooks main( ) hands the client to are indexed', () => {
+    const index = classIndexOf([HOOK_BASE, hookApp()]);
+    assert(index.get('zcl_hook_base').hooks.join() === 'app_main', `the base's hook is app_main (${index.get('zcl_hook_base').hooks})`);
+    assert(appHooks('zcl_hook_base', index).join() === 'app_main', 'and a subclass reaches it over its chain');
+    assert(appHooks('zcl_hook_base', classIndexOf([hookApp()])) === null, 'a chain that leaves the run is unknown, not "no hooks"');
+    const named = HOOK_BASE.replace('app_main( client ).', 'me->app_main( client = client ).');
+    assert(classIndexOf([named]).get('zcl_hook_base').hooks.join() === 'app_main', 'a named argument and me-> are the same hand-over');
+  });
+
+  section('hook base: unbound-public-attribute and private-app-attribute judge the subclass', () => {
+    const app = hookApp({ pub: '    DATA mv_state TYPE string.\n', priv: '    DATA mv_secret TYPE string.\n',
+      body: '    mv_state = `x`.\n    mv_secret = mv_state.\n' + displayed });
+    const index = classIndexOf([HOOK_BASE, app]);
+    assert(count(app, index, 'unbound-public-attribute') === 1, `the public, never bound mv_state is reported (${hookTypes(app, index)})`);
+    assert(count(app, index, 'private-app-attribute') === 1, `the private mv_secret fails serialization like on any app (${hookTypes(app, index)})`);
+    // unknown, not missing: without the base the class may be anything
+    assert(count(app, null, 'unbound-public-attribute') === 0 && count(app, null, 'private-app-attribute') === 0, 'without the base in the run neither is judged');
+    const waived = app.replace('    DATA mv_state', '    " abap2ui5lint-disable-next-line unbound-public-attribute -- bound elsewhere\n    DATA mv_state');
+    assert(count(waived, index, 'unused-directive') === 0, `a waiver of it suppresses something again (${hookTypes(waived, index)})`);
+  });
+
+  section('hook base: missing-on-navigated-branch and unconditional-popup-display read the hook', () => {
+    const initOnly = hookApp({ body: '    IF client->check_on_init( ).\n' + PAGE + '      client->view_display( page->stringify( ) ).\n    ENDIF.\n' });
+    assert(count(initOnly, classIndexOf([HOOK_BASE, initOnly]), 'missing-on-navigated-branch') === 1, `a hook that dispatches on check_on_init alone is reported (${hookTypes(initOnly, classIndexOf([HOOK_BASE, initOnly]))})`);
+    assert(count(hookApp({ body: displayed }), classIndexOf([HOOK_BASE, hookApp({ body: displayed })]), 'missing-on-navigated-branch') === 0, 'one with a navigated branch is not');
+    const popup = hookApp({ body: displayed + '    client->popup_display( `<core:FragmentDefinition xmlns:core="sap.ui.core"/>` ).\n' });
+    assert(count(popup, classIndexOf([HOOK_BASE, popup]), 'unconditional-popup-display') === 1, `a popup at the top level of the hook runs on every roundtrip (${hookTypes(popup, classIndexOf([HOOK_BASE, popup]))})`);
+    assert(count(popup, null, 'unconditional-popup-display') === 0, 'without the base the hook is just a method');
+  });
+
+  section('hook base: redundant-serializable and nav-target-never-displays', () => {
+    const marked = hookApp({ pub: '    INTERFACES if_serializable_object.\n', body: displayed });
+    assert(count(marked, classIndexOf([HOOK_BASE, marked]), 'redundant-serializable') === 1, `the base's z2ui5_if_app already carries it (${hookTypes(marked, classIndexOf([HOOK_BASE, marked]))})`);
+    const quiet = hookApp({ name: 'zcl_quiet', body: '    mv_name = `x`.\n' });
+    const shows = hookApp({ name: 'zcl_shows', body: displayed });
+    const caller = (target) => hookApp({ body: displayed + `    client->nav_app_call( NEW ${target}( ) ).\n` });
+    const index = classIndexOf([HOOK_BASE, quiet, shows, caller('zcl_quiet')]);
+    assert(inheritedShows('zcl_quiet', index) === 'no' && inheritedShows('zcl_shows', index) === 'yes', 'the family decides; the base handing the client to the hook is not "given away"');
+    assert(count(caller('zcl_quiet'), index, 'nav-target-never-displays') === 1, `a called app whose hook never displays is reported (${hookTypes(caller('zcl_quiet'), index)})`);
+    assert(count(caller('zcl_shows'), index, 'nav-target-never-displays') === 0, 'one whose hook displays is not');
+    const handing = HOOK_BASE.replace('app_main( client ).', 'app_main( client ).\n    zcl_other=>render( client ).');
+    assert(inheritedShows('zcl_quiet', classIndexOf([handing, quiet])) === 'unknown', 'a base that gives the client to another object may display for it');
+    const a = classIndexDeps(caller('zcl_quiet'), index);
+    const b = classIndexDeps(caller('zcl_quiet'), classIndexOf([HOOK_BASE, shows, caller('zcl_quiet'), quiet.replace("mv_name = `x`.", "client->view_display( `<x/>` ).")]));
+    assert(a !== b, 'and --cache re-judges the caller when the target\'s family changes');
   });
 }
