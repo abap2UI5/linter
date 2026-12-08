@@ -55,7 +55,8 @@
     "SET_APP_STATE_ACTIVE",
     "CROSS_APP_NAV_GET_LINKS",
     "SET_APP_FULL_WIDTH",
-    "STOP_TIMER"
+    "STOP_TIMER",
+    "SET_CONTENT_DENSITY"
   ],
   "companionControls": {
     "CameraPicture": {
@@ -354,7 +355,6 @@
       "z2ui5_cl_ui5_srv_model_db",
       "z2ui5_cl_ui5_srv_model_in",
       "z2ui5_cl_ui5_srv_monitor",
-      "z2ui5_cl_ui5_srv_window",
       "z2ui5_if_ui5_serializer",
       "z2ui5_if_ui5_types"
     ],
@@ -480,6 +480,7 @@
     "URLHELPER",
     "SET_TITLE",
     "SET_FAVICON",
+    "SET_CONTENT_DENSITY",
     "PLAY_AUDIO",
     "CONTROL_BY_ID",
     "CONTROL_GLOBAL",
