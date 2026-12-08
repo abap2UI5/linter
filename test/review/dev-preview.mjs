@@ -34,7 +34,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     }
   });
 
-  section('dev preview: SET_CONTENT_DENSITY is a known frontend action, dated DEV', () => {
+  section('main sync: SET_CONTENT_DENSITY is a known frontend action, a misspelling is not', () => {
     const literal = app('    client->follow_up_action( val = `SET_CONTENT_DENSITY` t_arg = VALUE #( ( `cozy` ) ) ).\n');
     assert(of(literal, 'unknown-frontend-action').length === 0, 'the literal SET_CONTENT_DENSITY passes');
     const bad = app('    client->follow_up_action( val = `SET_CONTENT_DENSITIES` ).\n');
