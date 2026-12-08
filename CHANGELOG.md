@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.13.3 - 2026-12-08
+
 ### Added
 
 - **`SET_CONTENT_DENSITY` is a known frontend action.** abap2UI5 adds it
