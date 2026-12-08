@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- **`SET_CONTENT_DENSITY` is a known frontend action.** abap2UI5 adds it
+  (abap2UI5/abap2UI5#3175, `cs_event-set_content_density`: the page between
+  compact and cozy); until main's manifest carries it, it is a DEV preview
+  name (`lib/abap2ui5-preview.mjs`), dated DEV by `abap2ui5-api-too-new`.
+  Without it the linter-mirror gate of that pull request failed, and an app
+  wiring the action met `unknown-frontend-action`.
+
 ### Fixed
 
 - **Six app rules judge an app that inherits `main( )` from a base class.**

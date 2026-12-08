@@ -34,6 +34,13 @@ export default async function ({ section, assert, checkAbapSource }) {
     }
   });
 
+  section('dev preview: SET_CONTENT_DENSITY is a known frontend action, dated DEV', () => {
+    const literal = app('    client->follow_up_action( val = `SET_CONTENT_DENSITY` t_arg = VALUE #( ( `cozy` ) ) ).\n');
+    assert(of(literal, 'unknown-frontend-action').length === 0, 'the literal SET_CONTENT_DENSITY passes');
+    const bad = app('    client->follow_up_action( val = `SET_CONTENT_DENSITIES` ).\n');
+    assert(of(bad, 'unknown-frontend-action').length === 1, 'a misspelling is still reported');
+  });
+
   section('main sync: STOP_TIMER is a known frontend action, a misspelling is not', () => {
     const wired = app('    client->follow_up_action( client->_event_client( client->cs_event-stop_timer ) ).\n');
     assert(of(wired, 'unknown-frontend-action').length === 0, 'cs_event-stop_timer passes');
