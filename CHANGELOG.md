@@ -6,10 +6,11 @@
 
 - **`SET_CONTENT_DENSITY` is a known frontend action.** abap2UI5 adds it
   (abap2UI5/abap2UI5#3175, `cs_event-set_content_density`: the page between
-  compact and cozy); until main's manifest carries it, it is a DEV preview
-  name (`lib/abap2ui5-preview.mjs`), dated DEV by `abap2ui5-api-too-new`.
-  Without it the linter-mirror gate of that pull request failed, and an app
-  wiring the action met `unknown-frontend-action`.
+  compact and cozy) - `data/abap2ui5-manifest.json` synced from abap2UI5's
+  main, which also drops `z2ui5_cl_ui5_srv_window` (windowed tables removed
+  there); `abap2ui5-api-too-new` dates the action `main` until a release
+  carries it. Without it the linter-mirror gate of abap2UI5 failed, and an
+  app wiring the action met `unknown-frontend-action`.
 
 ### Fixed
 
