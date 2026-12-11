@@ -143,7 +143,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <div class="counts">
       <span class="badge error">80 error</span>
       <span class="badge warning">82 warning</span>
-      <span class="badge hint">39 hint</span>
+      <span class="badge hint">40 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
     <p class="stamp">Generated from <strong>v0.13.3</strong>, against the OpenUI5 1.154.0 metadata
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 200 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 201 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -2360,6 +2360,24 @@ ENDCASE.</code></pre></figure>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRtr5owFMe_ygmvMJk127IXmkjC1ZqRKBplN1nmAhULt0kppC2id9k--1IEr3gzxhvKOf_feSin_fHLEiSj1sR6jXkoS05RzIlC5EAK64Ol8lLGxjtbursdtBqY44Xne4G39mHz7WnpzWDh-e4SZlvsBrixob2A1r3DM6OuTQCeH-Dtwp3hHbx-KtmXkCUhKYrGO3cDF2LOqNAQfN9g2OIFBOs36dWH9gL787owtBd78VCit9os8Qr7gXtLvMLB1_W8k_JPRpho8mZ06DRpp3DL0VZkyzzXA5g2eMxD8zoxWoWHkvEjlVMnIbHO5cWGwT1oNAY0AYYO5dQGAVOInhmtIhDKrLNTHF0R8wyGDmlE54wLFcHJrBUpUNYjm5gob9KSoTiXFPXHnhjNe6qP4F05J5e81H1AcgckfcLyTIr74OazR67JgT_UfjX1tUvksYswoWkqiWa5QBU7plSr3gCPm5Vlueglyi5RCpYweuwjVEakfpenQLX9vy3WE9rQ9RrFvRPworP2l75oXUxGo6qqUPUZ5TIdfRyPx6NzLemEqOc42pCURrdxN5Pe8XQITVIboqdS61zceR5KKiRVKjLBbqdw6IT0RIW2Idq5zziCwT9pKszmtD84IVzV5cHeAoNCTAQIeqISEibpNUybpD7LR6YKTi5204vSkomUJeZMN21if369SLoXkPX7518" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/event-on-disabled-control.mjs#L24"><code>lib/rules/event-on-disabled-control.mjs</code></a></p>
       </article>
+      <article class="rule" id="event-without-enabling-property" data-search="event-without-enabling-property an event whose switch on the same control is left at its default: navbuttonpress without shownavbutton, itempress over inactive items, … several ui5 events only fire once a property of the same control says so, and each default is the off position: navbuttonpress of a page needs shownavbutton, valuehelprequest of an input showvaluehelp, suggest and suggestionitemselected showsuggestion, press of a list item and itempress of a list an item type of active, navigation or detailandactive, selectionchange a mode other than none, delete the mode delete. wired without it, the handler is dead code - the view loads and logs nothing. a hint, because a port may demonstrate the off state on purpose. the property bound or written with a value the reconstructor could not resolve counts as on; a control that switches it on itself is left out (sap.m.multiinput shows the value help, the notificationlistitem family is active); itempress is judged only over items this document holds. hint">
+        <h3><a href="#event-without-enabling-property">event-without-enabling-property</a>
+          <span class="badge hint">hint</span>
+        </h3>
+        <p class="summary">an event whose switch on the same control is left at its default: <code>navButtonPress</code> without <code>showNavButton</code>, <code>itemPress</code> over Inactive items, …</p>
+        <p class="detail">Several UI5 events only fire once a property of the same control says so, and each default is the off position: <code>navButtonPress</code> of a Page needs <code>showNavButton</code>, <code>valueHelpRequest</code> of an Input <code>showValueHelp</code>, <code>suggest</code> and <code>suggestionItemSelected</code> <code>showSuggestion</code>, <code>press</code> of a list item and <code>itemPress</code> of a list an item <code>type</code> of Active, Navigation or DetailAndActive, <code>selectionChange</code> a <code>mode</code> other than None, <code>delete</code> the mode Delete. Wired without it, the handler is dead code - the view loads and logs nothing. A hint, because a port may demonstrate the off state on purpose. The property bound or written with a value the reconstructor could not resolve counts as on; a control that switches it on itself is left out (<code>sap.m.MultiInput</code> shows the value help, the NotificationListItem family is Active); <code>itemPress</code> is judged only over items this document holds.</p>
+        <div class="ba" id="event-without-enabling-property-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>)-&gt;ele( `Page`
+    )-&gt;a( n = `navButtonPress` v = client-&gt;_event( `BACK` ) )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>)-&gt;ele( `Page`
+    )-&gt;a( n = `showNavButton` v = `true`
+    )-&gt;a( n = `navButtonPress` v = client-&gt;_event( `BACK` ) )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRvr5owFMa_ygmvNJk127IXmmiCUDMyRaNsyTIXqFC8TUohpYjeZfvsSxH_4M063lDOeX7nOcBpf_yyBMmoNbZeYx7KilMUc1IisieF9c4q80rGOuss7O0Wrhpw8dzzvcBb-bD-Olt4Dsw9316As8F2gNsY2gm4prfY0eomBOD5Ad7MbQdv4fVDxT6FLA1JUbRZ1w5siDmjQkHwfY1hg-cQrO7SSw7tBPbdpjG0Ezvx1KK3XC_wEvuBfTNe4uDzyu1Y_skIE61vRgfT1nYCN49rRz2Z56oPkxaPeahvR0brcF8xnlA5maYkVrk896D_CGqNBnWBwZRy2gMBE4i-MVpHIEq9zo5xdEH01R9MSSs6ZVyUERz1uiQFygyysa5yl1YMxbmkyFx7rDVvKRPBu3JOznmlTED6AKQmYXUixWNx_WiQK7LnT71fQqbXJTLpIkwoepBEsVygmiUHqkpjgeePlWW5MBJVl6gESxlNTESZEane-BSoif_3FZsJbelmjWLjBLyo7PpLX5QqxsNhXdeo_ohyeRi-H41Gw1Mj6ZRo5jhakwONbuOuJ72T-Rdxjz81JMhxVimVi7WkZTv3l604mIb0SIXqQTSznS8R9G-2V0GzGRNWFpyce20zpZJMHFiqN2ULYN-9nATdE8T6_fMv" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/event-without-enabling-property.mjs#L82"><code>lib/rules/event-without-enabling-property.mjs</code></a></p>
+      </article>
       <article class="rule" id="event-without-handler" data-search="event-without-handler an event nothing reacts to usually a dead control — but in abap2ui5 an event also forces a roundtrip, and that alone synchronises the model back into abap. so this is a hint, never an error, and it is skipped entirely when handler names are not literals. a handler is a when x (alternatives with or included) under a case client-&gt;get_event( ), a check_on_event( x ), or a comparison of the read against a literal wherever it stands — the single-branch dispatcher abaplint's short_case demands for a one-event class (if client-&gt;get_event( ) = x.), its elseif and or continuations, the operator spelled eq, and the literal on the left. when others at the dispatcher's own level handles everything. hint">
         <h3><a href="#event-without-handler">event-without-handler</a>
           <span class="badge hint">hint</span>
@@ -4284,9 +4302,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    200 configurable rules, plus <code>render-error</code> — the render gate's
+    201 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “200 rules passed” while this page has 201 cards.
+    <code>--badge</code> says “201 rules passed” while this page has 202 cards.
   </footer>
 </div>
 <script>

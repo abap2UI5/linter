@@ -67,6 +67,19 @@
   the full verdict as before and the report is narrowed after them, so the
   `--cache` key does not move. Refused with `--update-baseline` and
   `--report-false-positives`.
+- **`event-without-enabling-property`** (hint, frontend-wires): an event
+  wired on a control whose property that switches it on is absent or a
+  literal that switches it off - `navButtonPress` without `showNavButton`,
+  `valueHelpRequest` without `showValueHelp`, `suggest` and
+  `suggestionItemSelected` without `showSuggestion`, `press` of a list item
+  and `itemPress` of a list over items whose `type` is Inactive,
+  `selectionChange` under mode None, `delete` under a mode other than Delete.
+  A hand-kept table; `sap.m.MultiInput` and the NotificationListBase family
+  switch the property on in their own `init( )` and are left out. A bound or
+  unresolved property counts as on, and `itemPress` is judged only over items
+  the document holds. Over abap2UI5, samples, samples-controls and
+  samples-stack: no finding; removing the `showNavButton` of a real sample
+  (samples `z2ui5_cl_smp_app_004`) is reported at both pages.
 
 ## 0.13.3 - 2026-12-08
 
