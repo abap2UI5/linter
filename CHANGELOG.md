@@ -80,6 +80,24 @@
   the document holds. Over abap2UI5, samples, samples-controls and
   samples-stack: no finding; removing the `showNavButton` of a real sample
   (samples `z2ui5_cl_smp_app_004`) is reported at both pages.
+- **A deprecated value of an enum is reported.** The metadata snapshot
+  carries `enumDeprecated` beside `enumSince` - the `@deprecated` of every
+  enum value whose JSDoc has one, keyed by the key an XML view writes
+  (71 values in 15 enums of OpenUI5 1.154, among them `sap.m.InputType.Date`
+  and its five siblings, the misspelled `PlacementType` values,
+  `OverflowToolbarPriority.Never`/`Always`, `ListMode.SingleSelect`). The value
+  check reports one under the existing ids, with the value in the message:
+  `member-deprecated` when the deprecation is in effect at the target,
+  `deprecated-after-target` up to the horizon - no config learns a new rule.
+  A bound or unresolved value, a guessed one and a single branch of a literal
+  `COND` are not judged, nor is a string property that holds such a text.
+  Over abap2UI5, samples, samples-controls and samples-stack: no finding, with
+  a 1.136 horizon as well; `type = \`Date\`` injected into an Input of
+  samples app 009 is reported.
+
+- **`member-deprecated` no longer prints `[object Object]`** for a
+  deprecation whose text the snapshot holds empty (UI5 wrote it on the line
+  after `@deprecated Since version …`); it names the release instead.
 
 ## 0.13.3 - 2026-12-08
 
