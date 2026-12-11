@@ -963,6 +963,60 @@ for `_bind_edit( )`; the severity of `obsolete-frontend-event` did not move
 `test/review/window-state.mjs` went; the behaviour above is held by
 `test/review/removed-api.mjs` and `test/review/event-handlers.mjs`.
 
+## 2026-12-11 — `data-reference-below-app-attribute`: what the dissolve walk does not reach
+
+From abap2UI5's backlog (`linter-data-reference-below-app-attribute`,
+abap2UI5-addons/abap-cloud-gui#108). The item asked for every `REF TO data`
+below an app attribute - in a structure, a table line or a held object.
+**Shipped narrower, after reading the framework**: the dissolve walk of
+`z2ui5_cl_ui5_srv_model` (`dissolve_run`, `diss_struc`, `diss_oref`) does
+follow the components of a PUBLIC structure and the PUBLIC attributes of an
+object a PUBLIC attribute holds, and `main_attri_db_save_srtti` stores every
+data reference row it found as S-RTTI. A first cut that reported those too
+reported two correct test apps of abap2UI5 (`node/srv/zcl_tst_sub_a`,
+`zcl_tst_sub_b`: `mo_layout->mr_data`, both PUBLIC). What the walk does not
+reach is what the rule reports: a table line (a table is a leaf), anything
+below a non-public attribute, and a non-public `REF TO data` of a held
+object. Measured over abap2UI5 (src, node/srv), samples, samples-controls
+and samples-stack: no finding; moving `zcl_tst_layout`'s `mr_data` to its
+PRIVATE SECTION is reported at both apps that hold one.
+## 2026-12-11 — `binding-to-read-only`: the fact the model had and no rule read
+
+From abap2UI5's backlog (`linter-binding-to-read-only-attribute`).
+`lib/abap-model.mjs` set `readOnly` on every attribute; nothing consumed it.
+The rule is a `'node'` rule in the property walk, because the property and
+the control decide: only the properties a control changes on user action,
+per family (`EDITABLE` in the rule) - not `INPUT_FAMILIES`, whose
+`selectedItem` is an association, and not every `state` (an ObjectStatus's is
+a display property). Measured over abap2UI5 (src, node/srv), samples,
+samples-controls and samples-stack: no finding; the corpora bind READ-ONLY
+attributes only to display properties (`text` of a Title, an InfoLabel, a
+Button), and turning one InfoLabel of samples-stack 485 into an `Input` bound
+on `value` is reported.
+## 2026-12-11 — `event-without-enabling-property`: a switch beside the handler
+
+From abap2UI5's backlog (`linter-event-without-enabling-property`). The
+table of seven rows is hand-kept in the rule, like the closed sets: the
+metadata knows the default of a property, not which event hangs on it. Its
+two exceptions come from the first detector of the backlog item, whose 21
+hits were all `sap.m.NotificationListItem` (its `init( )` sets the type to
+Active) plus one `sap.m.MultiInput` (showValueHelp true in `init( )`); the
+whole NotificationListBase family is left out, since a group was not read.
+Measured over abap2UI5 (src, node/srv), samples, samples-controls and
+samples-stack: no finding; dropping the two `showNavButton` of samples
+`z2ui5_cl_smp_app_004` is reported at both pages. A `b = …` value
+reconstructs as `true`, so the method call that writes it there counts as on.
+## 2026-12-11 — `selected-key-without-item-key`
+
+From abap2UI5's backlog (`linter-selected-key-without-item-key`). The
+backlog's first detector took nine Select for sites whose items DO write a
+key, with a value the reconstructor does not resolve, and two IconTabBar
+whose separator has no key property: the rule reads `unresolvedAttrs` as a
+key and skips an item type without a `key` property. An item control the
+snapshot does not know makes the verdict unknown. Measured over abap2UI5
+(src, node/srv), samples, samples-controls and samples-stack: no finding;
+dropping the keys of the SegmentedButton in samples `z2ui5_cl_smp_app_019`
+is reported.
 ## 2026-12-11 — `expression-compares-boolean-to-string`: the type from the mock model
 
 From abap2UI5's backlog (`linter-expression-compares-boolean-to-string`). The
