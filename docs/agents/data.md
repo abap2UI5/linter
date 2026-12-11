@@ -4,7 +4,7 @@ What each file in `data/` is, who writes it and what gates it. None of them is e
 
 ## `data/properties.json` is generated — never hand-edit
 
-The 519 KB one-line snapshot (`ui5Version` 1.154.0, 980 controls, 246
+The 526 KB one-line snapshot (`ui5Version` 1.154.0, 980 controls, 246
 enums) is generated from the installed `@openui5/*` packages (or
 `OPENUI5_DIR`) by:
 
@@ -27,7 +27,7 @@ reader missed a spelling. `enums` holds an enum's RUNTIME values — what
 `enumKeys` holds `{ "<value>": "<key>" }` for the eight whose key differs from
 it, which is the spelling an XML VIEW has to write instead (an attribute goes
 through `parseValue( )`, key → value, before it is validated); an enum absent
-from `enumKeys`, which is 227 of the 235, spells both the same. `typePatterns`
+from `enumKeys`, which is 227 of the 235, spells both the same. `enumDeprecated` holds `{ "<key>": { since, text } }` for the enum values whose JSDoc carries `@deprecated` - keyed by the KEY a view writes, since an enum may keep a deprecated old spelling beside the current key of the same value (`FileUploaderHttpRequestMethod.Post` beside `POST`). `typePatterns`
 holds `{ "<type>": "<regex source>" }` for every string-based DataType whose
 `isValid( )` is ONE regex test (`sap.ui.core.CSSSize`, `CSSColor`, `GridSpan`,
 …; a body doing more than one test is left out), and `modelTypes` holds the
