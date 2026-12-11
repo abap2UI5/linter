@@ -962,3 +962,18 @@ for `_bind_edit( )`; the severity of `obsolete-frontend-event` did not move
 `removed-api`, one `unknown-binding-path`), nothing else moved.
 `test/review/window-state.mjs` went; the behaviour above is held by
 `test/review/removed-api.mjs` and `test/review/event-handlers.mjs`.
+
+## 2026-12-11 — `event-without-enabling-property`: a switch beside the handler
+
+From abap2UI5's backlog (`linter-event-without-enabling-property`). The
+table of seven rows is hand-kept in the rule, like the closed sets: the
+metadata knows the default of a property, not which event hangs on it. Its
+two exceptions come from the first detector of the backlog item, whose 21
+hits were all `sap.m.NotificationListItem` (its `init( )` sets the type to
+Active) plus one `sap.m.MultiInput` (showValueHelp true in `init( )`); the
+whole NotificationListBase family is left out, since a group was not read.
+Measured over abap2UI5 (src, node/srv), samples, samples-controls and
+samples-stack: no finding; dropping the two `showNavButton` of samples
+`z2ui5_cl_smp_app_004` is reported at both pages. A `b = …` value
+reconstructs as `true`, so the method call that writes it there counts as on.
+
