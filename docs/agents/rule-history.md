@@ -993,4 +993,64 @@ samples-controls and samples-stack: no finding; the corpora bind READ-ONLY
 attributes only to display properties (`text` of a Title, an InfoLabel, a
 Button), and turning one InfoLabel of samples-stack 485 into an `Input` bound
 on `value` is reported.
+## 2026-12-11 — `event-without-enabling-property`: a switch beside the handler
+
+From abap2UI5's backlog (`linter-event-without-enabling-property`). The
+table of seven rows is hand-kept in the rule, like the closed sets: the
+metadata knows the default of a property, not which event hangs on it. Its
+two exceptions come from the first detector of the backlog item, whose 21
+hits were all `sap.m.NotificationListItem` (its `init( )` sets the type to
+Active) plus one `sap.m.MultiInput` (showValueHelp true in `init( )`); the
+whole NotificationListBase family is left out, since a group was not read.
+Measured over abap2UI5 (src, node/srv), samples, samples-controls and
+samples-stack: no finding; dropping the two `showNavButton` of samples
+`z2ui5_cl_smp_app_004` is reported at both pages. A `b = …` value
+reconstructs as `true`, so the method call that writes it there counts as on.
+## 2026-12-11 — `selected-key-without-item-key`
+
+From abap2UI5's backlog (`linter-selected-key-without-item-key`). The
+backlog's first detector took nine Select for sites whose items DO write a
+key, with a value the reconstructor does not resolve, and two IconTabBar
+whose separator has no key property: the rule reads `unresolvedAttrs` as a
+key and skips an item type without a `key` property. An item control the
+snapshot does not know makes the verdict unknown. Measured over abap2UI5
+(src, node/srv), samples, samples-controls and samples-stack: no finding;
+dropping the keys of the SegmentedButton in samples `z2ui5_cl_smp_app_019`
+is reported.
+## 2026-12-11 — `expression-compares-boolean-to-string`: the type from the mock model
+
+From abap2UI5's backlog (`linter-expression-compares-boolean-to-string`). The
+ABAP type behind a path is not read again: the typed mock model of
+`deriveModel( )` already holds `false` for the boolean types abap2UI5's JSON
+writes as a boolean, `0` for the numeric ones and `''` for the rest, and an
+object for a type the source does not show - the same answer
+`binding-type-mismatch` takes. It also limits the rule to what the class
+binds: a path written as text is `hardcoded-binding-path`'s and has no model
+behind it. Measured over abap2UI5 (src, node/srv), samples, samples-controls
+and samples-stack: no finding (the comparisons there are on string
+attributes); `layout TYPE i` in a copy of samples-controls 578 is reported at
+each comparison.
+## 2026-12-11 — `dynpro-statement-in-app`: measured where it cannot fire
+
+From abap2UI5's backlog (`linter-dynpro-statement-in-app`). A `'app'` rule
+over the statements of the shared model, every method of the app class, and
+in `VIEWLESS_APP_RULE` / `FROZEN_APP_RULE`. The second token tells a
+statement from a name: `message = …`, `message->…`, `write( )` have an
+operator there. Measured over abap2UI5 (src, node/srv), samples,
+samples-controls, samples-stack and abap2UI5-addons app-basis-tools,
+app-admin-cockpit, app-sql-console and abap-cloud-gui: no finding - their
+`message` hits are components and parameters. That is the precision half
+only: the corpora are apps written for abap2UI5. The item names where the
+other half is measured - classes a report migration writes (the MCP
+server's `migrate_report`) and reports ported by hand; neither was at hand.
+## 2026-12-11 — `invalid-id`: the characters, not the first one
+
+From abap2UI5's backlog (`linter-invalid-id-in-view`). `sap.ui.core.ID` is
+`^([A-Za-z_][-A-Za-z0-9_.:]*)$`, but UI5 checks the id AFTER the view
+prefixed it (`__xmlview0--1st`), so the first character of an id written in
+a view is never the first character UI5 sees. The rule therefore judges the
+character set only, and an empty id. A `'node'` rule beside `duplicate-id`,
+which reads the same attribute with the same exclusions (bound, guessed).
+Measured over abap2UI5 (src, node/srv), samples, samples-controls and
+samples-stack: no finding.
 

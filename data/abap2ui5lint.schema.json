@@ -140,7 +140,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 200 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 205 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -375,6 +375,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'duplicate-property' — default severity: error"
         },
+        "dynpro-statement-in-app": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'dynpro-statement-in-app' — default severity: warning"
+        },
         "editable-control-without-binding": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'editable-control-without-binding' — default severity: hint"
@@ -459,6 +463,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'event-read-by-struct' — default severity: hint"
         },
+        "event-without-enabling-property": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'event-without-enabling-property' — default severity: hint"
+        },
         "event-without-handler": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'event-without-handler' — default severity: hint"
@@ -466,6 +474,10 @@
         "excess-shut": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'excess-shut' — default severity: error"
+        },
+        "expression-compares-boolean-to-string": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'expression-compares-boolean-to-string' — default severity: warning"
         },
         "external-link-without-target": {
           "$ref": "#/definitions/rule",
@@ -558,6 +570,10 @@
         "invalid-frontend-action": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'invalid-frontend-action' — default severity: error"
+        },
+        "invalid-id": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'invalid-id' — default severity: error"
         },
         "invalid-keyboard-shortcut": {
           "$ref": "#/definitions/rule",
@@ -770,6 +786,10 @@
         "second-root": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'second-root' — default severity: error"
+        },
+        "selected-key-without-item-key": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'selected-key-without-item-key' — default severity: warning"
         },
         "separate-lifecycle-ifs": {
           "$ref": "#/definitions/rule",
