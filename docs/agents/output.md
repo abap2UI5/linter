@@ -52,6 +52,21 @@ only where stderr is a terminal, the way the progress line decides, never in
 `--quiet` and never beside a machine format. `test/review/explain.mjs`
 spawns the CLI for all of it.
 
+`--print-view` and `--rule <id>` answer "what did the linter see?" (abap2UI5's
+backlog, `linter-cli-print-view-and-rule-filter`). `--print-view` is a mode
+like `--screenshot`: it prints the reconstructed documents
+(`lib/cli/print-view.mjs`, a dropped attribute as a comment before its
+element, from the node's `unresolvedValues`) and ends with exit 0 - no gate,
+no file, so it is refused with every mode or output that writes one. `--rule`
+narrows the REPORT, not the gates: the run computes what it always computes
+(the cache stores and replays the full verdict, its key does not move), and
+the findings of other rules, their baseline entries and the render errors
+unless `render-error` is named are dropped before the baseline, the summary
+and the exit code. So an unused directive or a stale entry of a rule that did
+not run is never said, and a named opt-in rule is switched on by an entry of
+its own (`resolveRun`). It is refused with `--update-baseline`, which would
+drop the entries of every other rule. `test/review/cli-print-view-and-rule.mjs`.
+
 The former test-coverage debt (`invalid-aggregation-child`,
 `sapui5-only-control`, `open-levels`) is worked off — every rule now has an
 assertion, and every rule id is gated against `RULE_DOCS` and the page

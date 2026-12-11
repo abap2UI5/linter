@@ -2,7 +2,146 @@
 
 ## Unreleased
 
+### Added
+
+- **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
+  data` the framework's dissolve walk does not reach, so it goes into the
+  draft as it is and `CALL TRANSFORMATION` refuses it once it points to data
+  of a type without a name (`APP_SERIALIZATION_ERROR`,
+  `CX_REFERENCE_NOT_SERIALIZABLE`; abap2UI5-addons/abap-cloud-gui#108): one
+  in a table line below an instance attribute of an app, one below a
+  non-public attribute, and a non-public `REF TO data` attribute of a
+  serializable class of the run the app keeps an object of. A REF TO data in
+  a PUBLIC structure or a PUBLIC attribute of a held object is dissolved and
+  stays silent. Reads the TYPES of the class, inline `DATA: BEGIN OF`
+  structures and the types of other classes of the run; the class index
+  carries each class's `REF TO data` attributes (`dataRefs`), and the
+  `--cache` key what the rule reads of them. Over abap2UI5, samples,
+  samples-controls and samples-stack: no finding. The card of
+  `nonpublic-data-reference` says that the transpiled runtime refuses such a
+  reference from @abap2ui5/node-runtime 1.152.0 on.
+
+### Changed
+
+- **A finding about an unknown name names the nearest known one in its
+  message.** `unknown-property`, `unknown-aggregation`, `unknown-control`,
+  `unknown-icon`, `invalid-property-value` and `unknown-directive-rule`
+  suggested a name only when the written one differed in case or separators
+  (`caseMatch( )`, which also writes the fix). A transposed or doubled letter
+  - `valeu`, `acceptt`, `Emphasised` - got "typo?" or the whole list of
+  allowed values. Where `caseMatch( )` finds nothing, `nearMatch( )`
+  (`lib/suggest.mjs`) now names the one known name within one edit (two for
+  a name of eight characters or more; a transposition is one edit) as
+  `near`, and the message ends "typo? (closest: value)" - in front of the
+  allowed list for `invalid-property-value`. No fix carries it, two equally
+  near names name neither, and `unknown-property`/`unknown-aggregation` do
+  not offer a member newer than the UI5 floor. `value` and `member` are
+  unchanged, so no baseline moves. Over abap2UI5, samples, samples-controls
+  and samples-stack no finding and no message changed (none of the six
+  types occurs there); on 2,888 single-edit typos of real sap.m member names
+  it named the meant member 2,861 times, nothing 27 times, another member
+  never.
+
 ### Fixed
+
+- **`unknown-property` judges a member name whose value the reconstructor
+  could not resolve.** An attribute written with a local variable, a method
+  result or a `COND` is dropped from the reconstructed view into
+  `unresolvedAttrs`, and the property walk ran only `member-too-new` and the
+  enum checks on its name - so `a( n = \`texxt\` v = lv_txt )` was green while
+  the same typo with a literal or a binding was an error. The name is now
+  looked up the way a resolved one is (properties, events, associations,
+  aggregations, the inherited ones, the `allow` list, the snapshot hint, the
+  case-only suggestion and its fix), at the attribute's position, and
+  `member-deprecated` reads it too. Framework attributes, a name that is no
+  literal and the members of an unknown control stay unjudged. Over abap2UI5
+  (src, node/srv), samples, samples-controls and samples-stack: no new
+  finding; a typo injected into a real sample (`n = \`colr\` t = color`) is
+  reported, and was not before.
+- **`binding-to-read-only`** (warning, bindings): a property the control
+  writes back when the user acts on it (`value` of an input, `selected` of a
+  CheckBox, `state` of a Switch, `pressed` of a ToggleButton, `selectedKey`,
+  `selectedIndex`, …) bound to an attribute the class declares `READ-ONLY`,
+  or to a component of a `READ-ONLY` structure. The framework writes the edit
+  back from outside the class: since abap2UI5 #3129 it is skipped and traced,
+  before it was `MOVE_TO_LIT_NOTALLOWED_NODATA`; the transpiled runtime takes
+  it. Display properties, a literal `editable`/`enabled` "false", an
+  attribute behind a data reference and one the source does not declare stay
+  silent. Over abap2UI5, samples, samples-controls and samples-stack: no
+  finding (the five READ-ONLY bindings there are display properties); an
+  `Input` bound to one of them, injected, is reported.
+- **`--print-view` and `--rule <id>`: what did the linter see?** `--print-view`
+  prints the reconstructed document(s) of the files named - the view every
+  view rule judged - as indented XML, each under a line naming the file and
+  the method it is built in (on stderr beside a machine format), and exits 0.
+  An attribute whose value the reconstructor dropped is shown as dropped
+  (`<!-- text: unresolved (lv_txt) -->`; the reconstructor keeps the
+  expression in the node's `unresolvedValues`), and a class without a
+  document says why. It writes no file and runs no gate, and is refused with
+  `--fix`, `--update-baseline`, `--watch`, `--screenshot` and the outputs
+  that write a file. `--rule <id>` (repeatable, an alias accepted, an unknown
+  id exit 2 with the case-only suggestion) runs the rules named and nothing
+  else: the report, the summary, the exit code and the baseline follow them;
+  a baseline entry or a directive of a rule that did not run is never stale
+  or unused; an opt-in rule named runs, the config's `exclude` still applies;
+  the render gate runs only when `render-error` is named. The gates compute
+  the full verdict as before and the report is narrowed after them, so the
+  `--cache` key does not move. Refused with `--update-baseline` and
+  `--report-false-positives`.
+- **`event-without-enabling-property`** (hint, frontend-wires): an event
+  wired on a control whose property that switches it on is absent or a
+  literal that switches it off - `navButtonPress` without `showNavButton`,
+  `valueHelpRequest` without `showValueHelp`, `suggest` and
+  `suggestionItemSelected` without `showSuggestion`, `press` of a list item
+  and `itemPress` of a list over items whose `type` is Inactive,
+  `selectionChange` under mode None, `delete` under a mode other than Delete.
+  A hand-kept table; `sap.m.MultiInput` and the NotificationListBase family
+  switch the property on in their own `init( )` and are left out. A bound or
+  unresolved property counts as on, and `itemPress` is judged only over items
+  the document holds. Over abap2UI5, samples, samples-controls and
+  samples-stack: no finding; removing the `showNavButton` of a real sample
+  (samples `z2ui5_cl_smp_app_004`) is reported at both pages.
+- **A deprecated value of an enum is reported.** The metadata snapshot
+  carries `enumDeprecated` beside `enumSince` - the `@deprecated` of every
+  enum value whose JSDoc has one, keyed by the key an XML view writes
+  (71 values in 15 enums of OpenUI5 1.154, among them `sap.m.InputType.Date`
+  and its five siblings, the misspelled `PlacementType` values,
+  `OverflowToolbarPriority.Never`/`Always`, `ListMode.SingleSelect`). The value
+  check reports one under the existing ids, with the value in the message:
+  `member-deprecated` when the deprecation is in effect at the target,
+  `deprecated-after-target` up to the horizon - no config learns a new rule.
+  A bound or unresolved value, a guessed one and a single branch of a literal
+  `COND` are not judged, nor is a string property that holds such a text.
+  Over abap2UI5, samples, samples-controls and samples-stack: no finding, with
+  a 1.136 horizon as well; `type = \`Date\`` injected into an Input of
+  samples app 009 is reported.
+
+- **`member-deprecated` no longer prints `[object Object]`** for a
+  deprecation whose text the snapshot holds empty (UI5 wrote it on the line
+  after `@deprecated Since version …`); it names the release instead.
+- **`selected-key-without-item-key`** (warning, data): a Select, ComboBox,
+  SegmentedButton or IconTabBar whose `selectedKey` is bound (`selectedKeys`
+  of a MultiComboBox), with items in the document - the template of a bound
+  aggregation, or every literal item - written without `key`: every item has
+  the same empty key, so whatever the user picks the bound attribute reads
+  initial. A key the reconstructor could not resolve counts as a key; an item
+  type without a key property (IconTabSeparator), items built elsewhere, a
+  literal `selectedKey` and some items with a key and some without stay
+  silent. Over abap2UI5, samples, samples-controls and samples-stack: no
+  finding; dropping the keys of a SegmentedButton in samples
+  `z2ui5_cl_smp_app_019` is reported.
+- **`expression-compares-boolean-to-string`** (warning, data): an expression
+  binding that compares an attribute the model carries as a boolean
+  (`abap_bool`, `abap_boolean`, `xsdboolean`, `flag`, `xfeld`) with a string
+  literal under `===`, `!==`, `==` or `!=`, or a numeric one under `===` /
+  `!==` - `{= ${/MV_LOCKED} === 'X' }` is false for every value, because
+  abap2UI5 sends `true`/`false`. The type is read off the typed mock model
+  the class derives, for root paths and for a field of the row a template is
+  bound against; a string, `c`, `n`, `d` or `t` attribute, a type the source
+  does not show, a named model and a path with a formatter stay silent. Over
+  abap2UI5, samples, samples-controls and samples-stack: no finding; retyping
+  the string attribute behind samples-controls 578's comparisons to `i` is
+  reported at each of them.
 
 - **`unknown-builder-method` no longer reports the statements behind a chain
   with one `)` too many.** The statement reader counts the stray `)` to
