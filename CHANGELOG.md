@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Added
+
+- **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
+  data` the framework's dissolve walk does not reach, so it goes into the
+  draft as it is and `CALL TRANSFORMATION` refuses it once it points to data
+  of a type without a name (`APP_SERIALIZATION_ERROR`,
+  `CX_REFERENCE_NOT_SERIALIZABLE`; abap2UI5-addons/abap-cloud-gui#108): one
+  in a table line below an instance attribute of an app, one below a
+  non-public attribute, and a non-public `REF TO data` attribute of a
+  serializable class of the run the app keeps an object of. A REF TO data in
+  a PUBLIC structure or a PUBLIC attribute of a held object is dissolved and
+  stays silent. Reads the TYPES of the class, inline `DATA: BEGIN OF`
+  structures and the types of other classes of the run; the class index
+  carries each class's `REF TO data` attributes (`dataRefs`), and the
+  `--cache` key what the rule reads of them. Over abap2UI5, samples,
+  samples-controls and samples-stack: no finding. The card of
+  `nonpublic-data-reference` says that the transpiled runtime refuses such a
+  reference from @abap2ui5/node-runtime 1.152.0 on.
+
 ## 0.13.3 - 2026-12-08
 
 ### Added
