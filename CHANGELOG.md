@@ -4,6 +4,39 @@
 
 ### Added
 
+- **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
+  data` the framework's dissolve walk does not reach, so it goes into the
+  draft as it is and `CALL TRANSFORMATION` refuses it once it points to data
+  of a type without a name (`APP_SERIALIZATION_ERROR`,
+  `CX_REFERENCE_NOT_SERIALIZABLE`; abap2UI5-addons/abap-cloud-gui#108): one
+  in a table line below an instance attribute of an app, one below a
+  non-public attribute, and a non-public `REF TO data` attribute of a
+  serializable class of the run the app keeps an object of. A REF TO data in
+  a PUBLIC structure or a PUBLIC attribute of a held object is dissolved and
+  stays silent. Reads the TYPES of the class, inline `DATA: BEGIN OF`
+  structures and the types of other classes of the run; the class index
+  carries each class's `REF TO data` attributes (`dataRefs`), and the
+  `--cache` key what the rule reads of them. Over abap2UI5, samples,
+  samples-controls and samples-stack: no finding. The card of
+  `nonpublic-data-reference` says that the transpiled runtime refuses such a
+  reference from @abap2ui5/node-runtime 1.152.0 on.
+
+### Fixed
+
+- **`unknown-property` judges a member name whose value the reconstructor
+  could not resolve.** An attribute written with a local variable, a method
+  result or a `COND` is dropped from the reconstructed view into
+  `unresolvedAttrs`, and the property walk ran only `member-too-new` and the
+  enum checks on its name - so `a( n = \`texxt\` v = lv_txt )` was green while
+  the same typo with a literal or a binding was an error. The name is now
+  looked up the way a resolved one is (properties, events, associations,
+  aggregations, the inherited ones, the `allow` list, the snapshot hint, the
+  case-only suggestion and its fix), at the attribute's position, and
+  `member-deprecated` reads it too. Framework attributes, a name that is no
+  literal and the members of an unknown control stay unjudged. Over abap2UI5
+  (src, node/srv), samples, samples-controls and samples-stack: no new
+  finding; a typo injected into a real sample (`n = \`colr\` t = color`) is
+  reported, and was not before.
 - **`binding-to-read-only`** (warning, bindings): a property the control
   writes back when the user acts on it (`value` of an input, `selected` of a
   CheckBox, `state` of a Switch, `pressed` of a ToggleButton, `selectedKey`,
