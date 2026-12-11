@@ -49,6 +49,24 @@
   silent. Over abap2UI5, samples, samples-controls and samples-stack: no
   finding (the five READ-ONLY bindings there are display properties); an
   `Input` bound to one of them, injected, is reported.
+- **`--print-view` and `--rule <id>`: what did the linter see?** `--print-view`
+  prints the reconstructed document(s) of the files named - the view every
+  view rule judged - as indented XML, each under a line naming the file and
+  the method it is built in (on stderr beside a machine format), and exits 0.
+  An attribute whose value the reconstructor dropped is shown as dropped
+  (`<!-- text: unresolved (lv_txt) -->`; the reconstructor keeps the
+  expression in the node's `unresolvedValues`), and a class without a
+  document says why. It writes no file and runs no gate, and is refused with
+  `--fix`, `--update-baseline`, `--watch`, `--screenshot` and the outputs
+  that write a file. `--rule <id>` (repeatable, an alias accepted, an unknown
+  id exit 2 with the case-only suggestion) runs the rules named and nothing
+  else: the report, the summary, the exit code and the baseline follow them;
+  a baseline entry or a directive of a rule that did not run is never stale
+  or unused; an opt-in rule named runs, the config's `exclude` still applies;
+  the render gate runs only when `render-error` is named. The gates compute
+  the full verdict as before and the report is narrowed after them, so the
+  `--cache` key does not move. Refused with `--update-baseline` and
+  `--report-false-positives`.
 
 ## 0.13.3 - 2026-12-08
 
