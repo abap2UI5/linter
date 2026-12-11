@@ -962,3 +962,18 @@ for `_bind_edit( )`; the severity of `obsolete-frontend-event` did not move
 `removed-api`, one `unknown-binding-path`), nothing else moved.
 `test/review/window-state.mjs` went; the behaviour above is held by
 `test/review/removed-api.mjs` and `test/review/event-handlers.mjs`.
+
+## 2026-12-11 — `dynpro-statement-in-app`: measured where it cannot fire
+
+From abap2UI5's backlog (`linter-dynpro-statement-in-app`). A `'app'` rule
+over the statements of the shared model, every method of the app class, and
+in `VIEWLESS_APP_RULE` / `FROZEN_APP_RULE`. The second token tells a
+statement from a name: `message = …`, `message->…`, `write( )` have an
+operator there. Measured over abap2UI5 (src, node/srv), samples,
+samples-controls, samples-stack and abap2UI5-addons app-basis-tools,
+app-admin-cockpit, app-sql-console and abap-cloud-gui: no finding - their
+`message` hits are components and parameters. That is the precision half
+only: the corpora are apps written for abap2UI5. The item names where the
+other half is measured - classes a report migration writes (the MCP
+server's `migrate_report`) and reports ported by hand; neither was at hand.
+

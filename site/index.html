@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">80 error</span>
-      <span class="badge warning">80 warning</span>
+      <span class="badge warning">81 warning</span>
       <span class="badge hint">39 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 198 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 199 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -1350,6 +1350,27 @@ DATA(b) = VALUE ty_t( FOR j = 1 WHILE j &lt;= 3 ( j ) ).</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2lZRRb5swEMe_yomnRFocddUeEg0kljgqEiFRQjtNywQOmNSSMciYkLTaPvtkIG1IJabxgn33_92d4c4_Xw1BUmpMjZeIB7LkFEWcFIjsSW58MoqslJH2zlx7u4WLBuZ44XiO76w8WD9-c50ZLBzPdmG2wbaPWxvaCbi4t3im1bUJwPF8vFnYM7yFl88l-xKwJCB53nrntm9DxBkVCvwfawwbvAB_9S5tfGgnsDevC0M7sRM3JTrLtYuX2PPtt8RL7D-s5p2Uf1LCRJs3pSOrTWvCW45LRQOZZWoIZotHPNCvI6NVsC8Zj6k0rYREKpPnAQyvQa3RoA4wsiinAxBgQvjEaBWCKPQ6PUZhg-hnOLJIKzqlXBQhHPW6IDlKe2RTHeVdWjIUZZKi_thTrflI9RG8K-fknJWqD0iugKRPWJ5Ifh1cb3vkiuz5Te2Nqe-4RMZdhAlFD5IolglUsfhAVdEb4PZjpWkmeomyS5SCJYzGfUSREqk-5MlRbf_nEesObel6jaLeDnhW6eWXPiuVT8fjqqpQdY8yeRjfTSaT8amWdELUfRyuyYGG3XYnutefbPcRgzoHagCL1QYYmHAH3x8cFwODrybcwwAYDLvo_j9RANgZEGeVyDOpaDwFBjGNOJE0BlWxiDbBm2EeWfW0xqzIOTkPQO9GVqEkEweW6Kltq8HevLkquleM8fvXXw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/duplicate-for-iterator.mjs#L25"><code>lib/rules/duplicate-for-iterator.mjs</code></a></p>
+      </article>
+      <article class="rule" id="dynpro-statement-in-app" data-search="dynpro-statement-in-app a dialog statement of classic abap in an app class: message without into, write, call screen, a popup_ function module, cl_gui_ an abap2ui5 app runs inside an http request. there a message of type i, s or w is ignored - the user sees nothing - and one of type e, a or x ends the request with a database rollback instead of showing a text (abap keyword documentation, "behavior of messages" under icf). write, uline and skip have no list to write to; call screen, call selection-screen, set pf-status, set titlebar and leave to screen have no dynpro; the popup_, reuse_alv_ and f4if_ function modules and the cl_gui_ classes need the sap gui. all of it is valid abap and activates - it is what a report moved into an app class carries along. read in every method of the app class. not reported: message … into (it builds a text), message … raising, raise exception … message, write … to, a variable, component or method named message or write, and submit / call transaction. warning">
+        <h3><a href="#dynpro-statement-in-app">dynpro-statement-in-app</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">a dialog statement of classic ABAP in an app class: <code>MESSAGE</code> without <code>INTO</code>, <code>WRITE</code>, <code>CALL SCREEN</code>, a <code>POPUP_*</code> function module, <code>cl_gui_*</code></p>
+        <p class="detail">An abap2UI5 app runs inside an HTTP request. There a <code>MESSAGE</code> of type I, S or W is ignored - the user sees nothing - and one of type E, A or X ends the request with a database rollback instead of showing a text (ABAP keyword documentation, "Behavior of Messages" under ICF). <code>WRITE</code>, <code>ULINE</code> and <code>SKIP</code> have no list to write to; <code>CALL SCREEN</code>, <code>CALL SELECTION-SCREEN</code>, <code>SET PF-STATUS</code>, <code>SET TITLEBAR</code> and <code>LEAVE TO SCREEN</code> have no dynpro; the <code>POPUP_*</code>, <code>REUSE_ALV_*</code> and <code>F4IF_*</code> function modules and the <code>cl_gui_*</code> classes need the SAP GUI. All of it is valid ABAP and activates - it is what a report moved into an app class carries along. Read in every method of the app class. Not reported: <code>MESSAGE … INTO</code> (it builds a text), <code>MESSAGE … RAISING</code>, <code>RAISE EXCEPTION … MESSAGE</code>, <code>WRITE … TO</code>, a variable, component or method named <code>message</code> or <code>write</code>, and <code>SUBMIT</code> / <code>CALL TRANSACTION</code>.</p>
+        <div class="ba" id="dynpro-statement-in-app-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>METHOD on_event.
+  save( ).
+  MESSAGE `Order saved` TYPE 'S'.
+ENDMETHOD.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>METHOD on_event.
+  save( ).
+  client-&gt;message_toast_display( `Order saved` ).
+ENDMETHOD.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#27ZVRj5pAFIX_yg0vq0kd0zZ90EQSqmNLomiENmlqAyMM7iTDQIZBdJv2tzcDuIKb0PSxyfricO85h4veL3z_aQiSUGNqPIXclwWnKOQkR-RAMuONkaeFDHV3vrJcF64aWOCl7dievXFg--Xjyp7D0nasFcx32PJwU0N7Ade2i-daXZUAbMfDu6U1xy48vSvYB5_FPsmypruwPAtCzqhQ4H3bYtjhJXibm7TuNeo19j5vFi6kwqenuoydRTUv2ou9uJvcXm9XeI0dz3qep05oB1ynGJwYLYcwa24dcl9_6aJ_KBiPqJyZMQlVKi8DGDZG3R6ZlNMBCJhB8JXRMgCR63NyCoNapT_DkUka0TnhIg_gpM85yVDSI5vqlJu0YChMJUX92VOteenqc_CunJNLWqg-Q9wyxH3C4kyydri-7JErcuB3s9elvsclMupamFD0KIliqUAli45U5b0B9z9WkqSi11F0HYVgMaNRnyNPiFQv7pOhqv7XR6yWsnFXZxT2bsCjSq5_6aNS2XQ8LssSle9RKo_jt5PJZHyuJddNzsmJ3vZ6jV3X-oQh2MiIyqoZBTWgD-5DJcLOooapIu-ZrDbjvxPCRJOY0JHZcD6DDtQVfDJN1b_C16FWB7yS-Erif0tiJ6La42BLjvRGaA3NyKyoiFiecXIZNG-gXEkmjizWdDSGNp-tl6Tx68cf" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/dynpro-statement-in-app.mjs#L84"><code>lib/rules/dynpro-statement-in-app.mjs</code></a></p>
       </article>
       <article class="rule" id="event-read-by-struct" data-search="event-read-by-struct client-&gt;get( )-event where client-&gt;get_event( ) is the idiom get_event( ) returns the same field as get( )-event — z2ui5_if_client documents it as the shortcut, made for the dispatcher case client-&gt;get_event( ). both work, so this is a hint. the struct read is what most code written before release 1.143 uses, and what an assistant trained on it writes beside api that has since been removed; the method is the form the app guide, the samples and the framework documentation use, so one spelling is what the next reader looks for. only the event name is renamed: get( )-t_event_arg is the whole argument list, while get_event_arg( ) reads one position, so that read is left as it is. hint">
         <h3><a href="#event-read-by-struct">event-read-by-struct</a>
@@ -4242,9 +4263,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    198 configurable rules, plus <code>render-error</code> — the render gate's
+    199 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “198 rules passed” while this page has 199 cards.
+    <code>--badge</code> says “199 rules passed” while this page has 200 cards.
   </footer>
 </div>
 <script>
