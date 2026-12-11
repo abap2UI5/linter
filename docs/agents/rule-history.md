@@ -1043,4 +1043,14 @@ app-admin-cockpit, app-sql-console and abap-cloud-gui: no finding - their
 only: the corpora are apps written for abap2UI5. The item names where the
 other half is measured - classes a report migration writes (the MCP
 server's `migrate_report`) and reports ported by hand; neither was at hand.
+## 2026-12-11 — `invalid-id`: the characters, not the first one
+
+From abap2UI5's backlog (`linter-invalid-id-in-view`). `sap.ui.core.ID` is
+`^([A-Za-z_][-A-Za-z0-9_.:]*)$`, but UI5 checks the id AFTER the view
+prefixed it (`__xmlview0--1st`), so the first character of an id written in
+a view is never the first character UI5 sees. The rule therefore judges the
+character set only, and an empty id. A `'node'` rule beside `duplicate-id`,
+which reads the same attribute with the same exclusions (bound, guessed).
+Measured over abap2UI5 (src, node/srv), samples, samples-controls and
+samples-stack: no finding.
 

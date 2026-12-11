@@ -168,6 +168,16 @@
   `CALL TRANSACTION`. Also judged for an app without a view of its own and
   one on the frozen builder. Over abap2UI5, samples, samples-controls,
   samples-stack and four abap2UI5-addons app repositories: no finding.
+- **`invalid-id`** (error, structure): a literal `id` with a character
+  outside `[-A-Za-z0-9_.:]`, or an empty one - UI5 creates no control for it
+  (`"__xmlview0--my text" is not a valid ID.`) and the view does not load.
+  Until now only the render gate found it, as a `render-error` without a
+  position, and only with the render runtime installed. A leading digit,
+  `-`, `.` or `:` is valid inside a view (the id is prefixed with the
+  view's) and not reported; a bound, unresolved or guessed id and an
+  association target are not judged. Over abap2UI5, samples,
+  samples-controls and samples-stack (about 2,500 literal ids): no finding;
+  a blank injected into an id of samples 000 is reported.
 
 ## 0.13.3 - 2026-12-08
 

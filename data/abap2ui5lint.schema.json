@@ -140,7 +140,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 204 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 205 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -570,6 +570,10 @@
         "invalid-frontend-action": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'invalid-frontend-action' — default severity: error"
+        },
+        "invalid-id": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'invalid-id' — default severity: error"
         },
         "invalid-keyboard-shortcut": {
           "$ref": "#/definitions/rule",
