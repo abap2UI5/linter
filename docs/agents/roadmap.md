@@ -28,6 +28,29 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   and `missing-accessibility` (a text only the author has) lead; none is
   mechanical, which is why they have none. Rerun it before writing a fix.
 
+- **The reconstructor's own regex readers, onto `lib/abap-model.mjs`, then
+  the split of `lib/reconstruct.mjs`** (abap2UI5 backlog
+  `linter-reconstructor-onto-abap-model`). The text readers keep producing
+  defects at boundaries the model already knows - the overrun behind
+  `chain-unbalanced-parens`, the `me->` a class in that style seeded nothing
+  through, a dispatch leaking across an `ENDMETHOD`. One reader per step and
+  per pull request, each with the corpus snapshots byte-identical
+  (`scripts/corpus-snapshot.mjs`, "Rules of the trade"); a step that changes
+  a document is a finding about the old reader and gets its own change. The
+  order: statement and chain boundaries first (`splitStatements( )` in
+  `makeResolver( )`, `extractDocs( )`, `builderHelpersOf( )`), then
+  assignment targets and handles, then the branch reader (`ARMS`), then the
+  seeds of `deriveModel( )`. Done: `declarationElements( )`, the resolver's
+  signatures and locals, and the assignment reader of `parseRootWrites( )`
+  (which read `ME->` in upper case as no write - rule 2). Once the readers
+  are gone, the module splits along the exports it has: the value resolver
+  (`makeResolver( )`, `bindingOf( )`), the replay (`extractDocs( )`,
+  `extractDocsWithHelpers( )`, `builderHelpersOf( )`), the model derivation
+  (`declaredTypesOf( )`, `deriveModel( )`) and the serializer (`toXml( )`);
+  `prepareAbap( )` stays the one entry point. Not a second reconstructor
+  (rule 14), no builder vocabulary outside `lib/builders.mjs` (rule 3), no
+  recursion over a tree (rule 9).
+
 - **A newer abap2UI5 manifest from the checked repository.** The mirrors of
   abap2UI5's closed sets (`lib/abap2ui5-sets.mjs`) are module constants, so
   a constant the framework adds is unknown until a linter release follows -
