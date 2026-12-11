@@ -21,6 +21,23 @@
   `nonpublic-data-reference` says that the transpiled runtime refuses such a
   reference from @abap2ui5/node-runtime 1.152.0 on.
 
+### Fixed
+
+- **`unknown-property` judges a member name whose value the reconstructor
+  could not resolve.** An attribute written with a local variable, a method
+  result or a `COND` is dropped from the reconstructed view into
+  `unresolvedAttrs`, and the property walk ran only `member-too-new` and the
+  enum checks on its name - so `a( n = \`texxt\` v = lv_txt )` was green while
+  the same typo with a literal or a binding was an error. The name is now
+  looked up the way a resolved one is (properties, events, associations,
+  aggregations, the inherited ones, the `allow` list, the snapshot hint, the
+  case-only suggestion and its fix), at the attribute's position, and
+  `member-deprecated` reads it too. Framework attributes, a name that is no
+  literal and the members of an unknown control stay unjudged. Over abap2UI5
+  (src, node/srv), samples, samples-controls and samples-stack: no new
+  finding; a typo injected into a real sample (`n = \`colr\` t = color`) is
+  reported, and was not before.
+
 ## 0.13.3 - 2026-12-08
 
 ### Added
