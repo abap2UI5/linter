@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Fixed
+
+- **`unknown-builder-method` no longer reports the statements behind a chain
+  with one `)` too many.** The statement reader counts the stray `)` to
+  depth -1 and does not split at the chain's `.`, so every `client->` call
+  up to the end of the method was read as a call of the builder:
+  `chain-unbalanced-parens` warned about the one line to fix, and three
+  errors followed about correct code ("view_display( ) is no method of
+  z2ui5_cl_ui5_view_builder … write the control as ele( `View_display` )").
+  The rule now ends the chain at the first `.` after the stray `)` and reads
+  what follows as statements again: the chain's own calls before the stray
+  `)` and a second, balanced chain further down are judged as before.
+  Corpus runs (abap2UI5, samples, samples-controls, samples-stack)
+  unchanged.
+
 ## 0.13.3 - 2026-12-08
 
 ### Added
