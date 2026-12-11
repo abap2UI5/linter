@@ -962,3 +962,15 @@ for `_bind_edit( )`; the severity of `obsolete-frontend-event` did not move
 `removed-api`, one `unknown-binding-path`), nothing else moved.
 `test/review/window-state.mjs` went; the behaviour above is held by
 `test/review/removed-api.mjs` and `test/review/event-handlers.mjs`.
+
+## 2026-12-11 — `invalid-id`: the characters, not the first one
+
+From abap2UI5's backlog (`linter-invalid-id-in-view`). `sap.ui.core.ID` is
+`^([A-Za-z_][-A-Za-z0-9_.:]*)$`, but UI5 checks the id AFTER the view
+prefixed it (`__xmlview0--1st`), so the first character of an id written in
+a view is never the first character UI5 sees. The rule therefore judges the
+character set only, and an empty id. A `'node'` rule beside `duplicate-id`,
+which reads the same attribute with the same exclusions (bound, guessed).
+Measured over abap2UI5 (src, node/srv), samples, samples-controls and
+samples-stack: no finding.
+

@@ -141,7 +141,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <p class="lede">Every rule the <a href="https://github.com/abap2UI5/linter">abap2UI5 view linter</a> can report — the id it prints,
       what it means, and what to do about it.</p>
     <div class="counts">
-      <span class="badge error">80 error</span>
+      <span class="badge error">81 error</span>
       <span class="badge warning">80 warning</span>
       <span class="badge hint">39 hint</span>
       <span class="badge fix">79 autofixable</span>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 198 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 199 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -705,6 +705,21 @@ ENDTRY.</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRti9pAEP4rQyioUFeupR9OMCXVlQY0iqaFUotZ4ya3sNkNm43RE_vbyybRMx6k-ZLJzPMym8zk99kSJKHW0HoN-VblnKKQkwyRHUmtj1YmcxWa6njmrNdwxcAET13P9d2FB8sf32buGKau58xgvMKOj-sc2gi4ltd4bNBlCsD1fLyaOmO8htdPOfuyZdGWpGldnTi-AyFnVGjwfy0xrPAU_MUbtKqhjcDepGwMbcRGPLTozpczPMee79yM59j_vpg0LP8mhInaN6F9u7Ydwc3j2lFXSal7MKrpId-a24HRYrvLGd9TNbIjEmqpTl3o3RMNxhCNQN-mnHZBwAiCn4wWAYjMxMkhDCqKuXp9m9SgY8JFFsDBxBlJUdICGxqVN2jOUCgVRe3aQ4N5z2pj8Cack5PMdRshuiNEbcD8SNJ7cfPYAtdkxx96r1JtxyVq36QwoWmsiGZSoILtY6qzVoHHl5UkUrQy8iYjFyxidN_GyBKi9DufFJX5_x6xnNCaXcYobJ2AF51cP-mL1ulwMCiKAhWfkVTx4On5-XlwLCENiXKOgyWJaXAbdzPpfVuTuAuBT486uPfSZaJ0OY_gw3ngXcCGJ_gKnYSIUweG0JGCduByMYqwsUAKChfQUoJBVB7VYvbtcvP2LEs5OXVr50wrJmIWmQ2sm8LepFr75u_Cuvz5Bw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/invalid-expression-binding.mjs#L11"><code>lib/rules/invalid-expression-binding.mjs</code></a></p>
+      </article>
+      <article class="rule" id="invalid-id" data-search="invalid-id a literal id with a character ui5 refuses - id = my text - or an empty one ui5 creates no control whose id holds a character outside [-a-za-z0-9_.:] (sap.ui.core.id): xmlview.create throws "__xmlview0--my text" is not a valid id. and the app shows nothing. a blank is enough. without this rule only the render gate found it - as a render-error without a position, and only where the render runtime is installed. inside a view every id is prefixed with the id of the view, so a leading digit, -, . or : is valid there and not reported. not judged: a bound id, one the reconstructor could not resolve or had to guess (a loop index), and an association target such as labelfor. error">
+        <h3><a href="#invalid-id">invalid-id</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">a literal <code>id</code> with a character UI5 refuses - <code>id = </code>my text`` - or an empty one</p>
+        <p class="detail">UI5 creates no control whose id holds a character outside <code>[-A-Za-z0-9_.:]</code> (<code>sap.ui.core.ID</code>): <code>XMLView.create</code> throws <code>"__xmlview0--my text" is not a valid ID.</code> and the app shows nothing. A blank is enough. Without this rule only the render gate found it - as a <code>render-error</code> without a position, and only where the render runtime is installed. Inside a view every id is prefixed with the id of the view, so a leading digit, <code>-</code>, <code>.</code> or <code>:</code> is valid there and not reported. Not judged: a bound id, one the reconstructor could not resolve or had to guess (a loop index), and an association target such as <code>labelFor</code>.</p>
+        <div class="ba" id="invalid-id-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>)-&gt;tag( `Text` )-&gt;a( n = `id` v = `my text` )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>)-&gt;tag( `Text` )-&gt;a( n = `id` v = `myText` )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRRi-IwEMe_ytAnhTNyd9yDgoWeRq6gVbS3sJyHjTXtBpK0pKnVXe4--5G2utaFXF-azvx_M5NmJr_eHEkEdcbOa8z3quQUxZwUiBxI7nxyiqxUsfFOF952C1cNzPDcD_zQXwWw_vl94U9h7gfeAqYb7IW4taGdhKt7i6dGXZsA_CDEm7k3xVt4_VKyb3uW7Emet96ZF3oQc0alhvB5jWGD5xCu3qWND-0kDmZ1YWgnd_KhRH-5XuAlDkLvlniJwx-rWSflX0GYbPMKOnDbtBO45bhW1FNZpvswafGY783rxGi1P5SMH6mauAmJdaYuPejfg0ZjQBNg4FJOeyBhAtETo1UEsjBrcYqjBjFPf-CSVnQWXBYRnMy6IDkSFtnYRHmXlgzFmaLIHntsNB8pG8G7ck4uWaltQHIHJDZheSb5fXDzaZFrcuAPtTcm23aJOnYRJjVNFdEsk6hix5Tqwhrg8WcJkUkrUXaJUrKE0aONKARR-kOeHNX2_26x7tCWrtcotnbAixbXI33ROh8Ph1VVoeorylQ6_DwajYbnWtIJUfdxtCYpjW7tbjq94-kQmqQ9iEJ61tF9Dex6HOICunG24ZoZHLj1kB1ZkXNy6bVJCq2YTFlihq0FcDBrJrx7Mzh_fv8D" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/invalid-id.mjs#L27"><code>lib/rules/invalid-id.mjs</code></a></p>
       </article>
       <article class="rule" id="malformed-xml" data-search="malformed-xml a raw .view.xml / .fragment.xml that is not well-formed xml — a mismatched or unclosed tag, a duplicate or unquoted attribute, a stray &amp; or &lt; the browser parses a view with its xml parser before ui5 sees a single control, and that parser refuses the whole document on the first well-formedness error: a closing tag that names another element than the open one (&lt;/contnt&gt; for &lt;content&gt;), an element never closed, a closing tag with nothing open, the same attribute twice on one tag, an attribute value without quotes (text=x), a raw &lt; inside an attribute value, or a &amp; that starts no xml reference — a bare &amp;, or &amp;nbsp; and every other html entity name, which a view (it has no dtd) does not declare; only &amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;apos; and numeric references (&amp;#160;) exist. the view does not load at all. the property gate reads the document leniently so that one typo does not hide every other finding, and until this rule it said nothing about the typo itself: such a view passed --no-render - and every consumer without a render gate, the vs code extension and mcp-server among them - with "success!". a closing tag naming nothing open is read as the misspelt close of the innermost element, so one typo is one finding; an element skipped by a closing tag further out is reported as unclosed. tags inside a cdata section are text and are not judged. a builder class cannot produce any of this - it serializes a tree - so the rule is about hand-written xml only; the builder's own twin of the duplicate attribute is duplicate-property. error">
         <h3><a href="#malformed-xml">malformed-xml</a>
@@ -4242,9 +4257,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    198 configurable rules, plus <code>render-error</code> — the render gate's
+    199 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “198 rules passed” while this page has 199 cards.
+    <code>--badge</code> says “199 rules passed” while this page has 200 cards.
   </footer>
 </div>
 <script>
