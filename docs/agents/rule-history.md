@@ -962,3 +962,18 @@ for `_bind_edit( )`; the severity of `obsolete-frontend-event` did not move
 `removed-api`, one `unknown-binding-path`), nothing else moved.
 `test/review/window-state.mjs` went; the behaviour above is held by
 `test/review/removed-api.mjs` and `test/review/event-handlers.mjs`.
+
+## 2026-12-11 — `expression-compares-boolean-to-string`: the type from the mock model
+
+From abap2UI5's backlog (`linter-expression-compares-boolean-to-string`). The
+ABAP type behind a path is not read again: the typed mock model of
+`deriveModel( )` already holds `false` for the boolean types abap2UI5's JSON
+writes as a boolean, `0` for the numeric ones and `''` for the rest, and an
+object for a type the source does not show - the same answer
+`binding-type-mismatch` takes. It also limits the rule to what the class
+binds: a path written as text is `hardcoded-binding-path`'s and has no model
+behind it. Measured over abap2UI5 (src, node/srv), samples, samples-controls
+and samples-stack: no finding (the comparisons there are on string
+attributes); `layout TYPE i` in a copy of samples-controls 578 is reported at
+each comparison.
+
