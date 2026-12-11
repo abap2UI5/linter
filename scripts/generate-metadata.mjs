@@ -733,7 +733,7 @@ function enumKeysOf(body) {
 /** Per-VALUE @since from the enum body's JSDoc blocks — `ButtonType.Critical`
  *  is @since 1.73 while the type itself predates version tracking, and the
  *  member-level gate can never see that. Only values that carry one appear. */
-function enumSinces(body) {
+function enumSinces(body, deprecations = null) {
   const out = {};
   let doc = '';
   for (let i = 0; i < body.length; i++) {
@@ -743,14 +743,31 @@ function enumSinces(body) {
       i = (end < 0 ? body.length : end + 2) - 1;
       continue;
     }
-    const m = /^["']?\w+["']?\s*:\s*["']([^"']*)["']/.exec(body.slice(i, i + 200));
+    const m = /^["']?(\w+)["']?\s*:\s*["']([^"']*)["']/.exec(body.slice(i, i + 200));
     if (m) {
       const since = sinceOf(doc);
-      if (since && m[1] && out[m[1]] === undefined) out[m[1]] = since;
+      if (since && m[2] && out[m[2]] === undefined) out[m[2]] = since;
+      // keyed by the KEY: `Post: "POST"` is deprecated where `POST: "POST"` is not
+      const dep = deprecations && m[2] ? deprecationOf(doc) : null;
+      if (dep && deprecations[m[1]] === undefined) deprecations[m[1]] = dep;
       doc = '';
       i += m[0].length - 1;
     }
   }
+  return out;
+}
+
+/** Per-KEY @deprecated from the enum body's JSDoc blocks, as `{ "<key>":
+ *  { since, text } }` - keyed by what an XML view writes (the key; the two
+ *  differ where an enum keeps an old spelling of a value, as
+ *  sap.ui.unified.FileUploaderHttpRequestMethod.Post beside POST).
+ *  `sap.m.InputType.Date` is deprecated since 1.9.1
+ *  while the type is not, so neither control-deprecated nor member-deprecated
+ *  could see it. Read by the same walk as the @since; only values that carry
+ *  one appear. */
+function enumDeprecations(body) {
+  const out = {};
+  enumSinces(body, out);
   return out;
 }
 
@@ -770,6 +787,7 @@ function parseLibraryEnums(file, lib) {
   const out = {};
   const sinces = {};
   const keys = {};
+  const deprecations = {};
   for (const m of src.matchAll(/thisLib\.((?:\w+\.)*\w+)\s*=\s*\{/g)) {
     const body = braceBody(src, src.indexOf('{', m.index + m[0].length - 1));
     const values = enumValues(body);
@@ -777,10 +795,12 @@ function parseLibraryEnums(file, lib) {
     out[`${lib}.${m[1]}`] = values;
     const s = enumSinces(body);
     if (Object.keys(s).length) sinces[`${lib}.${m[1]}`] = s;
+    const d = enumDeprecations(body);
+    if (Object.keys(d).length) deprecations[`${lib}.${m[1]}`] = d;
     const k = enumKeysOf(body);
     if (Object.keys(k).length) keys[`${lib}.${m[1]}`] = k;
   }
-  return { values: out, sinces, keys };
+  return { values: out, sinces, keys, deprecations };
 }
 
 /** Enums declared in their own module:
@@ -800,6 +820,7 @@ function parseModuleEnums(file, base) {
   const out = {};
   const sinces = {};
   const keys = {};
+  const deprecations = {};
   let header;
   for (const m of src.matchAll(/DataType\.registerEnum\(\s*["']([\w.]+)["']\s*,\s*(\w+)\s*\)/g)) {
     const [, fullName, ident] = m;
@@ -820,10 +841,12 @@ function parseModuleEnums(file, base) {
     out[fullName] = values;
     const s = enumSinces(body);
     if (Object.keys(s).length) sinces[fullName] = s;
+    const d = enumDeprecations(body);
+    if (Object.keys(d).length) deprecations[fullName] = d;
     const k = enumKeysOf(body);
     if (Object.keys(k).length) keys[fullName] = k;
   }
-  return { values: out, sinces, keys };
+  return { values: out, sinces, keys, deprecations };
 }
 
 /** The string-based DataTypes whose `isValid( )` is ONE regular expression -
@@ -921,13 +944,15 @@ const controls = {};
 const enums = {};
 const enumSince = {};
 const enumKeys = {};
+const enumDeprecated = {};
 const typePatterns = {};
 const modelTypes = {};
 let files = 0;
-const takeEnums = ({ values, sinces, keys }) => {
+const takeEnums = ({ values, sinces, keys, deprecations }) => {
   Object.assign(enums, values);
   Object.assign(enumSince, sinces);
   Object.assign(enumKeys, keys ?? {});
+  Object.assign(enumDeprecated, deprecations ?? {});
 };
 
 /* --parse: the given files only, printed rather than written. The parser has
@@ -953,7 +978,7 @@ if (parseArg !== -1) {
     if (MODEL_TYPE_DIRS.includes(base)) Object.assign(modelTypes, parseModelTypes(file, base));
     for (const c of parseControls(file, base)) controls[c.name] = controlEntry(c);
   }
-  process.stdout.write(`${JSON.stringify({ enums, enumSince, enumKeys, typePatterns, modelTypes, controls })}\n`);
+  process.stdout.write(`${JSON.stringify({ enums, enumSince, enumKeys, enumDeprecated, typePatterns, modelTypes, controls })}\n`);
   process.exit(0);
 }
 
@@ -1004,11 +1029,12 @@ function sourceVersion() {
 const ui5Version = sourceVersion();
 
 const text = JSON.stringify({
-  note: 'UI5 metadata snapshot: per control parent, @since/@deprecated, interfaces, defaultAggregation and all declared members with types; plus enum values (with per-value @since where the JSDoc carries one, and the XML-view key spelling where it differs from the value); the regex of every DataType whose isValid( ) is one regex test; and the model types a binding can name, with their @since. Generated by scripts/generate-metadata.mjs from the OpenUI5 sources.',
+  note: 'UI5 metadata snapshot: per control parent, @since/@deprecated, interfaces, defaultAggregation and all declared members with types; plus enum values (with per-value @since and @deprecated where the JSDoc carries one, and the XML-view key spelling where it differs from the value); the regex of every DataType whose isValid( ) is one regex test; and the model types a binding can name, with their @since. Generated by scripts/generate-metadata.mjs from the OpenUI5 sources.',
   ui5Version,
   enums,
   enumSince,
   enumKeys,
+  enumDeprecated,
   typePatterns,
   modelTypes,
   controls,
@@ -1032,7 +1058,7 @@ function drift(current, next) {
     out.push(`ui5Version: committed ${a.ui5Version}, generated ${b.ui5Version} — the @openui5 pins moved`);
   }
 
-  const SECTIONS = ['controls', 'enums', 'enumSince', 'enumKeys', 'typePatterns', 'modelTypes'];
+  const SECTIONS = ['controls', 'enums', 'enumSince', 'enumKeys', 'enumDeprecated', 'typePatterns', 'modelTypes'];
   const show = (label, list) => {
     if (!list.length) return;
     out.push(`${label} (${list.length}): ${list.slice(0, 8).join(', ')}${list.length > 8 ? ', …' : ''}`);
