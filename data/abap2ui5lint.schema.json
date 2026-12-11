@@ -140,7 +140,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 198 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 200 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -206,6 +206,10 @@
         "binding-to-nonpublic": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'binding-to-nonpublic' — default severity: error"
+        },
+        "binding-to-read-only": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'binding-to-read-only' — default severity: warning"
         },
         "binding-to-reference": {
           "$ref": "#/definitions/rule",
@@ -310,6 +314,10 @@
         "crlf-line-ending": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'crlf-line-ending' — default severity: warning"
+        },
+        "data-reference-below-app-attribute": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'data-reference-below-app-attribute' — default severity: warning"
         },
         "date-type-without-source": {
           "$ref": "#/definitions/rule",
