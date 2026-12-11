@@ -155,6 +155,19 @@
   `)` and a second, balanced chain further down are judged as before.
   Corpus runs (abap2UI5, samples, samples-controls, samples-stack)
   unchanged.
+- **`dynpro-statement-in-app`** (warning, lifecycle): a dialog statement of
+  classic ABAP in a method of an app class - what a report moved into an
+  app carries along. In the HTTP request an app runs in, a `MESSAGE` of type
+  I, S or W is ignored and one of type E, A or X ends the request with a
+  rollback; `WRITE`/`ULINE`/`SKIP`, `CALL SCREEN`, `CALL SELECTION-SCREEN`,
+  `SET PF-STATUS`/`TITLEBAR`, `LEAVE TO SCREEN`, the `POPUP_*`,
+  `REUSE_ALV_*` and `F4IF_*` function modules and `cl_gui_*=>` have no GUI.
+  The message names the abap2UI5 call that does the job. Not reported:
+  `MESSAGE … INTO` / `RAISING`, `RAISE EXCEPTION … MESSAGE`, `WRITE … TO`,
+  a variable, component or method named `message`/`write`, `SUBMIT` and
+  `CALL TRANSACTION`. Also judged for an app without a view of its own and
+  one on the frozen builder. Over abap2UI5, samples, samples-controls,
+  samples-stack and four abap2UI5-addons app repositories: no finding.
 
 ## 0.13.3 - 2026-12-08
 
