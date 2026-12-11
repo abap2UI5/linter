@@ -4,6 +4,69 @@
 
 ### Added
 
+- **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
+  data` the framework's dissolve walk does not reach, so it goes into the
+  draft as it is and `CALL TRANSFORMATION` refuses it once it points to data
+  of a type without a name (`APP_SERIALIZATION_ERROR`,
+  `CX_REFERENCE_NOT_SERIALIZABLE`; abap2UI5-addons/abap-cloud-gui#108): one
+  in a table line below an instance attribute of an app, one below a
+  non-public attribute, and a non-public `REF TO data` attribute of a
+  serializable class of the run the app keeps an object of. A REF TO data in
+  a PUBLIC structure or a PUBLIC attribute of a held object is dissolved and
+  stays silent. Reads the TYPES of the class, inline `DATA: BEGIN OF`
+  structures and the types of other classes of the run; the class index
+  carries each class's `REF TO data` attributes (`dataRefs`), and the
+  `--cache` key what the rule reads of them. Over abap2UI5, samples,
+  samples-controls and samples-stack: no finding. The card of
+  `nonpublic-data-reference` says that the transpiled runtime refuses such a
+  reference from @abap2ui5/node-runtime 1.152.0 on.
+
+### Fixed
+
+- **`unknown-property` judges a member name whose value the reconstructor
+  could not resolve.** An attribute written with a local variable, a method
+  result or a `COND` is dropped from the reconstructed view into
+  `unresolvedAttrs`, and the property walk ran only `member-too-new` and the
+  enum checks on its name - so `a( n = \`texxt\` v = lv_txt )` was green while
+  the same typo with a literal or a binding was an error. The name is now
+  looked up the way a resolved one is (properties, events, associations,
+  aggregations, the inherited ones, the `allow` list, the snapshot hint, the
+  case-only suggestion and its fix), at the attribute's position, and
+  `member-deprecated` reads it too. Framework attributes, a name that is no
+  literal and the members of an unknown control stay unjudged. Over abap2UI5
+  (src, node/srv), samples, samples-controls and samples-stack: no new
+  finding; a typo injected into a real sample (`n = \`colr\` t = color`) is
+  reported, and was not before.
+- **`binding-to-read-only`** (warning, bindings): a property the control
+  writes back when the user acts on it (`value` of an input, `selected` of a
+  CheckBox, `state` of a Switch, `pressed` of a ToggleButton, `selectedKey`,
+  `selectedIndex`, …) bound to an attribute the class declares `READ-ONLY`,
+  or to a component of a `READ-ONLY` structure. The framework writes the edit
+  back from outside the class: since abap2UI5 #3129 it is skipped and traced,
+  before it was `MOVE_TO_LIT_NOTALLOWED_NODATA`; the transpiled runtime takes
+  it. Display properties, a literal `editable`/`enabled` "false", an
+  attribute behind a data reference and one the source does not declare stay
+  silent. Over abap2UI5, samples, samples-controls and samples-stack: no
+  finding (the five READ-ONLY bindings there are display properties); an
+  `Input` bound to one of them, injected, is reported.
+- **`--print-view` and `--rule <id>`: what did the linter see?** `--print-view`
+  prints the reconstructed document(s) of the files named - the view every
+  view rule judged - as indented XML, each under a line naming the file and
+  the method it is built in (on stderr beside a machine format), and exits 0.
+  An attribute whose value the reconstructor dropped is shown as dropped
+  (`<!-- text: unresolved (lv_txt) -->`; the reconstructor keeps the
+  expression in the node's `unresolvedValues`), and a class without a
+  document says why. It writes no file and runs no gate, and is refused with
+  `--fix`, `--update-baseline`, `--watch`, `--screenshot` and the outputs
+  that write a file. `--rule <id>` (repeatable, an alias accepted, an unknown
+  id exit 2 with the case-only suggestion) runs the rules named and nothing
+  else: the report, the summary, the exit code and the baseline follow them;
+  a baseline entry or a directive of a rule that did not run is never stale
+  or unused; an opt-in rule named runs, the config's `exclude` still applies;
+  the render gate runs only when `render-error` is named. The gates compute
+  the full verdict as before and the report is narrowed after them, so the
+  `--cache` key does not move. Refused with `--update-baseline` and
+  `--report-false-positives`.
 - **`event-without-enabling-property`** (hint, frontend-wires): an event
   wired on a control whose property that switches it on is absent or a
   literal that switches it off - `navButtonPress` without `showNavButton`,
