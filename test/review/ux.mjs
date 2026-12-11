@@ -65,7 +65,9 @@ export default async function ({ section, assert, f, FIX, tempDir, checkAbapSour
       && src.slice(unknown[0].fixes[0].start, unknown[0].fixes[0].end) === 'Unknown-Property',
       'a case typo names the id it can only mean and the fix rewrites exactly that id');
     assert(!unknown[1].suggestion && !unknown[1].fixes && /--explain lists every id/.test(unknown[1].message),
-      'binding-to-locl is no id up to case: no suggestion, no fix (no edit distance), and a pointer at the list');
+      'binding-to-locl is no id up to case: no suggestion, no fix, and a pointer at the list');
+    assert(unknown[1].near === 'binding-to-local' && /closest: binding-to-local/.test(unknown[1].message),
+      'the nearest id is named in the message only (lib/suggest.mjs, nearMatch)');
     assert(/render error has no source line/.test(unknown[2].message) && !unknown[2].suggestion,
       'render-error is refused with its own reason: a directive cannot address the render gate');
     assert(unknown.every((x) => x.line === lineOf(src, x.value === 'render-error' ? 'next-line render-error' : `next-line ${x.value}`)

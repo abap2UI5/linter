@@ -131,7 +131,7 @@
  *                      --no-progress switches it off
  *   --badge <file>     write a shields.io endpoint JSON for the verdict, so a
  *                      repo can show it in the README ("check-abap2UI5 |
- *                      199 rules passed" green, "7 errors" red)
+ *                      204 rules passed" green, "7 errors" red)
  *   --badge-corpus <file>
  *                      the same for what the corpus IS, blue and without a
  *                      verdict in it ("abap2UI5 | 148 apps · 172 views ·
@@ -216,6 +216,20 @@
  *                      judged by the source-side rules alone (config: allClasses)
  *   --advisory         report only, always exit 0 (same as --fail-on never)
  *   --verbose          print reconstruction notes
+ *   --print-view       print the view each class was judged as - its
+ *                      reconstructed document(s), as XML, each under a line
+ *                      naming the file and the method it is built in (on
+ *                      stderr beside a machine --format) - and exit 0. An
+ *                      attribute whose value was dropped is shown as a
+ *                      comment (<!-- text: unresolved (lv_txt) -->), a class
+ *                      without a document says why. No gate runs, no file
+ *                      is written
+ *   --rule <id>        run the rules named and nothing else (repeatable; an
+ *                      old id is the new one). The report, the exit code,
+ *                      the summary and the baseline follow them; an opt-in
+ *                      rule named runs, the config's exclude still applies,
+ *                      and render-error has to be named for the render gate
+ *                      to run. Refused with --update-baseline
  *   --config <file>    read settings from this abap2ui5lint.jsonc; without the
  *                      flag the file is searched upward from the current
  *                      directory and from each given path (eslint-style).
@@ -261,7 +275,7 @@ import { classIndexOf, classIndexDeps } from './lib/guide-rules.mjs';
 import { ownObjectsOf, objectNameOf } from './lib/project-index.mjs';
 import { findConfig, loadConfig, applyConfig, CONFIG_NAMES } from './lib/config.mjs';
 import { snapshotVersion, withinUi5Floor } from './lib/properties.mjs';
-import { SEVERITIES, severityRank, severityOf } from './lib/findings.mjs';
+import { SEVERITIES, severityRank, severityOf, OPT_IN, RENDER_RULE } from './lib/findings.mjs';
 import { applyFixes, MAX_FIX_PASSES } from './lib/fix.mjs';
 import { missingRenderDeps, renderFallback, renderDepsError, openRenderer, runtimeSnapshotMismatch, renderRuntimeUi5Version } from './lib/render.mjs';
 import { loadBaseline, loadFalsePositives, applyBaseline, updateBaseline as mergeBaseline, writeBaseline, baselineBase } from './lib/baseline.mjs';
@@ -273,6 +287,7 @@ import { caseMatch } from './lib/suggest.mjs';
 import { outsideTree, HERE, ownPackage, ownVersion, shownPath, DEFAULT_BASELINE_FILE, defaultBaselineDir, USAGE, wrapUsage, usageBlock, schemaRef } from './lib/cli/support.mjs';
 import { watchLoop } from './lib/cli/watch.mjs';
 import { parseArgs } from './lib/cli/args.mjs';
+import { printViews } from './lib/cli/print-view.mjs';
 
 /* Bad usage or a bad config: one line on stderr and exit 2. Inside the watch
  * loop (`watching`, set once the first run is through) the same condition is
@@ -392,7 +407,7 @@ const args = process.argv.slice(2);
 
 const {
   opt, seen, renderAsked, paths, configFlag, noConfig, updateBaseline, reportFalsePositives,
-  stdinMode, stdinName, stdinNamed, shot, watchMode,
+  stdinMode, stdinName, stdinNamed, shot, watchMode, printView,
 } = await parseArgs(args, { die, exitFlushed, helpText });
 
 /* The flags as parsed, kept apart from any run: a run starts from a COPY and
@@ -456,6 +471,18 @@ function resolveRun() {
       o.baselineDefault = true;
     }
   }
+  /* --rule: an opt-in rule named runs - an entry of its own switches it on,
+   * where the config has none (a config that switched it off, or excludes a
+   * path, keeps its word). The render gate is a rule of its own here
+   * (`render-error`): not named, it does not run. */
+  if (o.onlyRules) {
+    for (const id of o.onlyRules) {
+      if (OPT_IN.has(id) && !Object.hasOwn(o.rules ?? {}, id)) o.rules = { ...o.rules, [id]: true };
+    }
+    if (!o.onlyRules.includes(RENDER_RULE)) o.render = false;
+  }
+  /* --print-view reads the documents, it renders none */
+  if (printView) o.render = false;
   /* A horizon BELOW the floor would report nothing - every deprecation up to
    * it is already in effect and reported as control-/member-deprecated. One
    * EQUAL to it reports nothing either: deprecated-after-target covers the
@@ -630,6 +657,19 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
       die(e.code === 'ENOENT' ? `no such file or directory: ${e.path}` : e.message);
     }
   }
+  /* --print-view: the documents the rules judge, and nothing else - no
+   * gate, no verdict, no file (lib/cli/print-view.mjs). The headers go to
+   * stderr beside a machine format, as the notes do. */
+  if (printView) {
+    const sources = new Map();
+    if (stdinMode) sources.set(stdinName, fs.readFileSync(0, 'utf8'));
+    const text = (file) => sources.get(file) ?? fs.readFileSync(file, 'utf8');
+    const abap = files.filter((file) => !isXmlSource(file, text(file))).map(text);
+    const say = opt.format === 'stylish' ? console.log : console.error;
+    if (!files.length) say(`abap2ui5lint: no checkable app classes or views under ${paths.join(', ')}`);
+    printViews(files, { classIndex: classIndexOf([...abap, ...indexOnlySources(indexPaths, files, opt, stdinMode ? null : paths)]), sources, say, print: console.log });
+    return 0;
+  }
   /*
    * --screenshot: the render gate turned around. Instead of asking whether the
    * view survives creation, it keeps the view standing and photographs it - the
@@ -731,6 +771,23 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
 
   const threshold = opt.failOn === 'never' ? Infinity : severityRank(opt.failOn);
 
+  /* --rule: what the run reports - the rules named. The gates run as they
+   * always do (so a cached or replayed result is the full verdict, and the
+   * cache key does not move); the report, the exit code, the summary and
+   * the baseline see only what the rules named found. A directive or a
+   * baseline entry of a rule that did not run is no unused directive and no
+   * stale entry. */
+  const only = opt.onlyRules ? new Set(opt.onlyRules) : null;
+  const narrow = (findings) => (only ? findings.filter((f) => only.has(f.type)) : findings);
+  const narrowResults = (results) => {
+    if (!only) return results;
+    for (const r of results) {
+      r.findings = narrow(r.findings);
+      if (!only.has(RENDER_RULE)) r.renderErrors = [];
+    }
+    return results;
+  };
+
   /* The baseline: adopt the linter on a repo that already has findings.
    * --update-baseline freezes the CURRENT findings as accepted debt;
    * a configured baseline suppresses exactly those on every later run, new
@@ -804,6 +861,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
     let map;
     let marks;
     try { map = loadBaseline(opt.baseline); marks = loadFalsePositives(opt.baseline); } catch (e) { die(e.message); }
+    if (only) map = new Map([...map].filter(([key]) => only.has(String(key).split('|')[1])));
     const { suppressed, byRule, stale, falsePositives } = applyBaseline(results, map, baselineBase(opt.baseline), {
       scope: stdinMode ? [] : paths, falsePositives: marks,
     });
@@ -920,7 +978,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
       deferred = 0;
       for (const r of results) {
         const source = current.get(r.file);
-        const result = applyFixes(source, r.findings);
+        const result = applyFixes(source, narrow(r.findings));
         // PROBLEMS, not edits: one crlf-line-ending finding carries an edit per
         // line, and "would fix 216 problem(s)" stood over a list of six
         deferred += result.deferredFindings.length;
@@ -1096,6 +1154,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
     throw e;
   }
 
+  narrowResults(results);
   // the baseline, over what the run found - see baselineStep above
   const baselined = baselineStep(results);
   if (baselined?.done) return 0;
