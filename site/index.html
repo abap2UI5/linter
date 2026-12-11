@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">80 error</span>
-      <span class="badge warning">80 warning</span>
+      <span class="badge warning">81 warning</span>
       <span class="badge hint">39 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 198 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 199 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -4131,6 +4131,23 @@ view-&gt;tag( `DatePicker` )-&gt;a( n = `valueFormat` v = `yyyyMMdd`
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRtq5swFP4rBz-1MFO2sQ8tVHBtyoTWlls3GOuoqUZvIEZJYm3v5d7fPqL2xV5wfjE553k5Mef459USJKPWxHqJ-F6WnKKIE4XIgRTWJ0vlpYxMdrZ0t1u4YGCOF57vBd7ah83P70tvBgvPd5cwe8JugNsY2gm4pLd4ZtB1CMDzA_y0cGd4Cy9fSvZtz5I9KYo2O3cDFyLOqNAQ_N5geMILCNY3aJNDO4H9eV0Y2omdeCjRW22WeIX9wL0ar3DwYz3vWL5nhInWN6O209pO4epxqWgg81wPYdrSI743ryOj1f5QMh5TOXUSEulcngcwvCcajCEaAduhnA5AwBTCX4xWIQhl1tkxChuKeYa2Q1rQKeNChXA0a0UKlPXAJkblBi0ZinJJUb_2xGA-svoYvAvn5JyXuo-Q3BGSPmB5IsW9uNn2wDU58Ifam1DfcYmMuxQmNE0l0SwXqGJxSrXqFXj8WFmWi15G2WWUgiWMxn0MlRGpP_gUqI7_94h1h7bseo2i3g541tnlSp-1LiajUVVVqPqKcpmOPo_H49GphnQk6j4ONySl4bXdTafbjibpLXPz0kxfL-vVd1f4zRBhZ4HZAFNA6hGBhFEeg-2ApCKmUgHNCn1uHJqxtJ167mKmCk7Og9ZXaclEyhIzf21J2J83Q9_9WVhvf_8B" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/relative-binding-without-context.mjs#L61"><code>lib/rules/relative-binding-without-context.mjs</code></a></p>
       </article>
+      <article class="rule" id="selected-key-without-item-key" data-search="selected-key-without-item-key a bound selectedkey over items written without key a select, combobox, segmentedbutton or icontabbar (and selectedkeys of a multicombobox) whose selectedkey is bound, while the items in this document - the template of a bound aggregation, or every literal item - carry no key. the key of every item is then the default, nothing, so the bound attribute cannot tell them apart: the dropdown shows the texts, and whatever the user picks, the backend reads an initial value. a key the reconstructor could not resolve counts as a key; an item type without a key property (icontabseparator) is left out, as are items built elsewhere, a literal selectedkey, and selecteditem / selectedindex. warning">
+        <h3><a href="#selected-key-without-item-key">selected-key-without-item-key</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">a bound <code>selectedKey</code> over items written without <code>key</code></p>
+        <p class="detail">A Select, ComboBox, SegmentedButton or IconTabBar (and <code>selectedKeys</code> of a MultiComboBox) whose <code>selectedKey</code> is bound, while the items in this document - the template of a bound aggregation, or every literal item - carry no <code>key</code>. The key of every item is then the default, nothing, so the bound attribute cannot tell them apart: the dropdown shows the texts, and whatever the user picks, the backend reads an initial value. A key the reconstructor could not resolve counts as a key; an item type without a key property (IconTabSeparator) is left out, as are items built elsewhere, a literal <code>selectedKey</code>, and <code>selectedItem</code> / <code>selectedIndex</code>.</p>
+        <div class="ba" id="selected-key-without-item-key-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>)-&gt;ele( `Select` )-&gt;a( n = `selectedKey` v = client-&gt;_bind( mv_country ) )-&gt;a( n = `items` v = client-&gt;_bind( mt_countries )
+    )-&gt;tag( n = `Item` ns = `core` )-&gt;a( n = `text` v = `{NAME}` )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>)-&gt;ele( `Select` )-&gt;a( n = `selectedKey` v = client-&gt;_bind( mv_country ) )-&gt;a( n = `items` v = client-&gt;_bind( mt_countries )
+    )-&gt;tag( n = `Item` ns = `core` )-&gt;a( n = `key` v = `{CODE}` )-&gt;a( n = `text` v = `{NAME}` )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRRr5owFMe_SsOTJrNmW_agiSZMa0amaJQtWeYCFQq3SVtIKaL35u6zL4Wi4L1hvFDO-f_OOaXn9PeLJTAn1tR6DpkvC0ZgyHAO8Qln1gcrTwsZau9ibR8OoNGAJVo5ruM5WxfsfnxdOwuwclx7DRZ7ZHvI2OBRgMZ9QAutrkwAOK6H9it7gQ7g-VNBv_g09nGWGe_S9mwQMkqEAt6vHQJ7tALe9i6tffAokLusCoNHcRQPJTqb3RptkOvZt8Qb5H3bLjsp_3JMhcnLyWhu0s7ALUdT0UCmqRqCmcFD5uvXmZLSPxWURUTO5jEOVSqvAzBsg1qjQR1gNCeMDIAAMxD8pKQMgMj1mp_DoEb0MxzNsRFdOBN5AM56neMM8h7ZVEe5SwsKw1QS2B97qjVvqT6CdeUMX9NC9QFxC4j7hMUFZ-3g-rNHrvCJPdRem_q2i2XURahQJJFY0VTAkkYJUXlvgMefxXkqeomiSxSCxpREfUTOsVRv8mSwsv93i1WHGrpaw7C3A54Ub470SalsOh6XZQnLzzCVyfjjZDIZXypJJ0TVx8EOJyS4tbvu9I7nHeJAGAlV0K4ir0wk-k6udRn18I3m_omKaAD42Q_TQih5BcM2RxXh-fuEMgQlORjeqzCVKJyYEI4ivJnBehBa8RW5NIfw4tob9HrfaZOvmv-I5hnD14HZf64kFQmN9T1gAOQu68une2lZr3_-AQ" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/selected-key-without-item-key.mjs#L49"><code>lib/rules/selected-key-without-item-key.mjs</code></a></p>
+      </article>
       <article class="rule" id="uncurated-formatter" data-search="uncurated-formatter formatter: 'formatter.round2dp' — not in the curated module the framework ships one formatter module (z2ui5/model/formatter), and its export surface is deliberately tiny: a function is admitted only when it formats exactly the value handed to it and there is a technical reason it cannot be done in abap (a js type the json model cannot carry, an icon-font glyph). ui5 resolves the formatter string at binding time, and an unknown name silently yields no value — the property is simply never set, the cell renders blank, nothing turns red. the demo-kit pack (round2dp, dimensions, stockstatusstate, stockstatusicon, deliverystatusstate) and weightstate were shipped and then removed upstream, breaking their users exactly this way. if the value you need is not in the curated list, it is not a formatting problem: compute it in model_init and bind the finished field. judged only for the framework's own alias (formatter via core:require, or the z2ui5.formatter global) — an alias pointed at your own module is left alone. in a class, a controller formatter (formatter: '.weightstate', the form the demo kit samples use) is reported too, and it is worse than blank: the view's controller is abap2ui5's own, which defines no formatter, so the view fails to load with formatter function .weightstate not found. error">
         <h3><a href="#uncurated-formatter">uncurated-formatter</a>
           <span class="badge error">error</span>
@@ -4242,9 +4259,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    198 configurable rules, plus <code>render-error</code> — the render gate's
+    199 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “198 rules passed” while this page has 199 cards.
+    <code>--badge</code> says “199 rules passed” while this page has 200 cards.
   </footer>
 </div>
 <script>
