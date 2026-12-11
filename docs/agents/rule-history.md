@@ -962,3 +962,18 @@ for `_bind_edit( )`; the severity of `obsolete-frontend-event` did not move
 `removed-api`, one `unknown-binding-path`), nothing else moved.
 `test/review/window-state.mjs` went; the behaviour above is held by
 `test/review/removed-api.mjs` and `test/review/event-handlers.mjs`.
+
+## 2026-12-11 — `binding-to-read-only`: the fact the model had and no rule read
+
+From abap2UI5's backlog (`linter-binding-to-read-only-attribute`).
+`lib/abap-model.mjs` set `readOnly` on every attribute; nothing consumed it.
+The rule is a `'node'` rule in the property walk, because the property and
+the control decide: only the properties a control changes on user action,
+per family (`EDITABLE` in the rule) - not `INPUT_FAMILIES`, whose
+`selectedItem` is an association, and not every `state` (an ObjectStatus's is
+a display property). Measured over abap2UI5 (src, node/srv), samples,
+samples-controls and samples-stack: no finding; the corpora bind READ-ONLY
+attributes only to display properties (`text` of a Title, an InfoLabel, a
+Button), and turning one InfoLabel of samples-stack 485 into an `Input` bound
+on `value` is reported.
+

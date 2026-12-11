@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">80 error</span>
-      <span class="badge warning">80 warning</span>
+      <span class="badge warning">81 warning</span>
       <span class="badge hint">39 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 198 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 199 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -3054,6 +3054,25 @@ ENDMETHOD.</code></pre></figure>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2nVRtq5swFP4rBz-1sKZsYx9aqOCt6Sa0tlg3GOvQVGMbiInEWHvv2H77iNrblwsO5heTc57nOS-e449fliA5tabWS8IjVXGKEk5KRPaksN5ZpaxUYrzzpbPdwgUDLl54vhd6ax82X5-W3hwWnu8sYR5gJ8SdDe0EXNxbPDfoxgTg-SEOFs4cb-HlQ8U-RSyLSFF0XtcJHUg4o0JD-H2DIcALCNdXaOtr5YN1iOchdh8iNBr0XBCR0rRVMSVFeyk5AoCdBU-e73r-5wgHwToAKUAfKWRMlRqUrESqFSuM2HBkkwEImEF8EYzhBLMuxZEd7ZlIB9doQxjuBPbdpmdoJ3bioXvearPEK-yHzmvGKxx-Wbt33fiTEya6cnI6sruOXOLeFDpQUuohzDp6wiPzOjFaR_uK8ZSqmZ2RREv1PIDhLdFgDNEIjGzKaVfoN0brGERpzvkpiVuKeW66cc65KNtWxCUpUN4DmxqVK7RiKJGKon7tqcG8ZfUx-D2ck2dZ6T5CdkPI-oDVmRS34ubaA9dkzx9yb0195RKV3lOY0PSgiGZSoJqlB6rLXoHHZuW5FL2M6p5RCZYxmvYxypwo_SZOgRr7P0tsJrRjN2eU9E7AUeeXT3rUupiOx3Vdo_ojkuowfj-ZTMbnBnIn0cxxvCEHGr-O-_9tsWFeAM0-pawsOHkegLmN7FIrJg4sM3vVhcK-2y4zuvsJWL9__gU" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/binding-to-nonpublic.mjs#L21"><code>lib/rules/binding-to-nonpublic.mjs</code></a></p>
       </article>
+      <article class="rule" id="binding-to-read-only" data-search="binding-to-read-only an editable property (value, selected, selectedkey, state, …) bound to a read-only attribute read-only lets every other class read the attribute and only its own class write it. the framework is another class: it writes what the user entered back through a dynamic assign, and for a read-only attribute that is a write-protected data object. on a system with abap2ui5 from #3129 on the edit is skipped and traced - the user types, the roundtrip runs, the attribute keeps its old value; before that it was the runtime error move_to_lit_notallowed_nodata. the transpiled runtime (npm run unit, the node backend) knows no write protection and takes the edit, so the app is green wherever it is tried without a system. judged are the properties a control changes when the user acts on it - value of an input, selected of a checkbox, state of a switch, pressed of a togglebutton, selectedkey of a select, … -, also for a component of a read-only structure. a display property (text, visible, enabled) bound to a read-only attribute is right and not reported, nor is a control with a literal editable or enabled "false", an attribute behind a data reference, or one this source does not declare. warning">
+        <h3><a href="#binding-to-read-only">binding-to-read-only</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">an editable property (<code>value</code>, <code>selected</code>, <code>selectedKey</code>, <code>state</code>, …) bound to a <code>READ-ONLY</code> attribute</p>
+        <p class="detail"><code>READ-ONLY</code> lets every other class read the attribute and only its own class write it. The framework is another class: it writes what the user entered back through a dynamic <code>ASSIGN</code>, and for a <code>READ-ONLY</code> attribute that is a write-protected data object. On a system with abap2UI5 from #3129 on the edit is skipped and traced - the user types, the roundtrip runs, the attribute keeps its old value; before that it was the runtime error <code>MOVE_TO_LIT_NOTALLOWED_NODATA</code>. The transpiled runtime (<code>npm run unit</code>, the node backend) knows no write protection and takes the edit, so the app is green wherever it is tried without a system. Judged are the properties a control changes when the user acts on it - <code>value</code> of an input, <code>selected</code> of a CheckBox, <code>state</code> of a Switch, <code>pressed</code> of a ToggleButton, <code>selectedKey</code> of a Select, … -, also for a component of a <code>READ-ONLY</code> structure. A display property (<code>text</code>, <code>visible</code>, <code>enabled</code>) bound to a <code>READ-ONLY</code> attribute is right and not reported, nor is a control with a literal <code>editable</code> or <code>enabled</code> "false", an attribute behind a data reference, or one this source does not declare.</p>
+        <div class="ba" id="binding-to-read-only-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>DATA mv_name TYPE string READ-ONLY.
+…
+)-&gt;tag( `Input` )-&gt;a( n = `value` v = client-&gt;_bind( mv_name ) )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>DATA mv_name TYPE string.
+…
+)-&gt;tag( `Input` )-&gt;a( n = `value` v = client-&gt;_bind( mv_name ) )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRtq5swFMe_ysFXFtaUbexFCy24mjKhtaV1g8s6NNXoDcQoMdb2ju2zj6jt1Racb4w5v_95MOfk529DkJQaM-Mt5L4sOUUhJwUiJ5IbH4wiK2Worcu1dTjAjQEbrxzX8ZytC7vvX9fOElaOa61huceWh9s9dBRwMx_wUtP1FoDjeni_spb4AG-fSvbFZ7FP8ry12pZnQcgZFQq8lx2GPV6Bt31HG1uXTs--LqPBCyWZSGCPLXu8ddcv6Ciwa9cVoKM4iodanM1ujTfY9ax7hhvsfdvavdz-poSJNmRKx4s2vzk8JWPKLFMjmLfykPv6dWa08k8l4xGV80VMQpXJqwmjrlAzWqgdjBeUUxMEzCH4wWgVgCj0Oj2HQSPRz2i8IC10SbkoAjjrdUFylA5gM-3lHS0ZCjNJ0bDvmWaeVUMK3sc5uWalGhLEHUE8BJYXkned688BXJETf8i92Roql8ioL2FC0UQSxTKBKhYlVBWDDh5_VppmYlBR9hWlYDGj0ZCiSIlUT3FyVO__t8S6Q1t1vUbhYAe8qvR2pK9K5bPJpKoqVH1GmUwmH6fT6eRSIz0XdR8HO5LQ4N7uutN7lp5CkcSEwBF5qYJuEmfCy_YUm6kbL_wTE5F5n__RPcINqOcuYkXOydVs4zYXBIv1_LUC7NrN0PcvC-PPr38" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/binding-to-read-only.mjs#L67"><code>lib/rules/binding-to-read-only.mjs</code></a></p>
+      </article>
       <article class="rule" id="binding-to-reference" data-search="binding-to-reference an object reference (type ref to a class or an interface) handed to _bind( ) the model carries data. since abap2ui5/abap2ui5#2986 a data reference is a valid argument to _bind( ) and _bind_path( ) - _bind( mr_rows ) with mr_rows type ref to data binds what it points to, which is how a table typed at runtime is bound. a reference to a class or an interface is no data at all, and the bind raises at runtime. judged on the class's own declarations, and only where the target is certainly an object type: object, or a name in the class and interface namespaces (zcl_, cl_, z2ui5_if_, …). a reference to a type the class cannot see is left alone rather than guessed at. error">
         <h3><a href="#binding-to-reference">binding-to-reference</a>
           <span class="badge error">error</span>
@@ -4242,9 +4261,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    198 configurable rules, plus <code>render-error</code> — the render gate's
+    199 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “198 rules passed” while this page has 199 cards.
+    <code>--badge</code> says “199 rules passed” while this page has 200 cards.
   </footer>
 </div>
 <script>

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added
+
+- **`binding-to-read-only`** (warning, bindings): a property the control
+  writes back when the user acts on it (`value` of an input, `selected` of a
+  CheckBox, `state` of a Switch, `pressed` of a ToggleButton, `selectedKey`,
+  `selectedIndex`, …) bound to an attribute the class declares `READ-ONLY`,
+  or to a component of a `READ-ONLY` structure. The framework writes the edit
+  back from outside the class: since abap2UI5 #3129 it is skipped and traced,
+  before it was `MOVE_TO_LIT_NOTALLOWED_NODATA`; the transpiled runtime takes
+  it. Display properties, a literal `editable`/`enabled` "false", an
+  attribute behind a data reference and one the source does not declare stay
+  silent. Over abap2UI5, samples, samples-controls and samples-stack: no
+  finding (the five READ-ONLY bindings there are display properties); an
+  `Input` bound to one of them, injected, is reported.
+
 ## 0.13.3 - 2026-12-08
 
 ### Added
