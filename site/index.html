@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">80 error</span>
-      <span class="badge warning">83 warning</span>
+      <span class="badge warning">84 warning</span>
       <span class="badge hint">40 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 202 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 203 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -4084,6 +4084,25 @@ view-&gt;tag( `Input` )-&gt;a( n = `placeholder` v = `type here` )-&gt;a( n = `v
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRhr5owFIb_ygmfNLnWbMs-aCIJ05qRKBplS5axQIWCTUohbRG9y_bblyJ6xZswvlBO3-c9p3AOP39bguTUmlqvMQ9lxSmKOVGIHEhpvViqqGRsducrZ7-HmwYWeOl6ru9uPNh--7Jy57B0PWcF8x12fNzGUCDgtr3Hc6NuQgCu5-Pd0pnjPbx-rNjnkKUhKct2d-H4DsScUaHB_7HFsMNL8Ddv0useCgT2Fk1hKBCBeCrRXW9XeI0937knXmP_62bRSfk3J0y0eXM6stu0M7jnuFU0kEWhhzBr8ZiH5nZitA4PFeMJlTM7JbEu5GUAw0fQaAxoDEY25XQAAmYQfWe0jkAos85PcXRFzDUc2aQVnXMuVAQns1akRHmPbGpc3qQVQ3EhKer3nhrNe6qP4F05J5ei0n1A-gCkfcLqTMpHc_PYI9fkwJ9qv4b6jktk0kWY0DSTRLNCoJolGdWq1-D5ZeV5IXqJqktUgqWMJn2EyonU7_KUqIn_94hNh7Z0s0ZxbwccdX77pEety-l4XNc1qj-hQmbjD5PJZHxuJB2Lpo-jLclodG_369CM7JwqRTIa6oIoHSZMlZxcBuYoJ5q8BIEAIhKIeaFoYmgILNBHCrouID4SSWJNpYIgaHSia96M3N3TPI1spSUTGUvN6LXVYG9xnffuf8L68-sf" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/escape-sequence-in-backtick.mjs#L85"><code>lib/rules/escape-sequence-in-backtick.mjs</code></a></p>
       </article>
+      <article class="rule" id="expression-compares-boolean-to-string" data-search="expression-compares-boolean-to-string an expression binding compares an abap_bool or a numeric attribute with a string literal - ${/mv_flag} === 'x' in abap the flag is 'x'. in the model it is true: abap2ui5 writes an abap_bool (also abap_boolean, xsdboolean, flag, xfeld) as a json boolean and a numeric attribute (i, int8, p, f, decfloat) as a number. so {= ${/mv_locked} === 'x' } - and == 'x', !== '' - has the same result for every value, and {= ${/mv_count} === '0' } is false for every count. the view loads; the control is never shown, enabled or styled, and nothing says why. judged where the linter knows the abap type behind the path: an attribute of the class, or a field of the row a template is bound against. a number under == / != is not reported (0 == '0' is true in javascript), nor is a string, c, n, d or t attribute, a char1 flag that is not typed abap_bool, a type this source does not show, a named model or a path with a formatter. warning">
+        <h3><a href="#expression-compares-boolean-to-string">expression-compares-boolean-to-string</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">an expression binding compares an <code>abap_bool</code> or a numeric attribute with a string literal - <code>${/MV_FLAG} === 'X'</code></p>
+        <p class="detail">In ABAP the flag is <code>'X'</code>. In the model it is <code>true</code>: abap2UI5 writes an <code>abap_bool</code> (also <code>abap_boolean</code>, <code>xsdboolean</code>, <code>flag</code>, <code>xfeld</code>) as a JSON boolean and a numeric attribute (<code>i</code>, <code>int8</code>, <code>p</code>, <code>f</code>, <code>decfloat*</code>) as a number. So <code>{= ${/MV_LOCKED} === 'X' }</code> - and <code>== 'X'</code>, <code>!== ''</code> - has the same result for every value, and <code>{= ${/MV_COUNT} === '0' }</code> is false for every count. The view loads; the control is never shown, enabled or styled, and nothing says why. Judged where the linter knows the ABAP type behind the path: an attribute of the class, or a field of the row a template is bound against. A number under <code>==</code> / <code>!=</code> is not reported (<code>0 == '0'</code> is true in JavaScript), nor is a <code>string</code>, <code>c</code>, <code>n</code>, <code>d</code> or <code>t</code> attribute, a <code>char1</code> flag that is not typed <code>abap_bool</code>, a type this source does not show, a named model or a path with a formatter.</p>
+        <div class="ba" id="expression-compares-boolean-to-string-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>DATA mv_locked TYPE abap_bool.
+…
+)-&gt;a( n = `visible` v = |\{= ${ client-&gt;_bind( mv_locked ) } === 'X' \}| )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>DATA mv_locked TYPE abap_bool.
+…
+)-&gt;a( n = `visible` v = |\{= ${ client-&gt;_bind( mv_locked ) } === true \}| )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZTxr5owEMf_lQtZ8jSZNduyH54JJDytGYmiUbZsGQtUqL5mpSVQRJ_P_e1LEX2iC-MXyt33c3eld_15MARJqDEwXiIeZAWnKOIkR2RFUuO9kcsii7R3OLGXSzhrYITHjut4zsyF-deniTOEsePaExgusO3h2oZ8AWf3Eg-1ujIBOK6HF2N7iJfw8rFgnwO2Dkia1t6R7dkQcUaFAu_HHMMCj8GbvUlPvmt1sg24jH7T-ATo6oOVlBz5ArujqnjkC1_cbMOZzid4il3PvhQ3xd6X2ahR1p-EMFFnS2jPqksz4a6OTial6oJZ4xEP9GvLaBmsCsZjmpnWmkRKZvsOdK9BrdGgDtCzKKcdEGBC-I3RMgSR63WyjcITop9uzyK1aJdwkYew1eucpChpkQ10lDdpwVAkM4raYw-05p5qI3hTzsleFqoNWF8B6zZhsSPpdXD92SJXZMVvaj-Z2rZLsriJMKHoJiOKSYFKFm-oylsD3P6sJJGilSiaRCHYmtG4jcgTkqm7PCmq7P_dYtWhNV2tUdTaAc8qOR_ps1LpoN8vyxKVn5DMNv0Pj4-P_V0laYSo-jickw0NL-2uO71nKbLpQPhUKCXFv9NuWc4uJ_fq-wcT3h3qketZwYqJuHM19104gmma8PD9AXz_-HrJdyaqKYxZnnKy79RV5CpjYsPWehprALuj0xXQvDqM46-_" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/expression-compares-boolean-to-string.mjs#L48"><code>lib/rules/expression-compares-boolean-to-string.mjs</code></a></p>
+      </article>
       <article class="rule" id="external-link-without-target" data-search="external-link-without-target an absolute href with no target an abap2ui5 app is one page. a link the browser follows in the same window navigates the document itself — the ui5 runtime, every open view and the draft state go with it, and the backend session behind them is orphaned; the back button reloads the app from scratch. a link that means to leave the app says so with target="_blank". judged on any control carrying an absolute http(s):// href without a target on the same element — sap.m.link, sap.tnt.navigationlistitem, an html:a alike, and the objectheader's titlehref/introhref against their own titletarget/introtarget. a relative or bound href is not judged. a hint: the navigation is what the author wrote. hint">
         <h3><a href="#external-link-without-target">external-link-without-target</a>
           <span class="badge hint">hint</span>
@@ -4319,9 +4338,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    202 configurable rules, plus <code>render-error</code> — the render gate's
+    203 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “202 rules passed” while this page has 203 cards.
+    <code>--badge</code> says “203 rules passed” while this page has 204 cards.
   </footer>
 </div>
 <script>

@@ -130,6 +130,18 @@
   silent. Over abap2UI5, samples, samples-controls and samples-stack: no
   finding; dropping the keys of a SegmentedButton in samples
   `z2ui5_cl_smp_app_019` is reported.
+- **`expression-compares-boolean-to-string`** (warning, data): an expression
+  binding that compares an attribute the model carries as a boolean
+  (`abap_bool`, `abap_boolean`, `xsdboolean`, `flag`, `xfeld`) with a string
+  literal under `===`, `!==`, `==` or `!=`, or a numeric one under `===` /
+  `!==` - `{= ${/MV_LOCKED} === 'X' }` is false for every value, because
+  abap2UI5 sends `true`/`false`. The type is read off the typed mock model
+  the class derives, for root paths and for a field of the row a template is
+  bound against; a string, `c`, `n`, `d` or `t` attribute, a type the source
+  does not show, a named model and a path with a formatter stay silent. Over
+  abap2UI5, samples, samples-controls and samples-stack: no finding; retyping
+  the string attribute behind samples-controls 578's comparisons to `i` is
+  reported at each of them.
 
 ## 0.13.3 - 2026-12-08
 
