@@ -21,6 +21,27 @@
   `nonpublic-data-reference` says that the transpiled runtime refuses such a
   reference from @abap2ui5/node-runtime 1.152.0 on.
 
+### Changed
+
+- **A finding about an unknown name names the nearest known one in its
+  message.** `unknown-property`, `unknown-aggregation`, `unknown-control`,
+  `unknown-icon`, `invalid-property-value` and `unknown-directive-rule`
+  suggested a name only when the written one differed in case or separators
+  (`caseMatch( )`, which also writes the fix). A transposed or doubled letter
+  - `valeu`, `acceptt`, `Emphasised` - got "typo?" or the whole list of
+  allowed values. Where `caseMatch( )` finds nothing, `nearMatch( )`
+  (`lib/suggest.mjs`) now names the one known name within one edit (two for
+  a name of eight characters or more; a transposition is one edit) as
+  `near`, and the message ends "typo? (closest: value)" - in front of the
+  allowed list for `invalid-property-value`. No fix carries it, two equally
+  near names name neither, and `unknown-property`/`unknown-aggregation` do
+  not offer a member newer than the UI5 floor. `value` and `member` are
+  unchanged, so no baseline moves. Over abap2UI5, samples, samples-controls
+  and samples-stack no finding and no message changed (none of the six
+  types occurs there); on 2,888 single-edit typos of real sap.m member names
+  it named the meant member 2,861 times, nothing 27 times, another member
+  never.
+
 ### Fixed
 
 - **`unknown-property` judges a member name whose value the reconstructor
