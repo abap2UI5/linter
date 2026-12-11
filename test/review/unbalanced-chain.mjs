@@ -9,6 +9,8 @@
  * judged it all the same: every client-> call behind the chain, up to the
  * end of the method, was "no method of z2ui5_cl_ui5_view_builder".
  */
+import { scalesLinearly } from '../timing.mjs';
+
 const app = (chainEnd, { other = '' } = {}) => 'CLASS zcl_ub DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n'
   + 'ENDCLASS.\n\nCLASS zcl_ub IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
   + '    IF client->check_on_init( ).\n'
@@ -53,5 +55,16 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(second.join() === 'page', `a balanced chain in another method (${second.join() || 'none'})`);
     // a balanced chain hides nothing
     assert(ubm(app(')').replace(')->tag( `Button`', ')->button( ')).join() === 'button', 'a balanced chain with a wrong call');
+  });
+
+  section('unbalanced chain: many chains with one ) too many - linear', () => {
+    /* Re-reading the rest of the class at every stray paren was quadratic:
+     * 8,000 such chains took 34 s. */
+    const stray = (k) => 'CLASS zcl_q DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv TYPE string.\nENDCLASS.\n'
+      + 'CLASS zcl_q IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
+      + Array(k).fill('    view->tag( `Input` )->a( n = `value` v = client->_bind( mv ) ) ).').join('\n')
+      + '\n    client->view_display( view->stringify( ) ).\n  ENDMETHOD.\nENDCLASS.\n';
+    const run = scalesLinearly(stray, (src) => checkAbapSource(src, opts), 500);
+    assert(run.ok, `linear (${run.small} ms -> ${run.big} ms)`);
   });
 }
