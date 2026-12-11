@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Changed
+
+- **The assignment reader of `parseRootWrites( )` reads the shared ABAP
+  model.** The writes `picker-value-without-format` asks about (does the
+  class assign the field, and only plain text?) were read with a regular
+  expression over `splitStatements( )`; they are the statements and tokens
+  of `lib/abap-model.mjs` now - the first reader step of moving the
+  reconstructor onto the model, which `docs/agents/roadmap.md` now lists as
+  a candidate with the order of the steps. The corpus snapshots of abap2UI5
+  (src, node/srv), samples, samples-controls and samples-stack are
+  byte-identical before and after. One difference, a defect of the old
+  reader: `ME->mv_x = …` in upper case was no write of `mv_x` (its `me->`
+  was matched case-sensitively, AGENTS.md rule 2); it is one now.
+
 ## 0.13.3 - 2026-12-08
 
 ### Added
