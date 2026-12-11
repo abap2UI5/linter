@@ -1006,4 +1006,15 @@ Measured over abap2UI5 (src, node/srv), samples, samples-controls and
 samples-stack: no finding; dropping the two `showNavButton` of samples
 `z2ui5_cl_smp_app_004` is reported at both pages. A `b = …` value
 reconstructs as `true`, so the method call that writes it there counts as on.
+## 2026-12-11 — `selected-key-without-item-key`
+
+From abap2UI5's backlog (`linter-selected-key-without-item-key`). The
+backlog's first detector took nine Select for sites whose items DO write a
+key, with a value the reconstructor does not resolve, and two IconTabBar
+whose separator has no key property: the rule reads `unresolvedAttrs` as a
+key and skips an item type without a `key` property. An item control the
+snapshot does not know makes the verdict unknown. Measured over abap2UI5
+(src, node/srv), samples, samples-controls and samples-stack: no finding;
+dropping the keys of the SegmentedButton in samples `z2ui5_cl_smp_app_019`
+is reported.
 

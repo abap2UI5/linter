@@ -98,6 +98,17 @@
 - **`member-deprecated` no longer prints `[object Object]`** for a
   deprecation whose text the snapshot holds empty (UI5 wrote it on the line
   after `@deprecated Since version …`); it names the release instead.
+- **`selected-key-without-item-key`** (warning, data): a Select, ComboBox,
+  SegmentedButton or IconTabBar whose `selectedKey` is bound (`selectedKeys`
+  of a MultiComboBox), with items in the document - the template of a bound
+  aggregation, or every literal item - written without `key`: every item has
+  the same empty key, so whatever the user picks the bound attribute reads
+  initial. A key the reconstructor could not resolve counts as a key; an item
+  type without a key property (IconTabSeparator), items built elsewhere, a
+  literal `selectedKey` and some items with a key and some without stay
+  silent. Over abap2UI5, samples, samples-controls and samples-stack: no
+  finding; dropping the keys of a SegmentedButton in samples
+  `z2ui5_cl_smp_app_019` is reported.
 
 ## 0.13.3 - 2026-12-08
 
