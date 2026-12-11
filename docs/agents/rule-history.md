@@ -980,4 +980,17 @@ below a non-public attribute, and a non-public `REF TO data` of a held
 object. Measured over abap2UI5 (src, node/srv), samples, samples-controls
 and samples-stack: no finding; moving `zcl_tst_layout`'s `mr_data` to its
 PRIVATE SECTION is reported at both apps that hold one.
+## 2026-12-11 — `binding-to-read-only`: the fact the model had and no rule read
+
+From abap2UI5's backlog (`linter-binding-to-read-only-attribute`).
+`lib/abap-model.mjs` set `readOnly` on every attribute; nothing consumed it.
+The rule is a `'node'` rule in the property walk, because the property and
+the control decide: only the properties a control changes on user action,
+per family (`EDITABLE` in the rule) - not `INPUT_FAMILIES`, whose
+`selectedItem` is an association, and not every `state` (an ObjectStatus's is
+a display property). Measured over abap2UI5 (src, node/srv), samples,
+samples-controls and samples-stack: no finding; the corpora bind READ-ONLY
+attributes only to display properties (`text` of a Title, an InfoLabel, a
+Button), and turning one InfoLabel of samples-stack 485 into an `Input` bound
+on `value` is reported.
 
