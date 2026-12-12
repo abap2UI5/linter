@@ -22,7 +22,11 @@ way `ManagedObjectMetadata` resolves it (an aggregation saying nothing is
 Form's `title`) carries them, and no other does; `members` maps DECLARED members
 to their `@since` and nothing else — an event parameter's version sits under
 `events.<name>.params`; a parameter the class passes to `fire<Event>({ … })`
-without declaring it is listed there too, flagged `fired: true`; and a
+without declaring it is listed there too, flagged `fired: true`; an event
+the class fires with an object it does not spell (a variable, a call, a
+spread - ColorPickerPopover re-firing its inner ColorPicker's parameters)
+carries `paramsOpen: true`, and its list is then not the whole of what it
+carries; and a
 `deprecated.since` of `null` means the text names no release, not that the
 reader missed a spelling. A property declared `string` whose hand-written
 setter throws unless the value is valid for one of some DataTypes carries
