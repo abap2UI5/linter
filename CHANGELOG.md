@@ -450,6 +450,18 @@
 
 ### Fixed
 
+- **`view-never-displayed` is silent on a views helper that hands out its
+  builder.** A class whose method returns the handle from `factory( )` - as
+  `result = z2ui5_cl_ui5_view_builder=>factory( )`, or through a local
+  assigned to a RETURNING, EXPORTING or CHANGING parameter - to a caller in
+  another class that displays it was reported "built but never displayed",
+  an error; the stringified handover (`result = view->stringify( )`) was
+  already exempt, the handle was not (`handsOutBuilder( )` in
+  `lib/lifecycle-rules.mjs`). A class that builds a view and hands out
+  something else is still reported. samples-controls and abap2UI5: 0 -> 0
+  (neither has such a helper); reproduced with a helper and an app class in
+  one run (`test/fixtures/views-helper/`).
+
 - **`event-parameter-too-new` reports one finding per event read.** The
   parameters one `_event( )` call hands back that the floor does not have
   were one finding each at one position: a samples-controls app reading
