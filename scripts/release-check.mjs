@@ -44,7 +44,7 @@ export function changelogSections(text) {
 
 export const isUnreleased = (heading) => /^unreleased\b/i.test(heading);
 export const headsVersion = (heading, version) =>
-  new RegExp('^' + version.replace(/\./g, '\\.') + '( |$)').test(heading);
+  new RegExp('^' + version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '( |$)').test(heading);
 
 /* Every problem, as a sentence that says what to do. Empty: publishable. */
 export function releaseProblems({ root = ROOT, tag } = {}) {
