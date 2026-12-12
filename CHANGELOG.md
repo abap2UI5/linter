@@ -450,6 +450,17 @@
 
 ### Fixed
 
+- **`editable-control-without-binding` names a property the control has.**
+  The message and the `member` were the input family's first property, also
+  on a control without it: 18 MultiComboBox hints in samples-controls said
+  "bind selectedKey", which a MultiComboBox does not have, and following the
+  advice drew `unknown-property`. The member is now the first family
+  property the control has per the metadata snapshot (`selectedKeys`). The
+  `member` is part of the baseline key: `migrateKey( )` reads a key written
+  before (`…|sap.m.MultiComboBox|selectedKey|`) as the new one, so a
+  baseline needs no update. Counts unchanged (samples-controls 311, abap2UI5
+  0); only the 18 MultiComboBox findings changed their member.
+
 - **`editable-control-without-binding` lets a RadioButtonGroup answer for
   its buttons.** A RadioButton in a group is one option of the group's
   value; a group whose `selectedIndex` is bound (or unresolved), whose
