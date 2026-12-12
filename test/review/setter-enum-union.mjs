@@ -1,6 +1,7 @@
 /*
- * A `string` property whose setter accepts only the values of some enums.
- * From abap2UI5's ui5-check skill, section 4 (2026-12-12). See
+ * A `string` property whose setter accepts only the values of some enums,
+ * and a literal-seeded row table that is also filled from outside the class.
+ * Both from abap2UI5's ui5-check skill, section 4 (2026-12-12). See
  * test/review/README.md for the harness.
  *
  *   1. `sap.m.ObjectStatus.state` is declared `type: "string"`: its setter
@@ -12,6 +13,12 @@
  *      `setterEnums`, and the enum rules read them through enumTypesOf( )
  *      (lib/ui5-meta.mjs). sap.ui.table.RowSettings.highlight validates in
  *      validateProperty, not in its setter, and is not read.
+ *   2. enum-binding-no-fallback stood down for any table with a literal row.
+ *      A table seeded from literals and then filled by a SELECT (or another
+ *      class's method) can hand the field "" all the same; such a table is
+ *      reported now. A copy of the class's own tables, a CLEAR with a refill
+ *      that sets the field and a CLEAR alone are not (samples-controls app
+ *      308 survives emptying a table whose rows all carry the field).
  */
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -124,6 +131,34 @@ export default async function ({ section, assert, FIX, checkAbapSource, checkXml
     const h = of(opaque, 'enum-binding-no-fallback');
     assert(h.length === 1 && h[0].memberType === 'sap.ui.core.ValueState or sap.ui.core.IndicationColor' && /'None'/.test(h[0].message),
       `rows the class does not show, and the fallback named is None (${show(opaque)})`);
+  });
+
+  section('enum-binding-no-fallback: a literal seed also filled from outside the class', () => {
+    const hint = (label, events, more = {}) => {
+      const got = run(app({ chain: rowsList(more.state), init: SEED, events, ...more }));
+      const h = of(got, 'enum-binding-no-fallback');
+      assert(h.length === 1 && h[0].value === 'STATE' && h[0].risk === 'filled', `${label} (${show(got)})`);
+      assert(/literal-seeded table is also filled from outside/.test(h[0].message) && h[0].message.length <= 400, `the message says why (${h[0].message})`);
+    };
+    hint('a SELECT after the seed', LOAD('      SELECT name, state FROM zrows INTO TABLE @t_rows.\n'));
+    hint('a CLEAR and another class\'s rows', LOAD('      CLEAR t_rows.\n      t_rows = zcl_rows=>read( ).\n'));
+    hint('INSERT LINES OF an object\'s result', LOAD('      INSERT LINES OF lo_api->rows( ) INTO TABLE t_rows.\n'), { decl: '    DATA lo_api TYPE REF TO zcl_api.\n' });
+
+    const silent = (label, events, more = {}) => {
+      const got = run(app({ chain: rowsList(more.state), init: SEED, events, ...more })).filter((x) => /^enum-/.test(x.type));
+      assert(!got.length, `${label} (${show(got)})`);
+    };
+    silent('the seed alone', '');
+    silent('a CLEAR alone - the emptied table is not the risk', LOAD('      CLEAR t_rows.\n'));
+    silent('REFRESH, FREE, DELETE and VALUE #( )', LOAD('      REFRESH t_rows.\n      FREE t_rows.\n      DELETE t_rows WHERE name = `a`.\n      t_rows = VALUE #( ).\n'));
+    silent('a CLEAR and a refill that sets the field', LOAD('      CLEAR t_rows.\n      APPEND VALUE #( name = `c` state = `Warning` ) TO t_rows.\n'));
+    silent('a copy of its own table', LOAD('      t_rows = t_all.\n'), { init: `${SEED}      t_all = t_rows.\n` });
+    silent('a SELECT, bound with a fallback', LOAD('      SELECT name, state FROM zrows INTO TABLE @t_rows.\n'), { state: "`{= ${STATE} || 'None' }`" });
+    silent('a SELECT, bound through a formatter', LOAD('      SELECT name, state FROM zrows INTO TABLE @t_rows.\n'), { state: "`{ path: 'STATE', formatter: 'Formatter.x' }`" });
+
+    // a row appended without the field is enum-field-unset-on-insert's error, not a second finding
+    const add = run(app({ chain: rowsList(), init: SEED, events: LOAD('      APPEND VALUE #( name = `c` ) TO t_rows.\n') }));
+    assert(of(add, 'enum-field-unset-on-insert').length === 1 && !of(add, 'enum-binding-no-fallback').length, `APPEND without STATE (${show(add)})`);
   });
 
   section('enum-field-unset-on-insert: a row copied out of another table sets nothing it can read', () => {

@@ -384,6 +384,18 @@
 
 ### Changed
 
+- **`enum-binding-no-fallback` reports a literal-seeded table that the class
+  also fills from outside.** It stood down for any table with a literal row,
+  so a seed followed by a `SELECT` into the table - or a `CLEAR` and another
+  class's rows - was silent. It now reports those (`risk: 'filled'`), read by
+  `rowFieldWrites( )` (`lib/abap-helpers.mjs`, the full answer behind
+  `rowFieldAlwaysSet( )`): a `SELECT`, or the result of another class's or
+  object's method. A copy of one of the class's own tables or its own
+  method's result stays silent (on samples-controls those reported 21
+  correct ports), and so does emptying the table on its own: app 308 empties
+  a table whose rows all carry `type` and survives it. Measured: no new
+  finding on samples-controls or abap2UI5 from this half.
+
 - **A name abap2UI5 removed is an error in the obsolete-* rules, and says
   since when.** `obsolete-model-update` called `client->view_model_update( )`
   (and its four siblings) a call that "does nothing" - a warning - although

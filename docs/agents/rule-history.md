@@ -1105,7 +1105,7 @@ message no longer asserts the failure ("if a row leaves it initial, …").
 **Measured.** Over samples-controls, abap2UI5 (src and node), mcp-server (bench and tests), vscode-extension, browser-playground and the linter's own test and experimental trees, all with `--all-classes`: 1 finding before, 1 after - a nested path over a table read from another class, which stays. The corpora carry almost no such finding because the older literal-row stand-down already covers seeded demo tables; the shapes this adds (a work area filled in a loop, `INSERT … INDEX`, a `FOR` comprehension, a cursor fix-up) are held by `test/fixtures/enumfallbackfilled.clas.abap`, which drew the finding before.
 
 
-## 2026-12-12 — enum rules read a setter's enums
+## 2026-12-12 — enum rules read a setter's enums; `enum-binding-no-fallback` reads fills from outside
 
 From abap2UI5's ui5-check skill, section 4. `sap.m.ObjectStatus.state` and
 `sap.m.ListItemBase.highlight` are declared `type: "string"`; their setters
@@ -1122,6 +1122,23 @@ read here - widening the harvest to `validateProperty` is open.
 `enum-value-too-new` carries `severity: 'error'` on such a finding: the value
 is in neither enum on the older release, so the setter throws.
 
+`enum-binding-no-fallback` stood down for any table with a literal row. It
+now also reports a literal-seeded table the class fills from OUTSIDE - a
+SELECT, another class's or object's method (`foreign` in `rowFieldWrites( )`).
+The first cut took every fill the reader cannot follow (`opaque`): 21
+findings on samples-controls, every one a copy of the class's own seed
+(`t_products = t_all` behind a filter reset, a row read, edited and written
+back, a `FOR … ( row )` over its own table) - all correct ports, so it was
+narrowed. A second cut reported a table emptied at run time (CLEAR, REFRESH,
+FREE, DELETE, `= VALUE #( )`) without a refill in the same method, after the
+skill's "the table emptied at RUNTIME"; it drew 17 findings on
+samples-controls, among them app 308's `type="{TYPE}"`, which the e2e run
+shows surviving the press that empties its table - what died there was
+`secondaryType`, a field most rows leave out (`omit_initial_paths`). So
+emptying is not the trigger on its own, and that half was dropped: a CLEAR
+followed by rows without the field is `enum-field-unset-on-insert`'s, by
+rows from outside this rule's.
+
 **Measured** (samples-controls src, abap2UI5 src, `--no-render`): +26
 `enum-value-too-new` errors, all `state="Indication06"`…`"Indication20"` in
 apps 042 and 132 (real on 1.71; documented there as POST-1.71); +13
@@ -1129,8 +1146,10 @@ apps 042 and 132 (real on 1.71; documented there as POST-1.71); +13
 004, the rule's existing "rows the class does not show" case; one false
 `enum-field-unset-on-insert` that the new `state` reading exposed (a row
 copied out of another table, `INSERT VALUE #( t[ … ] OPTIONAL )`) fixed in
-`readRowLiterals( )`. Not caught: app 407 carries `Indication15`…`20` as
-DATA in its seeds, bound through `{TAGSTATE}` - judging seeded values
-against a bound enum's `@since` is a rule of its own. App 626's
-`Indication1`…`10` are `Avatar.badgeIconColor` (a declared enum,
-`sap.m.AvatarBadgeColor`), not this change.
+`readRowLiterals( )`. The fill-from-outside half adds nothing on either
+corpus; the probes in `test/review/setter-enum-union.mjs` hold it.
+Not caught: app 407 carries `Indication15`…`20` as DATA in its seeds, bound
+through `{TAGSTATE}` - judging seeded values against a bound enum's
+`@since` is a rule of its own. App 626's `Indication1`…`10` are
+`Avatar.badgeIconColor` (a declared enum, `sap.m.AvatarBadgeColor`), not
+this change.
