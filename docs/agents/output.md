@@ -82,7 +82,7 @@ own silence, so three things describe the run instead of its findings:
 
 | | Where | Default |
 | --- | --- | --- |
-| **run summary** — sources, documents, controls/bindings/icons judged, the control histogram, gates, baseline shape, phase times | under the count line (`stylish`), `### Run summary` (`markdown`), `stats` (`json`) | on above one file; `--stats` / `--no-stats` |
+| **run summary** — sources, documents, controls/bindings/icons judged, the control histogram, the abap2UI5 release the sources need, gates, baseline shape, phase times | under the count line (`stylish`), `### Run summary` (`markdown`), `stats` (`json`) | on above one file; `--stats` / `--no-stats` |
 | **progress** — one rewriting line per gate, or one log line per file inside a collapsed `::group::` in Actions | **stderr**, so stdout stays pipeable | on a TTY and in Actions; `--progress` / `--no-progress` |
 | **badges** — two shields.io endpoint JSONs: the corpus (`abap2UI5` grey \| `148 apps · 172 views · 2,176 controls` blue) and the verdict (`check-abap2UI5` grey \| `N rules passed` green, N being the registry minus what the repo switched off) | the files `--badge-corpus` / `--badge`, or config `badge` (a list, one entry per kind) | off |
 
@@ -104,6 +104,23 @@ Rules that hold for all three:
   `runStats( )` counts the sources that carry such a note and the notes
   (`stats.readInPart`, `stats.unread`); the line is printed only where there
   is one, and `--verbose` lists them.
+- **`abap2UI5` is the release the sources need at least**, said without a
+  configured release: `1.151.0 or later - component_path( ) and 2 more`.
+  A consumer app called `z2ui5_cl_ui5_view_builder=>component_path( )`
+  (1.151.0) and did not activate on an older installation, while
+  `abap2ui5-api-too-new` - the rule that knows - only speaks when `abap2ui5`
+  is configured, which almost nobody does. Every ABAP result carries the
+  dated names it uses (`abap2ui5Uses`, `lib/abap2ui5-usage.mjs`: client
+  constants and methods, a parameter a client method gained, the builder's
+  statics, a parameter a builder method gained - all from
+  `data/abap2ui5-since.json`); `runStats( )` takes the newest
+  (`stats.abap2ui5 = { minimum, uses }`, `null` without one) and
+  `abap2ui5Row( )` prints it, the names that need exactly that release
+  first. A name on abap2UI5's main or DEV reads `abap2UI5's main - in no
+  release yet`. With a release configured the row says whether it is
+  enough; when it is older the rule has reported each name, so the row is
+  the only thing added - no second finding. The rule reads the same list,
+  so the two cannot disagree. `test/review/abap2ui5-minimum-release.mjs`.
 - **`--timing` accounts, it does not benchmark.** It adds a `slowest` line
   (and `stats.timings` to the JSON document): every rule under `rule:<id>`
   (a few the property walk runs untimed stay inside `properties`), and what

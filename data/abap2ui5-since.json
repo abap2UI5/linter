@@ -141,5 +141,8 @@
     "component_path": "1.151.0",
     "escape_literal": "1.144.1",
     "factory": "1.143.0"
+  },
+  "builderParameters": {
+    "a-t": "1.144.1"
   }
 }

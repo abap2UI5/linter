@@ -4,6 +4,35 @@
 
 ### Added
 
+- **The run summary names the abap2UI5 release the sources need.** A
+  consumer app called `z2ui5_cl_ui5_view_builder=>component_path( )` (new
+  in 1.151.0) and did not activate on a system with an older framework
+  (`Method "COMPONENT_PATH" is unknown`); `abap2ui5-api-too-new` reports
+  that only with `abap2ui5` configured, and it did not read the builder at
+  all. Now every run prints the newest release among the dated names its
+  sources use - `abap2UI5   1.144.1 or later - a( t = ),
+  cs_event-hash_attach_changed and 3 more` on samples-controls - with the
+  names that need exactly that release, `abap2UI5's main - in no release
+  yet` for a name only main or DEV has, and whether a configured release is
+  enough. `--format json` carries it as `stats.abap2ui5` (`{ minimum, uses
+  }`, null without one) and each result's `abap2ui5Uses`; the markdown
+  summary lists the row. The dated names are read in one place
+  (`lib/abap2ui5-usage.mjs`): the client's cs_event constants and methods,
+  a parameter a client method gained (`nav_app_leave( keep_messages = )`),
+  the builder's statics (`factory( )` 1.143.0, `component_path( )`) and,
+  new in `data/abap2ui5-since.json`, a parameter a builder method gained
+  (`builderParameters`: `a( t = )` came with 1.144.1, generated from the
+  builder at every release tag). About 2% of a `--no-render` run.
+
+- **`abap2ui5-api-too-new` reads the same list**, so with `abap2ui5`
+  configured a builder static, a client parameter or a builder parameter
+  newer than the release is an error at the call too (`member`
+  `builder-static`, `parameter`, `builder-parameter`). Only where the
+  release is configured: samples-controls against 1.148.0 stays at 0
+  findings; against 1.140.0 it goes from 1,633 to 3,936 (each builder
+  `factory( )`, which 1.140.0 does not have, and the parameters
+  `follow_up_action( t_arg = )`, `_event( arg = )` and the like).
+
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
   draft as it is and `CALL TRANSFORMATION` refuses it once it points to data

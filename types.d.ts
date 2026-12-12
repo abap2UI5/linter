@@ -184,6 +184,19 @@ declare module "@abap2ui5/linter" {
     ruleHits?: Record<string, number>;
     /** With `timing`: where this source's check spent its time, label -> ms. */
     timings?: Record<string, number>;
+    /** ABAP results only, present when there is one: the dated abap2UI5
+     *  names this source uses, newest first - client constants and methods,
+     *  a parameter a client method gained, the builder's statics, a parameter
+     *  a builder method gained (data/abap2ui5-since.json). */
+    abap2ui5Uses?: Abap2ui5Use[];
+  }
+
+  /** One dated abap2UI5 name as a person writes it (`component_path( )`,
+   *  `cs_event-stop_timer`, `nav_app_leave( keep_messages = )`) and the
+   *  release that brought it - `"main"` or `"DEV"` for one in no release yet. */
+  export interface Abap2ui5Use {
+    name: string;
+    since: string;
   }
 
   /** What a screenshot run is steered by — the theme and viewport a picture
@@ -1585,9 +1598,18 @@ declare module "@abap2ui5/linter/report" {
     ruleHits: Map<string, number>;
     /** The results' `timings`, added up (empty without `timing`). */
     timings: Map<string, number>;
+    /** The abap2UI5 release the sources need at least - the newest `since`
+     *  among the dated names they use - and those names over all results,
+     *  newest first; null when no source uses one. The run summary's
+     *  `abap2UI5` row, and `stats.abap2ui5` of `--format json`. */
+    abap2ui5: { minimum: string; uses: import("@abap2ui5/linter").Abap2ui5Use[] } | null;
   }
 
   export function runStats(results: CheckResult[]): RunStats;
+  /** The run summary's `abap2UI5` row for `RunStats.abap2ui5`: `1.151.0 or
+   *  later - component_path( ) and 2 more`, with whether a configured
+   *  release is enough; "" without a dated name. */
+  export function abap2ui5Row(info: RunStats["abap2ui5"], configured?: string | null): string;
   /** The `slowest` line of --timing: the top entries with their share. */
   export function slowest(timings: Map<string, number>, top?: number): string;
 

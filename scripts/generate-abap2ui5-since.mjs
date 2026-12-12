@@ -16,7 +16,8 @@
  * METHODS of the interface, and the IMPORTING parameters a method gained
  * after it came (`nav_app_leave-keep_messages`); and the public statics of
  * z2ui5_cl_ui5_view_builder (`component_path`), dated from the release that
- * brought the builder on. A name's `since` is the first tag that has it; a
+ * brought the builder on, with the IMPORTING parameters a builder method
+ * gained after it came (`a-t`). A name's `since` is the first tag that has it; a
  * name already in FIRST is not recorded at all (it means "at or before
  * FIRST", and the rule is silent for it); a name only `main` has so far is
  * recorded as "main". Tags whose file is not at that path
@@ -84,8 +85,14 @@ export function readApi(src) {
    * a default value) for a name. `!name`, VALUE( ) and REFERENCE( ) are
    * unwrapped. A statement ends at the first `.` that closes a line - the
    * interface's defaults hold none. */
+  return { events, methods, parameters: importingParameters(code, /^\s*METHODS\s+(\w+)([\s\S]*?)\.\s*$/gim) };
+}
+
+/* The IMPORTING parameters of every method a `statements` regex finds (group
+ * 1 the method, group 2 the rest of its statement), as `method-parameter`. */
+function importingParameters(code, statements) {
   const parameters = new Set();
-  for (const m of code.matchAll(/^\s*METHODS\s+(\w+)([\s\S]*?)\.\s*$/gim)) {
+  for (const m of code.matchAll(statements)) {
     const importing = /\bIMPORTING\b([\s\S]*?)(?=\b(?:EXPORTING|CHANGING|RETURNING|RAISING|EXCEPTIONS)\b|$)/i.exec(m[2]);
     const tokens = importing?.[1].split(/\s+/).filter(Boolean) ?? [];
     for (let i = 0; i < tokens.length;) {
@@ -101,15 +108,31 @@ export function readApi(src) {
       i += 1; // the type itself
     }
   }
-  return { events, methods, parameters };
+  return parameters;
 }
 
-/* The public CLASS-METHODS of the view builder (lower case, as a call
- * writes them) - its PUBLIC SECTION only, comments dropped first. */
-export function readBuilderStatics(src) {
+/* The view builder's PUBLIC SECTION, comments dropped first. */
+const builderPublic = (src) => {
   const code = src.split('\n').map((l) => (l.trimStart().startsWith('*') ? '' : l.replace(/".*$/, ''))).join('\n');
-  const pub = /\bPUBLIC\s+SECTION\b([\s\S]*?)(?=\b(?:PROTECTED|PRIVATE)\s+SECTION\b|\bENDCLASS\b)/i.exec(code)?.[1] ?? '';
-  return new Set([...pub.matchAll(/^\s*CLASS-METHODS\s+(\w+)/gim)].map((m) => m[1].toLowerCase()));
+  return /\bPUBLIC\s+SECTION\b([\s\S]*?)(?=\b(?:PROTECTED|PRIVATE)\s+SECTION\b|\bENDCLASS\b)/i.exec(code)?.[1] ?? '';
+};
+
+/* The public CLASS-METHODS of the view builder (lower case, as a call
+ * writes them). */
+export function readBuilderStatics(src) {
+  return new Set([...builderPublic(src).matchAll(/^\s*CLASS-METHODS\s+(\w+)/gim)].map((m) => m[1].toLowerCase()));
+}
+
+/* Every public method of the view builder, instance and static, and the
+ * IMPORTING parameters of each as `method-parameter`: `a( t = )` came with
+ * 1.144.1, a release after the builder's own 1.143.0, and an app passing
+ * `t = ` does not activate on 1.143.0 or 1.144.0. */
+export function readBuilder(src) {
+  const pub = builderPublic(src);
+  return {
+    methods: new Set([...pub.matchAll(/^\s*(?:CLASS-)?METHODS\s+(\w+)/gim)].map((m) => m[1].toLowerCase())),
+    parameters: importingParameters(pub, /^\s*(?:CLASS-)?METHODS\s+(\w+)([\s\S]*?)\.\s*$/gim),
+  };
 }
 
 /** The module text for a data object - what npm test compares. */
@@ -130,12 +153,17 @@ async function main() {
     console.error(`wrote ${path.relative(process.cwd(), MODULE)}`);
     return;
   }
-  const since = { clientEvents: {}, clientMethods: {}, clientParameters: {}, builderStatics: {} };
+  const since = { clientEvents: {}, clientMethods: {}, clientParameters: {}, builderStatics: {}, builderParameters: {} };
+  const builderMethods = {}; // every public method's first release - only to date its parameters against
   const builder = async (ref, date) => {
     const res = await fetch(`https://raw.githubusercontent.com/${REPO}/${ref}/${BUILDER}`);
     if (res.status === 404) return; // before 1.143.0: no builder
     if (!res.ok) throw new Error(`${ref}: ${BUILDER} answered ${res.status}`);
-    for (const name of readBuilderStatics(await res.text())) if (!(name in since.builderStatics)) since.builderStatics[name] = date;
+    const src = await res.text();
+    for (const name of readBuilderStatics(src)) if (!(name in since.builderStatics)) since.builderStatics[name] = date;
+    const { methods, parameters } = readBuilder(src);
+    for (const name of methods) if (!(name in builderMethods)) builderMethods[name] = date;
+    for (const p of parameters) if (!(p in since.builderParameters)) since.builderParameters[p] = date;
   };
   let first = null;
   let latest = null;
@@ -177,6 +205,9 @@ async function main() {
   for (const [key, v] of Object.entries(since.clientParameters)) {
     if (v === (since.clientMethods[key.slice(0, key.indexOf('-'))] ?? null)) since.clientParameters[key] = null;
   }
+  for (const [key, v] of Object.entries(since.builderParameters)) {
+    if (v === builderMethods[key.slice(0, key.indexOf('-'))]) since.builderParameters[key] = null;
+  }
   const data = {
     schema: 1,
     source: `${REPO} ${FILE}, release tags ${first} to ${latest}`,
@@ -186,6 +217,7 @@ async function main() {
     clientMethods: strip(since.clientMethods),
     clientParameters: strip(since.clientParameters),
     builderStatics: strip(since.builderStatics),
+    builderParameters: strip(since.builderParameters),
   };
   const text = `${JSON.stringify(data, null, 2)}\n`;
   if (process.argv.includes('--check')) {
