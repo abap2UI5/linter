@@ -4,6 +4,30 @@
 
 ### Added
 
+- **`sap.m.ObjectStatus.state` and `sap.m.ListItemBase.highlight` are judged
+  as the enums their setters accept.** Both are declared `type: "string"`,
+  and their setters throw on any value outside ValueState or IndicationColor
+  (ObjectStatus) and MessageType or IndicationColor (ListItemBase) - `""`
+  included, which is what an unfilled ABAP field sends - so the whole view
+  fails to load, and no rule saw it. The metadata generator now records, for
+  a `string` property whose hand-written setter throws unless a negated
+  `DataType.getType( … ).isValid( <its parameter> )` holds, the types it
+  names (`setterEnums`, a new field; nothing existing changes shape), and
+  `invalid-property-value`, `enum-value-too-new`, `enum-field-unset-on-insert`,
+  `enum-bound-to-initial-field`, `enum-bound-to-conditional-field`,
+  `enum-cond-without-else` and `enum-binding-no-fallback` read the union
+  (`enumTypesOf( )`, `lib/ui5-meta.mjs`). `enum-value-too-new` reports such a
+  value as an ERROR (per finding): below the value's `@since` the setter
+  throws rather than keeping the default. `sap.ui.table.RowSettings.highlight`
+  validates in `validateProperty`, not in its setter, and is not read.
+  Measured on samples-controls: +26 errors, all `enum-value-too-new` for
+  `state="Indication06"`…`"Indication20"` in apps 042 and 132 - real on the
+  1.71 floor (the corpus documents them as POST-1.71 deviations); +13
+  `enum-binding-no-fallback` hints on `state`, the rule's existing "rows the
+  class does not show" case (tables filled through the class's own methods,
+  nested rows, a cart restored from storage) - correct ports whose rows do
+  set the field, the hint's known limit. abap2UI5 unchanged.
+
 - **A published JSON schema of the `--format json` report** - the one open
   item of the 1.0 criteria. `data/report.schema.json` (draft-07, like the
   config schema; the `./report-schema` export) describes the whole document:
@@ -381,6 +405,18 @@
 
 ### Changed
 
+- **`enum-binding-no-fallback` reports a literal-seeded table that the class
+  also fills from outside.** It stood down for any table with a literal row,
+  so a seed followed by a `SELECT` into the table - or a `CLEAR` and another
+  class's rows - was silent. It now reports those (`risk: 'filled'`), read by
+  `rowFieldWrites( )` (`lib/abap-helpers.mjs`, the full answer behind
+  `rowFieldAlwaysSet( )`): a `SELECT`, or the result of another class's or
+  object's method. A copy of one of the class's own tables or its own
+  method's result stays silent (on samples-controls those reported 21
+  correct ports), and so does emptying the table on its own: app 308 empties
+  a table whose rows all carry `type` and survives it. Measured: no new
+  finding on samples-controls or abap2UI5 from this half.
+
 - **A name abap2UI5 removed is an error in the obsolete-* rules, and says
   since when.** `obsolete-model-update` called `client->view_model_update( )`
   (and its four siblings) a call that "does nothing" - a warning - although
@@ -471,6 +507,12 @@
 
 ### Fixed
 
+- **`enum-field-unset-on-insert` read a row copied out of another table as a
+  row literal.** `INSERT VALUE #( t_cart[ id = x ] OPTIONAL ) INTO TABLE
+  t_saved` took the lookup's `id =` for a component and reported every enum
+  field the copy carries as missing (samples-controls demo 004, surfaced by
+  `ObjectStatus.state` above). A body that does not start with a component,
+  `BASE` or `LET` is a whole row now, and not judged.
 - **`undeclared-namespace` counts a declaration it cannot read.** An
   `xmlns:x` written with a value the reconstructor could not resolve (`v =
   get_namespace( )`) declared nothing to the rule, and every use of `x` was

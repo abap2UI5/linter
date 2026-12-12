@@ -24,6 +24,11 @@
  *     key the class itself passes to `fire<Name>({ … })`, the latter flagged
  *     `fired: true`: QuickSort declares key/sortOrder and fires `{ item }`, and
  *     an app reading `$parameters>/item` is right to.
+ *   - `setterEnums` (a list of DataType names) is written on a property
+ *     declared `string` whose hand-written setter throws unless the value is
+ *     valid for one of those types (ObjectStatus.state: ValueState or
+ *     IndicationColor), and on no other; `setterMin` on one whose setter
+ *     throws below that number.
  *   - `events.<name>.paramsOpen: true` where the class fires the event with
  *     an object it does not spell (a variable, a call, a spread): the list is
  *     what is known to be there, not all there is. ColorPickerPopover re-fires
@@ -620,6 +625,30 @@ function parseClass(src, region, meta, name, parent) {
    * Element. By the metadata alone the demo kit's own view is invalid. */
   for (const m of region.matchAll(/\bprototype\.set([A-Z]\w*)\s*=\s*function\s*\(\s*(\w+)[^)]*\)\s*\{/g)) {
     const body = stripComments(braceBody(region, m.index + m[0].length - 1));
+    const prop = m[1][0].toLowerCase() + m[1].slice(1);
+    /* The ENUMS a `string` property's setter accepts, when the metadata
+     * cannot say them. `sap.m.ObjectStatus.state` is declared `string`
+     * because its setter takes a value of ValueState OR IndicationColor, and
+     * `sap.m.ListItemBase.highlight` one of MessageType or IndicationColor:
+     *
+     *   } else if (!DataType.getType("sap.ui.core.ValueState").isValid(sValue)
+     *       && !DataType.getType("sap.ui.core.IndicationColor").isValid(sValue)) {
+     *     throw new Error(…);
+     *
+     * Anything else - `""` included, which is what an unfilled ABAP field
+     * sends - throws, and ManagedObject rethrows it out of the binding update:
+     * the view dies. Recorded from that shape, not from a list: a negated
+     * `DataType.getType("<type>").isValid(<the setter's own parameter>)` in a
+     * body that throws. Only on a property declared `string` - an enum-typed
+     * one says its enum itself. The types are kept as the setter names them;
+     * a reader judges the property only when every one is an enum it knows.
+     * A class that validates in an overridden `validateProperty` rather than
+     * in the setter (sap.ui.table.RowSettings.highlight) is not read. */
+    if (properties[prop]?.type === 'string' && /\bthrow\b/.test(body)) {
+      const types = [...body.matchAll(new RegExp(String.raw`!\s*DataType\s*\.\s*getType\s*\(\s*["']([\w.]+)["']\s*\)\s*\.\s*isValid\s*\(\s*${rxEscape(m[2])}\s*\)`, 'g'))]
+        .map((t) => t[1]);
+      if (types.length) properties[prop].setterEnums = [...new Set(types)];
+    }
     /* A LOWER BOUND, not merely "this setter throws somewhere".
      *
      * The bare fact is far too coarse to act on: `MonthPicker.setMonth` throws
@@ -635,7 +664,6 @@ function parseClass(src, region, meta, name, parent) {
     const guard = body.match(new RegExp(`\\bif\\s*\\(\\s*${rxEscape(m[2])}\\s*<(=?)\\s*(-?\\d+)\\s*\\)\\s*\\{?\\s*(?:\\r?\\n\\s*)?throw\\b`));
     if (!guard) continue;
     const min = Number(guard[2]) + (guard[1] === '=' ? 1 : 0);
-    const prop = m[1][0].toLowerCase() + m[1].slice(1);
     if (properties[prop]) properties[prop].setterMin = min;
   }
   const widensAggregation = /\bprototype\.addAggregation\s*=\s*function\b/.test(region);
