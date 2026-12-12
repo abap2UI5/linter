@@ -1,0 +1,639 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/abap2UI5/linter/v0.13.3/data/report.schema.json",
+  "title": "abap2ui5lint --format json",
+  "description": "The report of one abap2UI5 linter run (https://github.com/abap2UI5/linter), as `--format json` prints it on stdout and `--json-out <file>` writes it. Within one `schemaVersion` fields are only added, never removed or retyped; an optional field says under which option it appears.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "files",
+    "failing",
+    "skipped",
+    "problems",
+    "totals",
+    "failOn",
+    "stats",
+    "results"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "The URL of this schema for the linter release that wrote the document (`reportSchemaUrl( )` in lib/report.mjs). Absent only when the package version cannot be read."
+    },
+    "schemaVersion": {
+      "const": 1,
+      "description": "The version of this document's shape (`JSON_SCHEMA_VERSION` in lib/report.mjs): raised when a field is removed or retyped, never when one is added. A reader checks it before trusting the rest."
+    },
+    "files": {
+      "$ref": "#/definitions/count",
+      "description": "Sources checked: the results below."
+    },
+    "failing": {
+      "$ref": "#/definitions/count",
+      "description": "Results with a problem at or above `failOn` (a render error counts as an error unless rules['render-error'] gave it a severity). Zero next to a failing exit code: the reason is in `baseline.stale` or `unresolved.fails`, or --max-warnings."
+    },
+    "skipped": {
+      "$ref": "#/definitions/count",
+      "description": "Results the render gate skipped and that have nothing else to report."
+    },
+    "problems": {
+      "$ref": "#/definitions/count",
+      "description": "Findings plus render errors over all results: the sum of `totals`."
+    },
+    "totals": {
+      "type": "object",
+      "description": "Problems per severity.",
+      "required": [
+        "hint",
+        "warning",
+        "error"
+      ],
+      "properties": {
+        "hint": {
+          "$ref": "#/definitions/count",
+          "description": "Problems of severity hint."
+        },
+        "warning": {
+          "$ref": "#/definitions/count",
+          "description": "Problems of severity warning."
+        },
+        "error": {
+          "$ref": "#/definitions/count",
+          "description": "Problems of severity error."
+        }
+      }
+    },
+    "failOn": {
+      "enum": [
+        "hint",
+        "warning",
+        "error",
+        "never"
+      ],
+      "description": "The lowest severity that fails the run (--fail-on, config failOn; never under --advisory). The CLI always writes it; a library caller of formatJson( ) that passes none gets a document without it."
+    },
+    "stats": {
+      "$ref": "#/definitions/runStats"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/result"
+      },
+      "description": "One entry per checked source, in the order the files were collected."
+    },
+    "unresolved": {
+      "$ref": "#/definitions/unresolved"
+    },
+    "baseline": {
+      "$ref": "#/definitions/baseline"
+    }
+  },
+  "definitions": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "countMap": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/count"
+      }
+    },
+    "severity": {
+      "enum": [
+        "hint",
+        "warning",
+        "error"
+      ],
+      "description": "A finding's severity after the config's rules block."
+    },
+    "runStats": {
+      "type": "object",
+      "description": "The run summary as data - what the run LOOKED at, aggregated over the results (`runStats( )` in lib/report.mjs). Always written, whether or not the stylish report prints the summary.",
+      "required": [
+        "abap",
+        "xml",
+        "builder",
+        "emptyViews",
+        "emptyApps",
+        "appsWithoutView",
+        "interfaceOnly",
+        "documents",
+        "controls",
+        "aggregations",
+        "attributes",
+        "bindings",
+        "icons",
+        "depth",
+        "paths",
+        "pathsOpaque",
+        "readInPart",
+        "unread",
+        "rendered",
+        "renderSkipped",
+        "timings",
+        "types",
+        "rules",
+        "ruleHits",
+        "abap2ui5"
+      ],
+      "properties": {
+        "abap": {
+          "$ref": "#/definitions/count",
+          "description": "ABAP classes read as classes of the corpus (not counting `interfaceOnly`)."
+        },
+        "xml": {
+          "$ref": "#/definitions/count",
+          "description": "View and fragment XML files."
+        },
+        "builder": {
+          "$ref": "#/definitions/count",
+          "description": "ABAP classes that build a view with z2ui5_cl_ui5_view_builder."
+        },
+        "emptyViews": {
+          "$ref": "#/definitions/count",
+          "description": "Builder classes whose reconstruction produced no document - the number that says the gate is not seeing the corpus."
+        },
+        "emptyApps": {
+          "$ref": "#/definitions/count",
+          "description": "Of `emptyViews`, the APP classes (`results[].emptyView`): what --fail-on-unresolved fails on."
+        },
+        "appsWithoutView": {
+          "$ref": "#/definitions/count",
+          "description": "App classes whose view is built in another class (`results[].appWithoutView`): judged by the source-side and lifecycle rules only."
+        },
+        "interfaceOnly": {
+          "$ref": "#/definitions/count",
+          "description": "Class includes and classes that are no app and build no view, read only for the abap2UI5 interface methods they implement (`results[].interfaceOnly`)."
+        },
+        "documents": {
+          "$ref": "#/definitions/count",
+          "description": "View documents reconstructed or read."
+        },
+        "controls": {
+          "$ref": "#/definitions/count",
+          "description": "Controls judged."
+        },
+        "aggregations": {
+          "$ref": "#/definitions/count",
+          "description": "Aggregation tags judged."
+        },
+        "attributes": {
+          "$ref": "#/definitions/count",
+          "description": "Attributes judged."
+        },
+        "bindings": {
+          "$ref": "#/definitions/count",
+          "description": "Attribute values holding a binding."
+        },
+        "icons": {
+          "$ref": "#/definitions/count",
+          "description": "Attribute values holding an sap-icon:// URI."
+        },
+        "depth": {
+          "$ref": "#/definitions/count",
+          "description": "Deepest nesting of any document."
+        },
+        "paths": {
+          "$ref": "#/definitions/count",
+          "description": "Binding paths the property gate asked the derived model about."
+        },
+        "pathsOpaque": {
+          "$ref": "#/definitions/count",
+          "description": "Of `paths`, those into a type the class does not declare: not judged."
+        },
+        "readInPart": {
+          "$ref": "#/definitions/count",
+          "description": "Sources whose view was read in part (an unread note; `results[].unread`)."
+        },
+        "unread": {
+          "$ref": "#/definitions/count",
+          "description": "Values and calls the reconstructor could not read, over all sources."
+        },
+        "rendered": {
+          "$ref": "#/definitions/count",
+          "description": "Documents the render gate loaded. 0 under --no-render."
+        },
+        "renderSkipped": {
+          "$ref": "#/definitions/count",
+          "description": "Results the render gate skipped (`results[].skippedRender`)."
+        },
+        "timings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Under --timing: label -> milliseconds (one decimal), slowest first - every rule as `rule:<id>`, the passes around them. {} without --timing."
+        },
+        "types": {
+          "$ref": "#/definitions/countMap",
+          "description": "Control name -> occurrences, most frequent first. Only here: per result it would repeat every name over a corpus."
+        },
+        "rules": {
+          "$ref": "#/definitions/countMap",
+          "description": "Rule id -> problems reported (after the rules block, directives and the baseline), most first. Render errors count as `render-error`."
+        },
+        "ruleHits": {
+          "$ref": "#/definitions/countMap",
+          "description": "Rule id -> findings the gate produced BEFORE the rules block, directives and the baseline suppressed anything, most first."
+        },
+        "abap2ui5": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The abap2UI5 release the sources need at least: the newest `since` among the dated abap2UI5 names they use, with those names newest first. null when no source uses one.",
+          "required": [
+            "minimum",
+            "uses"
+          ],
+          "properties": {
+            "minimum": {
+              "type": "string",
+              "description": "A release (`1.151.0`), or `main` / `DEV` for a name in no release yet."
+            },
+            "uses": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/definitions/abap2ui5Use"
+              }
+            }
+          }
+        }
+      }
+    },
+    "resultStats": {
+      "type": "object",
+      "description": "The structural profile of this source - the per-result parts of the run summary, without the control histogram.",
+      "required": [
+        "documents",
+        "controls",
+        "aggregations",
+        "attributes",
+        "bindings",
+        "icons",
+        "depth",
+        "rendered",
+        "paths",
+        "pathsOpaque"
+      ],
+      "properties": {
+        "documents": {
+          "$ref": "#/definitions/count",
+          "description": "Documents reconstructed (ABAP) or read (XML)."
+        },
+        "controls": {
+          "$ref": "#/definitions/count",
+          "description": "Controls judged."
+        },
+        "aggregations": {
+          "$ref": "#/definitions/count",
+          "description": "Aggregation tags judged."
+        },
+        "attributes": {
+          "$ref": "#/definitions/count",
+          "description": "Attributes judged."
+        },
+        "bindings": {
+          "$ref": "#/definitions/count",
+          "description": "Attribute values holding a binding."
+        },
+        "icons": {
+          "$ref": "#/definitions/count",
+          "description": "Attribute values holding an sap-icon:// URI."
+        },
+        "depth": {
+          "$ref": "#/definitions/count",
+          "description": "Deepest nesting."
+        },
+        "rendered": {
+          "$ref": "#/definitions/count",
+          "description": "Documents the render gate loaded."
+        },
+        "paths": {
+          "$ref": "#/definitions/count",
+          "description": "Binding paths asked about."
+        },
+        "pathsOpaque": {
+          "$ref": "#/definitions/count",
+          "description": "Binding paths into a type the class does not declare: not judged."
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "description": "The verdict on one source. The reconstructed documents and the model stay out of the report - they can be megabytes.",
+      "required": [
+        "file",
+        "kind",
+        "usesBuilder",
+        "findings",
+        "renderErrors",
+        "skippedRender",
+        "helperTokens",
+        "notes",
+        "unread"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "The path as the file was collected (relative when it was named relatively)."
+        },
+        "kind": {
+          "enum": [
+            "abap",
+            "xml"
+          ],
+          "description": "An ABAP class, or a view/fragment XML file."
+        },
+        "usesBuilder": {
+          "type": "boolean",
+          "description": "Whether the class calls z2ui5_cl_ui5_view_builder. true for XML."
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/finding"
+          },
+          "description": "What the property gate and the source rules report, after the rules block, directives and the baseline."
+        },
+        "renderErrors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Render-gate failures: what XMLView.create threw. Empty under --no-render."
+        },
+        "renderSeverity": {
+          "enum": [
+            "hint",
+            "warning",
+            "error"
+          ],
+          "description": "Present when the config's rules['render-error'] gives render errors a severity: what `renderErrors` count as. Without it they are errors."
+        },
+        "skippedRender": {
+          "type": "boolean",
+          "description": "The render gate skipped this source (view parts built in helper methods it cannot attribute)."
+        },
+        "helperTokens": {
+          "$ref": "#/definitions/count",
+          "description": "View parts built in helper methods the reconstruction could not attribute."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the reconstructor and the run say about this source, as text."
+        },
+        "unread": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/unreadNote"
+          },
+          "description": "Each unread note of `notes` (`unresolved …` / `unparsed …`) again, with where it was written: a value or a call no rule judged. Empty for XML."
+        },
+        "emptyView": {
+          "const": true,
+          "description": "Present on an APP class that opened a builder and produced no view - what --fail-on-unresolved fails on beside `unread`."
+        },
+        "appWithoutView": {
+          "const": true,
+          "description": "Present on an app class whose view is built in another class: judged by the source-side and lifecycle rules only, no view was checked."
+        },
+        "interfaceOnly": {
+          "const": true,
+          "description": "Present on a class include, or a class that is no app and builds no view, read only for the abap2UI5 interface methods it implements. Collected without --all-classes; not counted in `stats.abap`."
+        },
+        "inheritedView": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Present on an app by inheritance that builds no view itself: the ancestors whose view it was judged against, nearest first."
+        },
+        "stats": {
+          "$ref": "#/definitions/resultStats"
+        },
+        "abap2ui5Uses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/abap2ui5Use"
+          },
+          "description": "Present on an ABAP source that uses a dated abap2UI5 name: those names, newest first - what `stats.abap2ui5` is made of."
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "description": "One finding. The fields listed are common to every rule; a rule adds fields of its own (`since`, `allowed`, `replacement`, …), which this schema leaves open - `--explain <type>` says what a rule reports.",
+      "required": [
+        "type",
+        "severity",
+        "message",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "The rule id - what a config rules block, a directive and a baseline key name."
+        },
+        "severity": {
+          "$ref": "#/definitions/severity"
+        },
+        "message": {
+          "type": "string",
+          "description": "The sentence the stylish report prints."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The rule's card on the rules page."
+        },
+        "offset": {
+          "$ref": "#/definitions/count",
+          "description": "Character offset into the checked file. Absent where the finding has no place in it (a view part inlined from a helper method)."
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based line, with `column`. Absent with `offset`."
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based column; a leading byte-order mark is not counted."
+        },
+        "control": {
+          "type": "string",
+          "description": "The control the finding is about. Part of the baseline key."
+        },
+        "member": {
+          "type": "string",
+          "description": "The property, aggregation, event or other member the finding is about. Part of the baseline key; never a position."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The value the finding is about (a written value, a binding path, a length). Part of the baseline key; never a position."
+        },
+        "fixes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/fix"
+          },
+          "description": "Present on a finding whose correction is mechanical: what --fix applies."
+        }
+      },
+      "additionalProperties": true
+    },
+    "fix": {
+      "type": "object",
+      "description": "One edit: replace the characters [start, end) of the checked source with `text`.",
+      "required": [
+        "start",
+        "end",
+        "text"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/definitions/count"
+        },
+        "end": {
+          "$ref": "#/definitions/count"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "unreadNote": {
+      "type": "object",
+      "required": [
+        "line",
+        "column",
+        "text"
+      ],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string",
+          "description": "The note, exactly as it stands in `notes`."
+        }
+      }
+    },
+    "abap2ui5Use": {
+      "type": "object",
+      "description": "A dated abap2UI5 name as a person writes it, and the release that brought it.",
+      "required": [
+        "name",
+        "since"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "E.g. `component_path( )`, `cs_event-stop_timer`, `nav_app_leave( keep_messages = )`."
+        },
+        "since": {
+          "type": "string",
+          "description": "A release, or `main` / `DEV` for a name in no release yet."
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "description": "Present under --fail-on-unresolved (config failOnUnresolved): what the flag counted, and whether it failed the run - so a document saying `failing: 0` next to exit 1 names its reason.",
+      "required": [
+        "readInPart",
+        "unread",
+        "emptyViews",
+        "fails"
+      ],
+      "properties": {
+        "readInPart": {
+          "$ref": "#/definitions/count",
+          "description": "Sources whose view was read in part (`stats.readInPart`)."
+        },
+        "unread": {
+          "$ref": "#/definitions/count",
+          "description": "Values and calls left unread (`stats.unread`)."
+        },
+        "emptyViews": {
+          "$ref": "#/definitions/count",
+          "description": "App classes with builder calls and no view (`stats.emptyApps`)."
+        },
+        "fails": {
+          "type": "boolean",
+          "description": "Whether it failed the run: something was counted, and failOn is not never."
+        }
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "description": "Present when a baseline was applied (--baseline, config baseline, or abap2ui5lint-baseline.json found by default) - also on a run that collected no file.",
+      "required": [
+        "file",
+        "suppressed",
+        "byRule",
+        "stale",
+        "falsePositives"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "description": "The baseline file, as the run names it."
+        },
+        "suppressed": {
+          "$ref": "#/definitions/count",
+          "description": "Findings the baseline suppressed (not in `results`)."
+        },
+        "byRule": {
+          "$ref": "#/definitions/countMap",
+          "description": "Rule id -> suppressed findings."
+        },
+        "stale": {
+          "type": "array",
+          "description": "Entries whose finding is gone. Each fails the run on its own (not under failOn never).",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "count"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "The baseline key: `file|rule|control|member|value`."
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "How many findings of that key are gone."
+              }
+            }
+          }
+        },
+        "falsePositives": {
+          "$ref": "#/definitions/count",
+          "description": "Of `suppressed`, the findings under an entry marked as a false positive - a defect of a rule, not debt."
+        }
+      }
+    }
+  }
+}

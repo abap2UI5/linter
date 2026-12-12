@@ -13,7 +13,7 @@
  * contract, and each has its own script and workflow.
  *
  * The order matters only where one output feeds another: the sets module is
- * read by nothing here, the schema by nothing, the rule page and map by the
+ * read by nothing here, the two schemas by nothing, the rule page and map by the
  * registry alone - so the order below is simply the one the README lists.
  */
 import { spawnSync } from 'node:child_process';
@@ -24,6 +24,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GENERATORS = [
   'generate-sets.mjs',
   'generate-schema.mjs',
+  'generate-report-schema.mjs',
   'generate-rules-page.mjs',
   'generate-rule-map.mjs',
   'generate-compat.mjs',
