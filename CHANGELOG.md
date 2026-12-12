@@ -179,6 +179,28 @@
 
 ### Changed
 
+- **`removed-api` reports an implementation of a removed interface method,
+  and the class includes it needs are read.** `METHOD
+  z2ui5_if_client~<name>.` - or `ALIASES … FOR z2ui5_if_client~<name>` - of
+  a method the deprecations data marks removed is an error, gated by the
+  configured `abap2ui5` release as every removed-api finding: on that
+  release the class does not activate (`The method … is not declared or
+  inherited`). A downstream test double implementing `_event_client` passed
+  a green CI that way - from a `.clas.testclasses.abap` the directory walk
+  did not collect at all (rule 4). A class include (`.clas.testclasses.abap`,
+  `.clas.locals_imp.abap`, `.clas.locals_def.abap`, `.clas.macros.abap`) is
+  now collected when it implements a method of an abap2UI5 interface, and so
+  is a class that is neither an app nor builds a view; both are judged by
+  `removed-api` alone (`INTERFACE_ONLY_RULE`, `lib/check.mjs`), are never
+  reconstructed, stay out of the class index, carry `interfaceOnly: true`
+  on the result and are counted apart in the run summary (`interfaceOnly`
+  in the stats, "N implementations of an abap2UI5 interface … read for
+  removed methods") - not as app classes or views. `--watch` watches the
+  includes too. Over abap2UI5 the walk now reads 27 more sources (its test
+  includes, exits and the client implementation) and reports nothing in
+  them; samples-controls has none. A test double injected beside a port is
+  reported.
+
 - **`removed-api` and `non-released-api` read a name the runtime resolves
   from a string.** A literal that is exactly the name of a removed or moved
   framework object (removed-api) or one the released-API mirror knows

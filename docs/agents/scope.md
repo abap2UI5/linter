@@ -13,7 +13,10 @@ What is collected, which builders are read, how a name is resolved to a value an
   source-side rules and the ABAP-side rules that read the class rather than
   the view (`VIEWLESS_APP_RULE` in `lib/check.mjs`), and counted in the run
   summary as building no view here — plus raw `*.view.xml` /
-  `*.fragment.xml`, and any file NAMED on the command line that starts with
+  `*.fragment.xml`, a class include (`.clas.testclasses.abap`,
+  `.clas.locals_imp.abap`, …) or a class that is neither an app nor builds a
+  view when it implements an abap2UI5 interface method (a test double) -
+  judged by `removed-api` alone and counted apart (`interfaceOnly`) - and any file NAMED on the command line that starts with
   `<` — except abapGit's own `<abapGit …>` metadata (`*.clas.xml`,
   `*.devc.xml`), which bulk naming (`src/*`, a pre-commit hook's changed
   files) hands over too and which is never a view (`isAbapGitXml( )`).
