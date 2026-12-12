@@ -82,7 +82,7 @@ own silence, so three things describe the run instead of its findings:
 
 | | Where | Default |
 | --- | --- | --- |
-| **run summary** — sources, documents, controls/bindings/icons judged, the control histogram, gates, baseline shape, phase times | under the count line (`stylish`), `### Run summary` (`markdown`), `stats` (`json`) | on above one file; `--stats` / `--no-stats` |
+| **run summary** — sources, documents, controls/bindings/icons judged, the control histogram, the abap2UI5 release the sources need, gates, baseline shape, phase times | under the count line (`stylish`), `### Run summary` (`markdown`), `stats` (`json`) | on above one file; `--stats` / `--no-stats` |
 | **progress** — one rewriting line per gate, or one log line per file inside a collapsed `::group::` in Actions | **stderr**, so stdout stays pipeable | on a TTY and in Actions; `--progress` / `--no-progress` |
 | **badges** — two shields.io endpoint JSONs: the corpus (`abap2UI5` grey \| `148 apps · 172 views · 2,176 controls` blue) and the verdict (`check-abap2UI5` grey \| `N rules passed` green, N being the registry minus what the repo switched off) | the files `--badge-corpus` / `--badge`, or config `badge` (a list, one entry per kind) | off |
 
@@ -103,7 +103,52 @@ Rules that hold for all three:
   notes) is not in the document, so no property rule saw it.
   `runStats( )` counts the sources that carry such a note and the notes
   (`stats.readInPart`, `stats.unread`); the line is printed only where there
-  is one, and `--verbose` lists them.
+  is one, and `--verbose` lists them. Each note has a place: `prepareAbap( )`
+  and the check result carry `unread: [{ line, column, text }]` beside the unchanged `notes`
+  strings (1-based, `text` the note; a contract with the VS Code extension,
+  `UnreadNote` in types.d.ts). The offset is the builder call's, like a
+  finding's; a reader that has none (a one-statement helper inlined as
+  text) places it at the statement of the class the replay is in, and a
+  helper of another class replayed here at the call. Where they surface:
+  `--verbose` prints `file:line:col  note  <text>` on stdout with the rest
+  of the stylish report (the other notes keep `note: file: <text>`);
+  `--format json` has `unread` per result; SARIF has each as a
+  `toolExecutionNotification` (level `note`, with a physical location) in
+  `runs[0].invocations[0]`, so it reaches code scanning without being an
+  alert. markdown keeps the summary's count, and checkstyle and junit carry
+  problems only - a note is no problem, and a CI test tab would count it as
+  a failed test.
+- **`--fail-on-unresolved` (`failOnUnresolved`) makes both caveats a gate.**
+  Opt-in, because every corpus has some. It fails the run when a source was
+  read in part or an APP class opened a builder and produced no view
+  (`result.emptyView`, `stats.emptyApps` - a subset of `emptyViews`: a helper
+  class that builds into a handle it returns or is given hands over no
+  document by design, and an app whose view comes from another class has no
+  builder call at all, `appWithoutView`). The verdict is ONE line on stderr
+  naming the sources, the values and the classes, like `--max-warnings`'s,
+  and like it the flag does not fail under `--advisory` / `--fail-on never`
+  (said, exit 0). The json document carries `unresolved: { readInPart,
+  unread, emptyViews, fails }` under the flag, so `failing: 0` beside exit 1
+  has its reason. Without the flag the `read in part` line, the `views`
+  line's empty classes (where one is an app class) and the one-file run's
+  line name the flag.
+- **`abap2UI5` is the release the sources need at least**, said without a
+  configured release: `1.151.0 or later - component_path( ) and 2 more`.
+  A consumer app called `z2ui5_cl_ui5_view_builder=>component_path( )`
+  (1.151.0) and did not activate on an older installation, while
+  `abap2ui5-api-too-new` - the rule that knows - only speaks when `abap2ui5`
+  is configured, which almost nobody does. Every ABAP result carries the
+  dated names it uses (`abap2ui5Uses`, `lib/abap2ui5-usage.mjs`: client
+  constants and methods, a parameter a client method gained, the builder's
+  statics, a parameter a builder method gained - all from
+  `data/abap2ui5-since.json`); `runStats( )` takes the newest
+  (`stats.abap2ui5 = { minimum, uses }`, `null` without one) and
+  `abap2ui5Row( )` prints it, the names that need exactly that release
+  first. A name on abap2UI5's main or DEV reads `abap2UI5's main - in no
+  release yet`. With a release configured the row says whether it is
+  enough; when it is older the rule has reported each name, so the row is
+  the only thing added - no second finding. The rule reads the same list,
+  so the two cannot disagree. `test/review/abap2ui5-minimum-release.mjs`.
 - **`--timing` accounts, it does not benchmark.** It adds a `slowest` line
   (and `stats.timings` to the JSON document): every rule under `rule:<id>`
   (a few the property walk runs untimed stay inside `properties`), and what

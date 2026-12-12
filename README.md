@@ -108,6 +108,26 @@ hint that names the replacement and says whether your target already has it
 (`sap.m.MessagePage` → `IllustratedMessage`, which needs 1.98: keep it until
 the target moves). Every other rule still judges against `ui5`.
 
+## A newer abap2UI5 than this release knows
+
+The closed sets the linter judges wires against — frontend actions,
+formatters, companion controls and their events, released objects — are
+abap2UI5's, from the manifest the framework generates
+(`.github/shared/linter-manifest.json`); each release bundles a copy. An app
+on a framework commit newer than that copy names its manifest instead:
+
+```jsonc
+// abap2ui5lint.jsonc
+{
+  "abap2ui5Manifest": "../abap2UI5/.github/shared/linter-manifest.json"  // or --abap2ui5-manifest <file>
+}
+```
+
+Its sets replace the bundled ones for the run (a name it dropped is unknown
+too), the run's context line names it, and a file of another format fails
+the run. The library and `./check` take the parsed object as the
+`abap2ui5Manifest` option.
+
 ## Where it runs
 
 The CLI, a GitHub Action (`abap2UI5/linter@v0`), and a library — plus two

@@ -4,6 +4,213 @@
 
 ### Added
 
+- **Inherited views**: an app by inheritance that builds no view itself is
+  judged against the view an ancestor builds for it - the base-app design,
+  where the base's `render( )` builds on `me->` attributes and hands a handle
+  to hooks the concrete app redefines. Introduced into a downstream
+  repository on an in-house app framework, the linter left 42 of 57 app
+  classes "building no view here". The reconstructor replays the class the
+  runtime executes (`lib/inherited-view.mjs`): the subclass's own methods,
+  the ancestors' where it does not redefine them, `super->m( )` as the next
+  implementation above; attributes, seeds and the start path over the whole
+  family. Only when decidable - the chain in the run up to the app class, a
+  complete replay; an ABSTRACT hook nobody implements or a superclass outside
+  the repository leaves the class as it was. Findings in the inherited code
+  stay on the ancestor (reported once there, not once per subclass); the
+  subclass gets what it contributes - its hooks, the ABAP-side rules with the
+  ids and bound fields of its view - and the render gate renders its view
+  with its model. The result says whose (`inheritedView`), `--print-view`
+  names the ancestor, and the `--cache` key carries the ancestors' text.
+  samples-controls and abap2UI5 snapshots unchanged (no app by inheritance
+  there); a synthetic family of 400 samples-controls apps with empty
+  subclasses: 400 subclasses gain a document, no new finding.
+- **Every unread note has a place, and a run can fail on them**
+  (`--fail-on-unresolved`, config `failOnUnresolved`). A value or a call the
+  reconstructor could not read (`unresolved value expression dropped: …`,
+  `unresolved template expression: …`, `unparsed …`) is missing from the
+  view every rule judged, and said so only under `--verbose`, without a
+  position, absent from SARIF, and nothing could fail on it - the strongest
+  false green left. `prepareAbap( )` and each check result now carry
+  `unread: [{ line, column, text }]` beside the unchanged `notes` strings
+  (1-based, `text` the note; typed as `UnreadNote`): `--verbose` prints them as `file:line:col  note  …`,
+  `--format json` per result, SARIF as `toolExecutionNotifications` (level
+  `note`, with a physical location) in `invocations[0]`, so they are no
+  alerts. The opt-in flag fails the run, with one line on stderr naming the
+  sources, values and classes, when a source was read in part or an APP
+  class opened a builder and produced no view (`result.emptyView`,
+  `stats.emptyApps`) - not a helper class that builds into a handle it hands
+  out, not an app whose view comes from another class; not under
+  `--advisory` / `--fail-on never`. The json document says why under the
+  flag (`unresolved`). The summary's `read in part` line and its empty-view
+  count point at the flag. Measured: abap2UI5 35 positions in 9 sources
+  (30 distinct places - a helper replayed per call notes each call) and one
+  empty app class; samples-controls 145 in 28 sources (100 distinct), no
+  empty view. Findings and documents unchanged on both
+  (scripts/corpus-snapshot.mjs byte-identical).
+- **A run's own abap2UI5 manifest** - `--abap2ui5-manifest <file>`, the
+  config key `abap2ui5Manifest` (relative to the config) and the library /
+  `./check` option `abap2ui5Manifest` (the parsed object, so a browser
+  bundle needs no file system). The closed sets the wire, formatter,
+  companion-control and released-API rules judge against - frontend
+  actions, CONTROL_GLOBAL targets, cs_event values, formatters, CSS
+  properties, the CONTROL_BY_ID denylist and method kinds, filter operators,
+  shortcut tables, URL helper actions and policies, message box types, view
+  slots, the released package and the companion controls with their
+  properties and events - are then read from that file instead of the
+  bundled data/abap2ui5-manifest.json, for that run only. Why: abap2UI5's
+  own main went red twice because the framework added a name before a
+  linter release knew it (the frontend action `SET_CONTENT_DENSITY`,
+  abap2UI5#3175, which took a preview list and a manifest sync here and left
+  the framework merged red in between; the FileUploader event
+  `typeMissmatch`). The mirrors were module constants, read per import; the
+  sets are now resolved per run (`lib/closed-sets.mjs`) and handed to every
+  rule and reader as `sets`, with the bundled mirrors as the default. The
+  manifest REPLACES the bundled sets - it describes the release the app runs
+  on, so a name a newer framework dropped is unknown too; how a removed name
+  is described stays with lib/deprecations.mjs, and `removed-api` (a
+  `cs_event-<name>` constant) and `unknown-frontend-action` (a literal) never
+  judge the same token. What a manifest cannot carry stays the mirror's: the
+  release a CONTROL_GLOBAL method needs, a companion control property's type
+  (a name only the manifest has is untyped), an obsolete control's
+  replacement; the DEV preview is not added. A manifest of another schema,
+  missing a set or with a companion control name that is no identifier fails
+  the run, naming the file. The `--cache` key carries the manifest's content
+  hash, the context line names it, worker threads and the render harness
+  (`openRenderer({ ccControls })`) get it too. `unknown-message-box-type`
+  findings carry the run's types as `allowed`. `./check` exports
+  `closedSetsOf( )` for a consumer that runs `checkNodes( )` /
+  `checkAbapRules( )` itself (their new `sets` option). `loadConfig( )`
+  resolves the key against the config file, and `applyConfig( )` hands it
+  over as `abap2ui5ManifestFile` - a consumer that lays the config over its
+  options (mcp-server, the VS Code extension) keeps the bundled sets until it
+  reads that file and passes the object. The manifest's shape moved
+  from scripts/check-upstream.mjs to `lib/abap2ui5-manifest.mjs`, which both
+  read. Tests: test/review/run-manifest.mjs.
+- **`dialog-without-initial-focus`** (hint, data, opt-in): a `sap.m.Dialog`,
+  `Popover` or `ResponsivePopover` without `initialFocus` whose first
+  focusable control is a field that opens the on-screen keyboard (any
+  `InputBase`, a `SearchField`, a `StepInput`). From a consumer app whose
+  shop-floor users on touch scanners got the keyboard with every popup, from
+  a table's SearchField. The order is UI5's (1.71 and 1.154): a Dialog looks
+  in its custom header, subHeader, content and then its buttons (and focuses
+  an input only on a device UI5 calls a desktop), a Popover takes a begin/end
+  button first. The search walks through text and layout containers only; a
+  Button, Select, CheckBox, a list's rows, a read-only field or any control
+  it does not know ends it without a finding, and a disabled or invisible
+  field is skipped. Any `initialFocus` silences it (`association-unknown-id`
+  checks the id). Opt-in because it encodes a touch-device preference. Over
+  samples-controls (24) and abap2UI5 (4) with the rule switched on, every
+  finding is a form dialog or popover whose first field is an input - which
+  is what UI5 focuses; adding `initialFocus` to a reported port silences it.
+
+- **`display-root-mismatch` judges every root a view slot is fed**, not only
+  a `core:FragmentDefinition`: `view_display( )` and the nested slots go
+  through `XMLView.create`, which takes the root element as the view itself -
+  a `Page` or `Table` root is never created (1.71 drops it; later releases log
+  "XMLView's root node must be 'View'", and UI5's future mode rejects the
+  view). The shape a migration from the frozen builder leaves (that builder
+  wrote the `mvc:View` root and its `xmlns` itself): the probe
+  `factory( )->ele( \`Page\` )->a( n = \`titel\` … )` handed to
+  `view_display( )` had zero findings, because without a namespace nothing in
+  it resolves to a UI5 control. A popup root in NO namespace (no prefix, no
+  `xmlns`) is reported too - Fragment.load wraps a bare control root, but UI5
+  looks for `null.<Name>`. The controls under such a root are deliberately
+  not judged against `sap.m`, which is not what UI5 does. The two directions
+  the rule had keep their `value`; the new findings sit on the root element.
+  The card's own remedy (a `Dialog` root without `xmlns`) was the second
+  shape and is replaced. Over samples-controls and abap2UI5: no finding over
+  820 displayed roots; a real port with its `mvc:View` line removed is
+  reported.
+
+- **`aggregation-as-attribute`** (error, metadata): an attribute naming an
+  AGGREGATION of the control that XMLTemplateProcessor drops - a 0..1
+  aggregation without `altTypes` whatever its value (`Column header="Name"`,
+  from a consumer app whose tables showed no column headers), and a 0..n
+  aggregation with a value that is not a binding (`List items="Rows"`).
+  `unknown-property` accepts every member name, aggregations included, so
+  the property gate was green; the view loads with the slot empty (an
+  "unknown setting" assertion, a `Log.error` for 0..n) and UI5's future mode
+  rejects it - read off `createRegularControls` in 1.71 and 1.154. A bound
+  0..n aggregation and a 0..1 one with `altTypes` (`tooltip`, a Form's
+  `title`, a ui5.table Column's `label`/`template`) stay silent. The metadata
+  snapshot now carries `altTypes` on the 14 aggregations that declare them
+  (the generator, a commented-out `altTypes` is not one). Over
+  samples-controls and abap2UI5: no finding, over 1,000 aggregation
+  attributes judged in silence; the header of a real port's Column, moved
+  into an attribute, is reported.
+- **`data-reference-to-local`** (warning, lifecycle): in an app class, an
+  attribute (`DATA`/`CLASS-DATA`, `me->` or not, or a component of one)
+  assigned `REF #( x )`, `REF type( x )` or `GET REFERENCE OF x INTO …`,
+  where `x` - or its table line or component - is a `DATA` / inline
+  `DATA( )` / `FINAL( )` of the same method, a parameter passed by value, or
+  a field symbol whose every assignment points into one. The reference is a
+  stack reference: invalid once the method returns, and nothing the draft
+  can carry across the roundtrip (proposed in a downstream discussion to
+  avoid copying a table into a public attribute). Silent on a reference to
+  another attribute, `STATICS`, a parameter passed by reference (the
+  caller's data, unknown), `NEW #( )` and `CREATE DATA`. Read off the shared
+  model (`resolve( )`); none of `binding-to-local`,
+  `data-reference-below-app-attribute`, `nonpublic-data-reference` reads
+  what a reference is pointed at. Over abap2UI5 and samples-controls: no
+  finding (their `REF #( )` point at attributes); injected into a port,
+  reported.
+
+- **`event-arg-boolean-as-text`** (error, frontend-wires, fixable): an
+  event argument that is exactly `${$parameters>/p}`, where `p` is a
+  parameter the control's metadata (UI5 snapshot, custom controls) types
+  `boolean`, compared in that event's handler branch with the text `true` or
+  `false` (`=`, `<>`, `EQ`, `NE`, either side, any quote, any case). The
+  framework hands a boolean argument to the app as `X` or empty
+  (`request_parse_event_args( )`), so the comparison never matches - a user
+  of the live demo found it in a sample as a tree node that always said
+  "Opened". The fix writes `abap_true` / `abap_false`. A node rule, run
+  beside `unknown-event-parameter`; event and handler are tied together
+  with `eventScopes( )` as the other event-arg rules do. Not judged: string
+  parameters, an expression around the parameter, `$source>` values, an
+  index that is no literal, rows this source cannot count. Over abap2UI5
+  and samples-controls: no finding (the boolean arguments there are compared
+  with `abap_true`); the defect injected into a port is reported.
+
+- **`app-constructor-mandatory-parameter`** (warning, lifecycle): an app
+  class (`INTERFACES z2ui5_if_app`, or an app by inheritance) whose
+  `constructor` declares an IMPORTING parameter without `OPTIONAL` or
+  `DEFAULT`. abap2UI5 starts an app named in the URL (`?app_start=`) with
+  `CREATE OBJECT … TYPE (name)` and no parameters, so it dumps with
+  `CX_SY_DYN_CALL_PARAM_MISSING` - a consumer app met it as three production
+  `APP_START_ERROR` dumps. An app that is only a `nav_app_call( NEW … )`
+  target waives it with a directive. The model's signature reader now
+  records `OPTIONAL` (`optional: true`). Over abap2UI5 and samples-controls:
+  no finding (no app there has a constructor with parameters); injected into
+  a port, reported.
+- **The run summary names the abap2UI5 release the sources need.** A
+  consumer app called `z2ui5_cl_ui5_view_builder=>component_path( )` (new
+  in 1.151.0) and did not activate on a system with an older framework
+  (`Method "COMPONENT_PATH" is unknown`); `abap2ui5-api-too-new` reports
+  that only with `abap2ui5` configured, and it did not read the builder at
+  all. Now every run prints the newest release among the dated names its
+  sources use - `abap2UI5   1.144.1 or later - a( t = ),
+  cs_event-hash_attach_changed and 3 more` on samples-controls - with the
+  names that need exactly that release, `abap2UI5's main - in no release
+  yet` for a name only main or DEV has, and whether a configured release is
+  enough. `--format json` carries it as `stats.abap2ui5` (`{ minimum, uses
+  }`, null without one) and each result's `abap2ui5Uses`; the markdown
+  summary lists the row. The dated names are read in one place
+  (`lib/abap2ui5-usage.mjs`): the client's cs_event constants and methods,
+  a parameter a client method gained (`nav_app_leave( keep_messages = )`),
+  the builder's statics (`factory( )` 1.143.0, `component_path( )`) and,
+  new in `data/abap2ui5-since.json`, a parameter a builder method gained
+  (`builderParameters`: `a( t = )` came with 1.144.1, generated from the
+  builder at every release tag). About 2% of a `--no-render` run.
+
+- **`abap2ui5-api-too-new` reads the same list**, so with `abap2ui5`
+  configured a builder static, a client parameter or a builder parameter
+  newer than the release is an error at the call too (`member`
+  `builder-static`, `parameter`, `builder-parameter`). Only where the
+  release is configured: samples-controls against 1.148.0 stays at 0
+  findings; against 1.140.0 it goes from 1,633 to 3,936 (each builder
+  `factory( )`, which 1.140.0 does not have, and the parameters
+  `follow_up_action( t_arg = )`, `_event( arg = )` and the like).
+
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
   draft as it is and `CALL TRANSFORMATION` refuses it once it points to data
@@ -132,7 +339,83 @@
   samples-controls and samples-stack (about 2,500 literal ids): no finding;
   a blank injected into an id of samples 000 is reported.
 
+- **A release no longer needs a hand-pushed tag.** Every release so far
+  needed an annotated tag created and pushed from a maintainer's machine;
+  cloud sessions cannot push tags, and 0.13.3 sat on main untagged.
+  `node scripts/release-prepare.mjs patch|minor|<x.y.z>` now writes the
+  release commit (both versions, the lockfile, the generated files, the
+  Unreleased block under `## X.Y.Z - <date>`), a pull request merges it, and
+  dispatching `release.yml` on `main` with the new `publish` input creates
+  the annotated tag `vX.Y.Z` on that commit after the same gates as a tag
+  run, then publishes, moves `v0`, writes the GitHub release and dispatches
+  `evals.yml` - a tag created with the workflow's token starts no workflow
+  by itself. Refused from any ref but main, when the tag exists, when the
+  two package versions differ, or when the CHANGELOG has no section for the
+  version or entries left under Unreleased (`scripts/release-check.mjs`,
+  shared by both paths). The workflow is split into `verify` (the suite,
+  read-only, no environment) and `publish` (environment `release`, which
+  now approves a green run; no `npm ci` and no suite next to the publishing
+  identity). A pushed `v*.*.*` tag releases as before. RELEASING.md,
+  `test/review/release.mjs`.
+
 ### Changed
+
+- **A name abap2UI5 removed is an error in the obsolete-* rules, and says
+  since when.** `obsolete-model-update` called `client->view_model_update( )`
+  (and its four siblings) a call that "does nothing" - a warning - although
+  abap2UI5 removed all five in 1.151.0, so on a current framework the class
+  does not activate; the same held for `_bind_edit( )` (`obsolete-binder`,
+  removed 1.151.0), `_event_client( )` (`obsolete-frontend-event`, 1.152.0)
+  and `_bind( view = )` (`obsolete-bind-argument`, 1.144.1), tokens
+  `removed-api` leaves to these rules. Each now asks the vendored
+  deprecations: removed on the configured `abap2ui5` release - or with
+  `abap2ui5` unset, which means abap2UI5 from main - the finding is an
+  **error** whose message says "was removed from abap2UI5 in X — the class
+  does not activate from that release on" and keeps its fix; on an older
+  configured release it is the warning it was. The rules' default severity is
+  `error`; a `rules` override still wins. A run that passed under
+  `failOn: error` with one of these calls now fails. No such call in
+  abap2UI5 or samples-controls.
+- **`removed-api` reports an implementation of a removed interface method,
+  and the class includes it needs are read.** `METHOD
+  z2ui5_if_client~<name>.` - or `ALIASES … FOR z2ui5_if_client~<name>` - of
+  a method the deprecations data marks removed is an error, gated by the
+  configured `abap2ui5` release as every removed-api finding: on that
+  release the class does not activate (`The method … is not declared or
+  inherited`). A downstream test double implementing `_event_client` passed
+  a green CI that way - from a `.clas.testclasses.abap` the directory walk
+  did not collect at all (rule 4). A class include (`.clas.testclasses.abap`,
+  `.clas.locals_imp.abap`, `.clas.locals_def.abap`, `.clas.macros.abap`) is
+  now collected when it implements a method of an abap2UI5 interface, and so
+  is a class that is neither an app nor builds a view; both are judged by
+  `removed-api` alone (`INTERFACE_ONLY_RULE`, `lib/check.mjs`), are never
+  reconstructed, stay out of the class index, carry `interfaceOnly: true`
+  on the result and are counted apart in the run summary (`interfaceOnly`
+  in the stats, "N implementations of an abap2UI5 interface … read for
+  removed methods") - not as app classes or views. `--watch` watches the
+  includes too. Over abap2UI5 the walk now reads 27 more sources (its test
+  includes, exits and the client implementation) and reports nothing in
+  them; samples-controls has none. A test double injected beside a port is
+  reported.
+
+- **`removed-api` and `non-released-api` read a name the runtime resolves
+  from a string.** A literal that is exactly the name of a removed or moved
+  framework object (removed-api) or one the released-API mirror knows
+  (non-released-api, e.g. the renamed S-RTTI class `z2ui5_cl_srt_typedescr`)
+  is reported where the runtime resolves it as a name: the parentheses of
+  `CREATE OBJECT … TYPE ( … )`, `CREATE DATA`, `CALL METHOD ( … )=>`,
+  `describe_by_name( … )`, a `CONSTANTS` value, and a literal such a position
+  reads through a variable (`runtimeNameLiterals( )` in
+  `lib/abap-helpers.mjs`, read off the model's tokens). It compiles and fails
+  when it runs, and the message says so - after a migration, a downstream
+  helper still created the renamed class dynamically and popup names
+  survived in string constants. Only those positions: over abap2UI5 and
+  samples-controls, a literal anywhere would have been reported 20 times
+  (internal app names in the framework's own tests, a framework repository's
+  own objects), the positions hold 151 runtime names and none of them is a
+  framework object - no finding. `NEW ( … )` is no ABAP and is not read. An
+  object the linted repository defines (`ownObjects`) stays silent, and the
+  configured `abap2ui5` release gates as for a code reference.
 
 - **A finding about an unknown name names the nearest known one in its
   message.** `unknown-property`, `unknown-aggregation`, `unknown-control`,
@@ -166,6 +449,37 @@
   was matched case-sensitively, AGENTS.md rule 2); it is one now.
 
 ### Fixed
+
+- **`enum-binding-no-fallback` is silent where every row the class writes
+  sets the field.** On a consumer app's board it reported `backgroundColor`
+  bound to `AVATAR_COLOR` "with no fallback — an initial cell ships "" … the
+  whole view fails to render" although the class set the colour on every
+  card it wrote (a work area filled in a loop, an inline row inserted at an
+  index), and the agent writing it stepped over "the known false alarm". The
+  rule now reads every write to the bound table the class shows and stands
+  down when each sets the field to a non-initial literal or to a
+  `COND`/`SWITCH` with an `ELSE` whose every branch is one - `VALUE` rows, a
+  `FOR` comprehension, `APPEND`/`INSERT VALUE`, a work area given the field
+  in the same block before its `APPEND`, a cursor or `t[ … ]-field` write -
+  and nothing it cannot see fills the table (a `SELECT`, a method result,
+  `MOVE-CORRESPONDING`, `LINES OF`, `INITIAL LINE`, a parameter, a
+  `CHANGING` argument keep the finding). The message says "if a row leaves
+  it initial, …" instead of asserting the failure. Over samples-controls, abap2UI5 (src and node), mcp-server (bench and tests), vscode-extension, browser-playground and the linter's own test and experimental trees, all with `--all-classes`: 1 finding before, 1 after - a nested path over a table read from another class, which stays. The corpora carry almost no such finding because the older literal-row stand-down already covers seeded demo tables; the shapes this adds (a work area filled in a loop, `INSERT … INDEX`, a `FOR` comprehension, a cursor fix-up) are held by `test/fixtures/enumfallbackfilled.clas.abap`, which drew the finding before.
+
+- **`FileUploader httpRequestMethod`: one clean spelling at every target.**
+  At a target from 1.145 on, `httpRequestMethod="POST"` was refused as the
+  enum VALUE ("Write the key: Post") while `"Post"` was reported deprecated
+  ("use …POST instead"), so no spelling passed. The snapshot named one key
+  per value; `FileUploaderHttpRequestMethod` has two (`Post`, and `POST`
+  beside it since `Post` was deprecated). The generator now writes every key
+  of a value with several into a new, additive section `enumAliases`, with
+  the release each came (its own `@since`, else the release of the
+  deprecation that points to it); a view may write each key from that release
+  on, and a suggestion or the allowed list of `invalid-property-value` never
+  names a key deprecated at the target. Below 1.145 `Post` stays right and
+  `POST` is the value form it was, its message now saying from which release
+  it is a key. `enumKeys` keeps its shape. Generic over every enum with that
+  pattern - in UI5 1.154 this one.
 
 - **`unknown-property` judges a member name whose value the reconstructor
   could not resolve.** An attribute written with a local variable, a method

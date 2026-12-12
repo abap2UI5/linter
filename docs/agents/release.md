@@ -8,14 +8,44 @@ How a change reaches each channel. `RELEASING.md` has the procedure; this is the
   the render-gate bundle and the SHA pins downstream all follow main. npm is
   the exception: a published version is immutable and `npm i @abap2ui5/linter`
   has to keep meaning one thing, so it needs a deliberate version tag.
-- **npm — `.github/workflows/release.yml`, triggered by a `v*` tag.**
-  `npm version patch|minor|major && git push --follow-tags` is the whole
-  procedure. The job refuses to publish when the tag and `package.json`
-  disagree (a burned version number cannot be reused), reruns the full suite
-  including the render half on the exact commit, packs the tarball and
-  installs it into a scratch directory to prove the `files` allowlist did not
-  drop a `lib/` or `data/` file. Dispatching the workflow by hand runs all of
-  that and stops short of the publish.
+- **npm — `.github/workflows/release.yml`, a dispatch from main or a `v*` tag.**
+  The usual procedure is a pull request and a button: `node
+  scripts/release-prepare.mjs patch|minor` writes the release commit (both
+  versions, the generated files, the Unreleased block under a dated heading),
+  it is merged like any change, and the workflow is dispatched on `main` with
+  `publish` ticked. After the gates the run creates the annotated tag
+  `v<version>` itself, with its own token, and publishes. A pushed `v*.*.*`
+  tag runs the same jobs and is still supported.
+  - **Why the dispatch exists.** Every release before it needed an annotated
+    tag created and pushed by hand from a maintainer's machine: cloud agent
+    sessions cannot push tags (their git proxy admits branch pushes only), and
+    hand-run release scripts failed locally on a lost execute bit and on zsh's
+    `!` history expansion. 0.13.3 sat on main untagged while npm served 0.13.2.
+  - **A tag created by `GITHUB_TOKEN` starts no workflow**, so the dispatched
+    run cannot create the tag and leave the rest to a tag run. Everything a
+    tag push sets off is in the same run (`publish`, `after-publish`: npm,
+    `v0`, the GitHub release) or dispatched from it (`evals.yml`, the one
+    tag-triggered workflow besides this one; `workflow_dispatch` is an event
+    that token may start). `bundle.yml`, `pages.yml` and `release-due.yml`
+    follow pushes to main and already ran on the merge.
+  - **The gates, both paths** (`scripts/release-check.mjs`, job `verify`): the
+    tag and both package.json versions agree (a burned version number cannot
+    be reused), the CHANGELOG has the version's section and nothing under
+    Unreleased; a dispatch with `publish` is refused from any ref but `main`
+    and when the tag exists already (except a re-run of the same run on the
+    same commit). Then the full suite including the render half on the exact
+    commit, both tarballs packed, and the linter's installed into a scratch
+    directory to prove the `files` allowlist did not drop a `lib/` or `data/`
+    file. A dispatch without `publish` is that job alone - the dry run.
+  - **The permissions.** `verify` installs the lockfile and runs the suite, so
+    it gets `contents: read` and no environment. `publish` runs in the
+    environment `release` (deployment rule: tags `v*.*.*` and branch `main`;
+    the required reviewers are configured there), holds `id-token: write` and,
+    for the dispatched tag only, `contents: write` - acceptable there because
+    it runs no third-party code: no `npm ci`, no tests, only pinned actions,
+    the pinned npm and `npm publish` of the repository's own files, which
+    needs no `node_modules`. Its approval comes after a green `verify` and
+    before the tag exists, so a release turned down leaves nothing behind.
   - Publishing uses **trusted publishing (OIDC)**, so there is no `NPM_TOKEN`
     to leak or rotate and npm attaches a provenance attestation. Two manual
     steps precede the first automated release, in this order: the npm
@@ -31,8 +61,8 @@ How a change reaches each channel. `RELEASING.md` has the procedure; this is the
     force-moves the major tag (`v0`, `v1` later) onto the release commit, so
     `uses: abap2UI5/linter@v0` is the documented pin instead of the
     unpinnable `@main`. Only the alias moves — `v0.1.0` stays put for anyone
-    who needs a build to stay reproducible. That job is separate so the
-    publish job keeps `contents: read`.
+    who needs a build to stay reproducible. That job (`after-publish`) is
+    separate so the publish job's write access stays limited to its own tag.
   - A tagged release is also the **prerequisite for the GitHub Marketplace
     listing** (the Action needs a release to be published from; `action.yml`
     already carries the required `branding`). Marketplace publishing itself

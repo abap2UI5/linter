@@ -30,6 +30,15 @@
  *                      version constant of z2ui5_if_app there): a client API
  *                      name added after it is abap2ui5-api-too-new - the
  *                      class does not activate. Also "abap2ui5" in the config
+ *   --abap2ui5-manifest <file>
+ *                      a manifest of abap2UI5's closed sets, in the format of
+ *                      its .github/shared/linter-manifest.json: the frontend
+ *                      actions, formatters, companion controls, released
+ *                      objects ... of this run are read from it instead of
+ *                      the manifest this release bundles - for the framework's
+ *                      own CI, and for an app pinned to a framework commit.
+ *                      Another schema or a missing set fails the run. Also
+ *                      "abap2ui5Manifest" in the config (relative to it)
  *   --distribution <d>  sapui5 or openui5 - which distribution the target
  *                      system serves. On openui5, controls from SAPUI5-only
  *                      libraries (sap.ui.comp, sap.suite.*, ...) are reported
@@ -48,6 +57,14 @@
  *                      errors only while still capping the warning debt.
  *                      Not under --advisory / --fail-on never, which promise
  *                      exit 0. Also settable as "maxWarnings" in the config
+ *   --fail-on-unresolved  fail the run when part of a view was never judged:
+ *                      a value or a call the reconstructor could not read
+ *                      (the summary's "read in part"), or an app class that
+ *                      opened a builder and produced no view. A helper class
+ *                      that builds no document of its own and an app whose
+ *                      view comes from another class do not count. Not under
+ *                      --advisory / --fail-on never. Also settable as
+ *                      "failOnUnresolved" in the config
  *   --format <f>       stylish (default), json, markdown, sarif, checkstyle
  *                      or junit. --json is a shorthand for --format json.
  *                      sarif is the shape github/codeql-action/upload-sarif
@@ -131,7 +148,7 @@
  *                      --no-progress switches it off
  *   --badge <file>     write a shields.io endpoint JSON for the verdict, so a
  *                      repo can show it in the README ("check-abap2UI5 |
- *                      205 rules passed" green, "7 errors" red)
+ *                      210 rules passed" green, "7 errors" red)
  *   --badge-corpus <file>
  *                      the same for what the corpus IS, blue and without a
  *                      verdict in it ("abap2UI5 | 148 apps · 172 views ·
@@ -215,7 +232,8 @@
  *   --all-classes      collect every .clas.abap; a class that builds no view is
  *                      judged by the source-side rules alone (config: allClasses)
  *   --advisory         report only, always exit 0 (same as --fail-on never)
- *   --verbose          print reconstruction notes
+ *   --verbose          print reconstruction notes - a value or call the
+ *                      reconstructor could not read as file:line:col
  *   --print-view       print the view each class was judged as - its
  *                      reconstructed document(s), as XML, each under a line
  *                      naming the file and the method it is built in (on
@@ -274,6 +292,8 @@ import { checkFiles, collectFiles, screenshotFiles, checkAbapSource, checkXmlSou
 import { classIndexOf, classIndexDeps } from './lib/guide-rules.mjs';
 import { ownObjectsOf, objectNameOf } from './lib/project-index.mjs';
 import { findConfig, loadConfig, applyConfig, CONFIG_NAMES } from './lib/config.mjs';
+import { parseManifest } from './lib/abap2ui5-manifest.mjs';
+import { closedSetsOf } from './lib/closed-sets.mjs';
 import { snapshotVersion, withinUi5Floor } from './lib/properties.mjs';
 import { SEVERITIES, severityRank, severityOf, OPT_IN, RENDER_RULE } from './lib/findings.mjs';
 import { applyFixes, MAX_FIX_PASSES } from './lib/fix.mjs';
@@ -281,7 +301,7 @@ import { missingRenderDeps, renderFallback, renderDepsError, openRenderer, runti
 import { loadBaseline, loadFalsePositives, applyBaseline, updateBaseline as mergeBaseline, writeBaseline, baselineBase } from './lib/baseline.mjs';
 import { falsePositiveIssue } from './lib/false-positive.mjs';
 import { DEFAULT_CACHE_FILE, cacheContext, loadCache, saveCache, hashOf, cacheable } from './lib/cache.mjs';
-import { FORMATS, summarize, contextLine, formatStylish, formatJson, formatMarkdown, formatSarif, formatCheckstyle, formatJunit, githubAnnotations, runStats, createProgress, badgeEndpoint, ruleIndex, formatExplain, formatRuleIndex, explainFooter, terminalSafe } from './lib/report.mjs';
+import { FORMATS, summarize, contextLine, formatStylish, formatJson, formatMarkdown, formatSarif, formatCheckstyle, formatJunit, githubAnnotations, runStats, createProgress, badgeEndpoint, ruleIndex, formatExplain, formatRuleIndex, explainFooter, terminalSafe, unresolvedVerdict, emptyAppsHint } from './lib/report.mjs';
 import { RULES_PAGE } from './lib/rule-docs.mjs';
 import { caseMatch } from './lib/suggest.mjs';
 import { outsideTree, HERE, ownPackage, ownVersion, shownPath, DEFAULT_BASELINE_FILE, defaultBaselineDir, USAGE, wrapUsage, usageBlock, schemaRef } from './lib/cli/support.mjs';
@@ -460,6 +480,26 @@ function resolveRun() {
       }
     }
   }
+  /* The abap2UI5 manifest: the flag's path, or the config's (applyConfig
+   * puts it under abap2ui5ManifestFile, resolved against the config). The
+   * option itself is the parsed manifest (lib/closed-sets.mjs), read here -
+   * per run, so --watch picks up a manifest the framework regenerated. */
+  if (o.abap2ui5ManifestFile) {
+    const file = o.abap2ui5ManifestFile;
+    let text;
+    try {
+      text = fs.readFileSync(file, 'utf8');
+    } catch (e) {
+      die(`${file}: ${e.code === 'ENOENT' ? 'no such file' : e.code === 'EISDIR' ? 'is a directory' : `cannot be read - ${e.message}`}`
+        + ` - check the abap2UI5 manifest path (--abap2ui5-manifest, or "abap2ui5Manifest" in ${configFile ? shownPath(configFile) : 'the config'})`);
+    }
+    try {
+      o.abap2ui5Manifest = parseManifest(text);
+    } catch (e) {
+      die(`${file}: not an abap2UI5 manifest this linter reads - ${e.message}`
+        + ' (the format of abap2UI5\'s .github/shared/linter-manifest.json)');
+    }
+  }
   /* Nothing names a baseline: the default file is read when it is where
    * --update-baseline without --baseline puts it (DEFAULT_BASELINE_FILE). A
    * file that is not there is not an error here - only a NAMED baseline that
@@ -580,7 +620,7 @@ const rendererFor = async (o) => {
     const pages = Number.isInteger(o.renderPages) && o.renderPages > 0 ? o.renderPages : 4;
     // Ctrl+C is this loop's to answer (exit 0, see stop below), not
     // Playwright's, whose default handler would exit the process with 130
-    warm = await openRenderer({ pages, handleSIGINT: false });
+    warm = await openRenderer({ pages, handleSIGINT: false, ccControls: closedSetsOf(o.abap2ui5Manifest).ccControls });
   }
   return warm;
 };
@@ -1200,7 +1240,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
 
   const summary = summarize(results);
   summary.failing = results.filter(failsBuild).length;
-  const context = contextLine(opt, summary, snapshotVersion());
+  const context = contextLine({ ...opt, abap2ui5ManifestFile: opt.abap2ui5ManifestFile && shownPath(opt.abap2ui5ManifestFile) }, summary, snapshotVersion());
   const stats = runStats(results);
 
   /* The run summary answers what the findings cannot: WHAT was checked. A clean
@@ -1209,6 +1249,12 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
    * file needs none of that, so the default is by corpus size. */
   const showStats = (opt.stats ?? files.length > 1) && !opt.quiet;
   const configShown = configFile && shownPath(configFile);
+  /* --fail-on-unresolved / "failOnUnresolved": a view read in part, or an
+   * app class whose builder calls produced none, fails the run - opt-in,
+   * because every corpus has some. Decided here, before the report, so the
+   * json document can name it as the reason for its exit code. */
+  const unresolved = opt.failOnUnresolved ? unresolvedVerdict(stats) : null;
+  const unresolvedFails = Boolean(unresolved) && threshold !== Infinity;
   const reportOpt = {
     ...opt,
     context,
@@ -1221,7 +1267,14 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
     config: configShown && !opt.quiet ? { file: configShown, ignored } : null,
   };
 
-  if (opt.format === 'json') console.log(formatJson(results, summary, { ...reportOpt, stats }));
+  const jsonOpt = {
+    ...reportOpt,
+    stats,
+    unresolved: opt.failOnUnresolved
+      ? { readInPart: stats.readInPart, unread: stats.unread, emptyViews: stats.emptyApps, fails: unresolvedFails }
+      : null,
+  };
+  if (opt.format === 'json') console.log(formatJson(results, summary, jsonOpt));
   else if (opt.format === 'sarif') console.log(formatSarif(results));
   else if (opt.format === 'checkstyle') console.log(formatCheckstyle(results));
   else if (opt.format === 'junit') console.log(formatJunit(results));
@@ -1236,7 +1289,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
    * the count is non-zero; the summary carries the same numbers when it
    * prints. */
   if (opt.format === 'stylish' && !showStats) {
-    if (stats.emptyViews) console.log(`abap2ui5lint: ${stats.emptyViews} class${stats.emptyViews === 1 ? '' : 'es'} opened a builder and produced no view`);
+    if (stats.emptyViews) console.log(`abap2ui5lint: ${stats.emptyViews} class${stats.emptyViews === 1 ? '' : 'es'} opened a builder and produced no view${emptyAppsHint(stats)}`);
     if (stats.appsWithoutView) {
       console.log(`abap2ui5lint: ${stats.appsWithoutView} app class${stats.appsWithoutView === 1 ? ' builds' : 'es build'} no view here (the view comes from another class)`
         + ' - judged by the source-side and lifecycle rules only, no view was checked');
@@ -1252,7 +1305,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
    * a serialization and nothing else. */
   for (const [what, file, text] of [
     ['the SARIF file', opt.sarifOut, () => formatSarif(results)],
-    ['the JSON file', opt.jsonOut, () => formatJson(results, summary, { ...reportOpt, stats })],
+    ['the JSON file', opt.jsonOut, () => formatJson(results, summary, jsonOpt)],
   ]) {
     if (file) writeBeside(what, file, `${text()}\n`);
   }
@@ -1269,9 +1322,17 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
     for (const s of baselineStale) console.log(`  ! stale: ${terminalSafe(s.key)} (${s.count})`);
   }
 
+  /* The unread notes with the place they were written - `file:line:col`,
+   * the shape a terminal and an editor's link matcher both take - and the
+   * rest of the notes as before. */
   if (opt.verbose && opt.format === 'stylish') {
     for (const r of results) {
-      for (const n of r.notes) console.log(`note: ${terminalSafe(path.relative(process.cwd(), r.file))}: ${terminalSafe(n)}`);
+      const file = terminalSafe(path.relative(process.cwd(), r.file));
+      const placed = [...(r.unread ?? [])];
+      for (const n of r.notes) {
+        const u = placed[0]?.text === n ? placed.shift() : null;
+        console.log(u ? `${file}:${u.line}:${u.column}  note  ${terminalSafe(n)}` : `note: ${file}: ${terminalSafe(n)}`);
+      }
     }
   }
 
@@ -1301,12 +1362,17 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
    * printed. Decided the way the progress line is - stderr is a terminal -
    * and on stderr like it, so a redirected stdout stays the report; never in
    * --quiet and never beside a machine format (explainFooter returns null). */
+  if (unresolved) {
+    console.error(`abap2ui5lint: --fail-on-unresolved: ${unresolved.line}`
+      + (unresolvedFails ? ' - part of the view was never judged (--verbose lists where)' : ' (not failing: --fail-on never / --advisory)'));
+  }
+
   const footer = explainFooter(results, { quiet: opt.quiet, format: opt.format, tty: process.stderr.isTTY === true });
   if (footer) console.error(footer);
 
   // an output the run was asked for and could not write is a tool error (2)
   if (outputFailed) return 2;
-  return summary.failing > 0 || staleFails(baselineStale) || (overWarningCap && threshold !== Infinity) ? 1 : 0;
+  return summary.failing > 0 || staleFails(baselineStale) || (overWarningCap && threshold !== Infinity) || unresolvedFails ? 1 : 0;
 }
 
 if (watchMode) {

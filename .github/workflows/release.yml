@@ -15,19 +15,54 @@ name: Publish to npm
 # that needs a deliberate, immutable version, because a published version can
 # never be changed and `npm i @abap2ui5/linter` has to keep meaning one thing.
 #
-# To cut a release (--no-git-tag-version because npm would otherwise commit and
-# tag the root alone, leaving the workspace bump out of the tagged commit):
-#   npm version patch|minor|major --workspaces --include-workspace-root --no-git-tag-version
-#   git commit -am "release vX.Y.Z" && git tag -a vX.Y.Z -m "release vX.Y.Z"
-#   git push --follow-tags && git push origin vX.Y.Z
-# Both versions must match the tag; the job refuses to publish when they do not.
+# Two ways to start a release, one pipeline behind them (RELEASING.md):
 #
-# The -a is not decoration and the second push is not redundant:
-# `--follow-tags` pushes ANNOTATED tags only and skips a lightweight one
-# WITHOUT A WORD - `git tag vX.Y.Z` (no -a) plus `git push --follow-tags`
-# reports "main -> main", leaves the release commit on main with no tag
-# behind it, and nothing here ever runs. The explicit tag push makes the
-# release independent of which kind of tag was cut.
+#   A. DISPATCHED (the usual one). Prepare the release commit on a branch:
+#        node scripts/release-prepare.mjs patch|minor|<x.y.z>
+#      (both versions, the generated files, CHANGELOG's Unreleased block under
+#      a dated heading), merge the pull request, then Actions -> Publish to
+#      npm -> Run workflow on `main` with `publish` ticked. After the same
+#      gates as a tag run, the run creates the annotated tag v<version> on the
+#      dispatched commit itself and publishes. No tag is pushed by a person.
+#
+#      Why it exists: every release before it needed an annotated tag created
+#      and pushed by hand from a maintainer's machine. Cloud agent sessions
+#      cannot push tags at all (their git proxy admits branch pushes only),
+#      and hand-run release scripts failed locally on a lost execute bit and
+#      on zsh's `!` history expansion - 0.13.3 sat on main untagged.
+#
+#   B. A PUSHED TAG (as before). --no-git-tag-version because npm would
+#      otherwise commit and tag the root alone, leaving the workspace bump out
+#      of the tagged commit:
+#        npm version patch|minor|major --workspaces --include-workspace-root --no-git-tag-version
+#        git commit -am "release vX.Y.Z" && git tag -a vX.Y.Z -m "release vX.Y.Z"
+#        git push --follow-tags && git push origin vX.Y.Z
+#      Both versions must match the tag; the run refuses to publish when they
+#      do not.
+#
+#      The -a is not decoration and the second push is not redundant:
+#      `--follow-tags` pushes ANNOTATED tags only and skips a lightweight one
+#      WITHOUT A WORD - `git tag vX.Y.Z` (no -a) plus `git push --follow-tags`
+#      reports "main -> main", leaves the release commit on main with no tag
+#      behind it, and nothing here ever runs. The explicit tag push makes the
+#      release independent of which kind of tag was cut.
+#
+# A tag created with the workflow's own token starts NO workflow (GitHub's
+# rule against recursive runs), so path A cannot hand over to path B by
+# creating the tag and stopping. Everything a tag push sets off happens in
+# this run instead, or is dispatched from it explicitly:
+#   - the publish, the `v0` alias, the GitHub release: jobs of this workflow,
+#     run for both paths;
+#   - evals.yml (`on: push: tags: v*`): dispatched by the `evals` job on the
+#     new tag - workflow_dispatch is one of the two events that token MAY
+#     start (repository_dispatch is the other);
+#   - bundle.yml, pages.yml, release-due.yml: driven by pushes to main, not by
+#     tags, so the merge of the release commit already ran them.
+#
+# The jobs, in order: `verify` (every gate, no environment, read-only) ->
+# `publish` (environment `release`: the approval, then on path A the tag, then
+# npm) -> `after-publish` (the alias and the GitHub release) and, on path A,
+# `evals`. A dispatch without `publish` is the dry run: `verify` alone.
 #
 # ---------------------------------------------------------------------------
 # One-time setup, in this order - the workflow cannot do either step itself:
@@ -72,107 +107,121 @@ on:
       # correct action is worse than no run.
       - 'v*.*.*'
   # A publish is irreversible, so it is worth being able to run everything
-  # EXCEPT the publish. Dispatching this workflow does exactly that: the same
-  # gates, the same tarball, no registry write.
+  # EXCEPT the publish: a dispatch with `publish` off does exactly that - the
+  # same gates, the same tarball, no tag, no registry write. With `publish` on,
+  # from main only, it is path A of the header.
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Release: tag v<package.json version> on this commit and publish it to npm (main only). Off = dry run.'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# One release at a time: two dispatches of the same version would otherwise
+# both pass `verify` before either has created the tag.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  publish:
+  # Every gate, on the exact commit being released. No environment and a
+  # read-only token: this is the job that installs the lockfile and runs the
+  # suite - third-party code - so it holds neither the publishing identity nor
+  # write access, and the approval in `release` comes after a green run.
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # The publishing identity is minted here and nowhere else: not workflow
-    # wide, where `after-publish` (contents: write) could mint one too. The
-    # environment `release` carries the deployment rule (tags `v*.*.*`, and
-    # `main` for the dispatched dry run) and is
-    # the environment named in each package's npm Trusted Publisher settings.
-    environment: release
     permissions:
       contents: read
-      id-token: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      mode: ${{ steps.release.outputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: npm
-          registry-url: https://registry.npmjs.org
-
-      # Node 22 ships npm 10.x, which has no OIDC support at all - it would
-      # fall through to asking for a token and fail confusingly. Trusted
-      # publishing needs 11.5.1 or newer.
-      #
-      # PINNED, not `@latest`: this is the one job in the repository that holds
-      # a publishing identity, and `@latest` hands whatever npm published this
-      # morning the right to run inside it. Every action next to it is pinned by
-      # SHA for exactly that reason. Raise the pin deliberately, like any other.
-      - name: Use an npm that can publish via OIDC
-        run: npm install -g npm@12.0.2
 
       - run: npm ci
 
-      # The tag is the version claim; package.json is what actually gets
-      # published. Catching a mismatch here costs a minute, catching it after
-      # the fact costs a burned version number - npm never lets one be reused.
-      - name: Tag and package.json must agree
-        if: startsWith(github.ref, 'refs/tags/')
+      # What this run is: `release` (a pushed version tag, or a dispatch with
+      # `publish` from main) or `dry-run` (a dispatch without it). A dispatch
+      # with `publish` from any other ref is refused here - the release commit
+      # is one that went through a pull request into main.
+      #
+      # Then the checks (scripts/release-check.mjs): the tag is the version
+      # claim and package.json is what actually gets published, so a mismatch
+      # caught here costs a minute and one caught after the fact a burned
+      # version number; the runtime has to carry the same version, because the
+      # linter names it as its peer by a minor range; and CHANGELOG.md has to
+      # have the version's section with nothing left under Unreleased, because
+      # that section IS the release notes (`after-publish` quotes it) - 0.6.0
+      # and 0.6.1 were both tagged with their entries still under Unreleased.
+      # A dry run reports what a release would refuse and carries on.
+      - name: What this run releases, and may it
+        id: release
+        env:
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          PKG="v$(node -p "require('./package.json').version")"
-          if [ "$PKG" != "$GITHUB_REF_NAME" ]; then
-            echo "tag $GITHUB_REF_NAME does not match package.json ($PKG)" >&2
-            exit 1
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            MODE=release; TAG="$GITHUB_REF_NAME"
+          elif [ "$PUBLISH" = true ]; then
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::a release is dispatched from main only, not from $GITHUB_REF - merge the release commit first"
+              exit 1
+            fi
+            MODE=release; TAG="v$VERSION"
+          else
+            MODE=dry-run; TAG="v$VERSION"
           fi
-          # The runtime is published from this same tag and is named as the
-          # linter's peer by an exact minor range, so a version that lags here
-          # publishes a pair that cannot be installed together.
-          RT="v$(node -p "require('./linter-render/package.json').version")"
-          if [ "$RT" != "$GITHUB_REF_NAME" ]; then
-            echo "tag $GITHUB_REF_NAME does not match linter-render/package.json ($RT)" >&2
-            echo "bump both: npm version <level> --workspaces --include-workspace-root" >&2
-            exit 1
+          if [ "$MODE" = release ]; then
+            node scripts/release-check.mjs --tag "$TAG"
+          else
+            node scripts/release-check.mjs --tag "$TAG" --warn
           fi
-          echo "publishing $PKG"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "$MODE: $TAG at $GITHUB_SHA"
 
-      # The changelog IS the release notes: `after-publish` quotes the section
-      # whose heading matches the tag. That job checks for the section too, but
-      # it runs after the packages are on npm, so all it can do is warn and
-      # point the release at the file - deliberately, because a red run for
-      # something cosmetic after an irreversible step teaches people to ignore
-      # red release runs.
-      #
-      # What that leaves uncovered is the rename itself, and it went uncovered:
-      # 0.6.0 and 0.6.1 were both tagged with their entries still under
-      # `## Unreleased` - two `## Unreleased` headings stacked up on main, and
-      # the two versions people actually install had no notes until the
-      # sections were filed by hand afterwards.
-      #
-      # Before the publish the calculus is the opposite way round: nothing is
-      # on the registry yet, so a forgotten rename costs a deleted tag rather
-      # than a burned version number. abap2UI5/mcp-server gates its release the
-      # same way; this one additionally matches the heading the way the notes
-      # step does, so `## 0.2.10` cannot satisfy a `0.2.1` release.
-      - name: The changelog carries this version, and Unreleased is empty
-        if: startsWith(github.ref, 'refs/tags/')
-        run: |
-          node -e '
-            const fs = require("fs");
-            const version = require("./package.json").version;
-            const sections = fs.readFileSync("CHANGELOG.md", "utf8").split(/^## /m).slice(1);
-            const unreleased = sections.find((s) => /^unreleased/i.test(s));
-            const left = unreleased ? unreleased.split("\n").slice(1).join("\n").trim() : "";
-            if (left) {
-              console.error("CHANGELOG.md still has entries under ## Unreleased - move them under ## " + version + " before tagging:\n" + left.slice(0, 400));
-              process.exit(1);
+      # Path A creates the tag, so the tag must not be there yet: an existing
+      # v<version> is a version somebody already released or is releasing, and
+      # tagging it again would either fail later or, worse, describe two
+      # commits with one number. The one exception is a re-run of THIS run
+      # whose `publish` job got as far as the tag: same commit, later attempt.
+      - name: The tag does not exist yet
+        if: github.event_name == 'workflow_dispatch' && steps.release.outputs.mode == 'release'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        with:
+          script: |
+            const tag = process.env.TAG;
+            let ref;
+            try {
+              ({ data: ref } = await github.rest.git.getRef({ ...context.repo, ref: `tags/${tag}` }));
+            } catch (e) {
+              if (e.status !== 404) throw e;
+              core.info(`${tag} does not exist yet - the publish job creates it on ${context.sha}`);
+              return;
             }
-            const heading = new RegExp("^" + version.replace(/\./g, "\\.") + "( |$)");
-            if (!sections.some((s) => heading.test(s.split("\n")[0].trim()))) {
-              console.error("CHANGELOG.md has no \"## " + version + "\" section - the version being published needs one");
-              process.exit(1);
+            let sha = ref.object.sha;
+            if (ref.object.type === 'tag') {
+              ({ data: { object: { sha } } } = await github.rest.git.getTag({ ...context.repo, tag_sha: sha }));
             }
-            console.log("changelog ok: ## " + version + " exists, nothing left under Unreleased");
-          '
+            if (Number(process.env.GITHUB_RUN_ATTEMPT) > 1 && sha === context.sha) {
+              core.info(`${tag} is already on ${sha} - a re-run of this release, carrying on`);
+              return;
+            }
+            core.setFailed(`${tag} already exists (on ${sha.slice(0, 12)}). A released version is never released again: `
+              + 'prepare the next one (node scripts/release-prepare.mjs patch). If the tag is wrong and nothing was '
+              + `published, delete it (git push --delete origin ${tag}) and dispatch again.`);
 
       # Same gate as ci.yml, on the exact commit being published rather than
       # on whatever passed on main - the render half of the suite needs the
@@ -184,14 +233,10 @@ jobs:
       - run: npx playwright install chromium --with-deps
       - run: npm test
 
-      # Build the tarball first and print what is in it. `files` in
-      # package.json is an allowlist, so the failure mode is a lib/ or data/
-      # file silently missing from the published package while every local
-      # test passes against the working tree.
-      # Both packages, so the contents of each are on the log. `files` in
-      # package.json is an allowlist, so the failure mode is a lib/ or data/
-      # file silently missing from the published package while every local
-      # test passes against the working tree.
+      # Build both tarballs and print what is in each. `files` in package.json
+      # is an allowlist, so the failure mode is a lib/ or data/ file silently
+      # missing from the published package while every local test passes
+      # against the working tree.
       - name: Pack and show the contents
         run: |
           npm pack
@@ -228,6 +273,55 @@ jobs:
             if (typeof m.loadConfig !== 'function') throw new Error('missing config export');
           })"
 
+      - name: Dry run only
+        if: steps.release.outputs.mode == 'dry-run'
+        run: echo "A dispatch without publish - every gate ran, nothing was tagged or published."
+
+  # The publishing identity is minted here and nowhere else: not workflow
+  # wide, where `after-publish` (contents: write) could mint one too. The
+  # environment `release` carries the deployment rule (tags `v*.*.*`, and
+  # `main` for the dispatched release) and the required reviewers, and it is
+  # the environment named in each package's npm Trusted Publisher settings -
+  # so its approval is the one decision point of both paths, and on path A it
+  # comes BEFORE the tag exists: a release turned down there leaves nothing
+  # behind to delete.
+  #
+  # `contents: write` is for path A's tag and nothing else. It sits next to
+  # the OIDC identity only because this job runs no third-party code: no
+  # `npm ci`, no test suite (both are `verify`'s), only pinned actions, the
+  # pinned npm below and `npm publish` of this repository's own files, which
+  # needs no node_modules. A pushed tag does not use the write access.
+  publish:
+    needs: verify
+    if: needs.verify.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      # Node 22 ships npm 10.x, which has no OIDC support at all - it would
+      # fall through to asking for a token and fail confusingly. Trusted
+      # publishing needs 11.5.1 or newer.
+      #
+      # PINNED, not `@latest`: this is the one job in the repository that holds
+      # a publishing identity, and `@latest` hands whatever npm published this
+      # morning the right to run inside it. Every action next to it is pinned by
+      # SHA for exactly that reason. Raise the pin deliberately, like any other.
+      - name: Use an npm that can publish via OIDC
+        run: npm install -g npm@12.0.2
+
       # A version that is already on the registry is not a failure here. Two
       # ordinary situations produce one: the BOOTSTRAP release of each package
       # is published by hand (trusted publishing cannot be configured for a
@@ -238,7 +332,6 @@ jobs:
       # `uses: abap2UI5/linter@v0` resolve and writes the release notes.
       - name: Which versions are already on the registry
         id: published
-        if: startsWith(github.ref, 'refs/tags/')
         run: |
           # The notice is printed HERE rather than inside the function, because
           # a function whose result is read through $(...) may write nothing but
@@ -246,7 +339,7 @@ jobs:
           # GITHUB_OUTPUT as a second line, which fails the step with
           # "Invalid format" - and takes `after-publish` down with it, exactly in
           # the already-published case this step exists to survive.
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG#v}"
           for PAIR in 'runtime:@abap2ui5/linter-render' 'linter:@abap2ui5/linter'; do
             KEY="${PAIR%%:*}"
             PKG="${PAIR#*:}"
@@ -258,6 +351,37 @@ jobs:
             fi
           done
 
+      # Path A: the annotated tag, on the dispatched commit, made through the
+      # git API with this job's token - the same object `git tag -a vX.Y.Z -m
+      # "release vX.Y.Z"` makes, without a push (a push of a ref onto a commit
+      # carrying workflow-file changes is refused for this token, see
+      # `after-publish`; creating a ref is a pointer write). BEFORE the publish,
+      # so that a version on npm always has its tag; a publish that fails after
+      # it leaves a tag a re-run of the failed job finishes from (`verify`
+      # admits it on a later attempt, and this step finds it in place).
+      - name: Create the tag (dispatched release)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const tag = process.env.TAG;
+            try {
+              const { data: object } = await github.rest.git.createTag({
+                ...context.repo, tag, message: `release ${tag}`, object: context.sha, type: 'commit',
+              });
+              await github.rest.git.createRef({ ...context.repo, ref: `refs/tags/${tag}`, sha: object.sha });
+              core.info(`created the annotated tag ${tag} on ${context.sha}`);
+            } catch (e) {
+              if (e.status !== 422) throw e;              // 422 = the ref exists already
+              let { data: ref } = await github.rest.git.getRef({ ...context.repo, ref: `tags/${tag}` });
+              let sha = ref.object.sha;
+              if (ref.object.type === 'tag') {
+                ({ data: { object: { sha } } } = await github.rest.git.getTag({ ...context.repo, tag_sha: sha }));
+              }
+              if (sha !== context.sha) throw new Error(`${tag} appeared on ${sha} while this run was releasing ${context.sha} - nothing published`);
+              core.info(`${tag} is already on ${context.sha} (an earlier attempt of this run) - carrying on`);
+            }
+
       # --access public because a scoped package is private by default and the
       # first publish would fail on a free account. No NODE_AUTH_TOKEN: npm
       # exchanges the Actions OIDC token for a short-lived registry credential
@@ -267,40 +391,41 @@ jobs:
       # peer, so publishing it second would leave a window in which `npm i
       # @abap2ui5/linter @abap2ui5/linter-render` cannot be satisfied.
       - name: Publish the UI5 runtime
-        if: startsWith(github.ref, 'refs/tags/') && steps.published.outputs.runtime != 'true'
+        if: steps.published.outputs.runtime != 'true'
         run: npm publish -w @abap2ui5/linter-render --access public
       - name: Publish the linter
-        if: startsWith(github.ref, 'refs/tags/') && steps.published.outputs.linter != 'true'
+        if: steps.published.outputs.linter != 'true'
         run: npm publish --access public
 
-      - name: Dry run only
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        run: echo "Not a tag - everything ran except the publish."
-
-  # The same tag serves the OTHER consumer of a release: the GitHub Action in
-  # this repo. Action users pin `uses: abap2UI5/linter@v0`, so the major tag
-  # has to be moved onto every release - that is the Actions convention, and
-  # it is what replaces the unpinnable `@main` the README used to document.
+  # The same release serves the OTHER consumer: the GitHub Action in this
+  # repo. Action users pin `uses: abap2UI5/linter@v0`, so the major tag has to
+  # be moved onto every release - that is the Actions convention, and it is
+  # what replaces the unpinnable `@main` the README used to document.
   #
   # Force-moving a tag is normally a smell; for a major Action tag it is the
   # documented practice. Only the ALIAS moves - `v0.1.0` stays where it is, so
   # a consumer who wants an immutable pin already has one.
   #
-  # Separate job so the publish keeps `contents: read`: only this one needs
-  # write, and it needs no OIDC token at all.
+  # Separate job so the publish job's write access stays limited to creating
+  # its own tag, and so a failure here cannot be mistaken for a failed publish.
   #
   # Named for when it runs rather than for what it does, because it does two
-  # things now: move the major alias, and write the GitHub Release.
+  # things now: move the major alias, and write the GitHub Release. The tag
+  # comes from `verify`, not from the ref: on path A the run's ref is main.
   after-publish:
-    needs: publish
-    if: startsWith(github.ref, 'refs/tags/')
+    needs: [verify, publish]
+    if: needs.verify.outputs.mode == 'release'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
     steps:
-      # CHANGELOG.md, at the tag - the release notes are read out of it below.
+      # CHANGELOG.md, at the released commit - the release notes are read out of it below.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Moved through the git REFS API, not `git push -f`. A push is refused
       # outright when the ref it moves carries workflow-file changes:
@@ -323,7 +448,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const tag = context.ref.replace('refs/tags/', '');
+            const tag = process.env.TAG;
             const major = tag.split('.')[0];        // v0.1.0 -> v0, v1.4.2 -> v1
             if (major === tag) {
               core.info(`${tag} is already a bare major tag - nothing to move`);
@@ -340,7 +465,7 @@ jobs:
           # Fail loudly rather than leave a silently stale alias: an Action
           # user pinning @v0 would otherwise keep getting the old release.
 
-      # The tag's THIRD consumer: a human on the releases page.
+      # The release's THIRD consumer: a human on the releases page.
       #
       # Until 2026-08-18 this workflow made none, and nobody noticed for five
       # releases - `releases/latest` answered 404, the repository showed no
@@ -357,7 +482,7 @@ jobs:
         with:
           script: |
             const fs = require('fs');
-            const tag = context.ref.replace('refs/tags/', '');
+            const tag = process.env.TAG;
             if (!/^v\d+\.\d+\.\d+$/.test(tag)) {
               core.info(`${tag} is not a version tag - no release to write`);
               return;
@@ -365,8 +490,8 @@ jobs:
             const version = tag.slice(1);
 
             // The notes are the CHANGELOG section for this version, which
-            // RELEASING.md step 2 renames from "Unreleased" in the release
-            // commit. Heading shapes seen in this file: `## 0.2.1` and
+            // the release commit moves out of "Unreleased" (RELEASING.md).
+            // Heading shapes seen in this file: `## 0.2.1` and
             // `## 0.2.2 - 2026-08-18`, so match the version then a space or
             // the end of the line - `## 0.2.1` must not match `## 0.2.10`.
             const lines = fs.readFileSync('CHANGELOG.md', 'utf8').split('\n');
@@ -425,3 +550,24 @@ jobs:
               // an update destroyed.
               core.info(`${tag} already has a release - left as it is`);
             }
+
+  # evals.yml re-scores the committed answer sets on every version tag
+  # (`on: push: tags: v*`). A tag this run created starts nothing, so path A
+  # dispatches it on the new tag instead - an event the workflow token is
+  # allowed to start. A pushed tag (path B) started evals.yml on its own.
+  evals:
+    needs: [verify, publish]
+    if: github.event_name == 'workflow_dispatch' && needs.verify.outputs.mode == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
+    steps:
+      - name: Start evals.yml on the new tag
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'evals.yml', ref: process.env.TAG });
+            core.info(`evals.yml dispatched on ${process.env.TAG}`);

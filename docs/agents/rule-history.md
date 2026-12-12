@@ -834,10 +834,31 @@ whose `cs_config`).
 
 **Severity.** Removed is an error - the class does not compile on the named
 release or later; moved is a warning on the finding - it compiles where the
-repository is installed, which a run cannot see. `obsolete-binder` and
-`obsolete-model-update` are still warnings although 1.151.0 removed what they
-report: moving them is a severity change for every consumer (rule 8) and was
-not part of this round.
+repository is installed, which a run cannot see.
+
+**The obsolete-* rules on a removed name (2026-12).** `obsolete-binder`,
+`obsolete-model-update`, `obsolete-frontend-event` and
+`obsolete-bind-argument` stayed warnings ("does nothing … delete the call")
+after abap2UI5 had removed what they report (1.144.1-1.152.0): on a current
+framework the class does not activate, and a warning under `failOn: error`
+let it through. They now ask the same data (`removalOn( )`,
+`lib/deprecations.mjs`) and report a name removed on the configured
+`abap2ui5` release - unset: main, i.e. removed - as an ERROR whose sentence
+says since when (`removedClause( )`, one wording for the four), keeping the
+fix; on an older configured release they are the warning they were.
+Design: the severity is set on the finding (`severity` on the reported
+object, the mechanism `removed-api` already uses for a moved name and
+`nonpublic-data-reference` for a runtime-typed one) - `severityOf( )`
+keeps a severity a finding carries, and `applyRules( )` still overrides it
+from the `rules` block, so the config keeps the last word. Two finding types
+per rule would have doubled the ids, split a directive or baseline entry
+across them and made a release bump rename the finding; a severity hook in
+`lib/rule.mjs` would be a second way to say what the finding field already
+says. The rules' default severity moved to `error`, the verdict without a
+configured release. Measured: no call of any of the five methods,
+`_bind_edit`, `_event_client` or `_bind( view = )` in abap2UI5,
+samples-controls; the only consumer fixture that has one (mcp-server's agent
+app, `_event_client`) asserts order by severity, not the severity.
 
 **Measured.** No corpus on the frozen builder exists any more (the ecosystem
 migrated; abap2UI5-ext's popups are on the current builder), so the frozen
@@ -1054,3 +1075,31 @@ which reads the same attribute with the same exclusions (bound, guessed).
 Measured over abap2UI5 (src, node/srv), samples, samples-controls and
 samples-stack: no finding.
 
+
+## 2026-12-12 — `enum-binding-no-fallback` reads the writes to the table
+
+The rule shipped as a hint that stands down where the class builds its rows
+from literals (`rowLiteralFacts( )`: a `VALUE #( ( … ) )` row or an
+`APPEND`/`INSERT VALUE … TO|INTO TABLE` names the table); what stayed open
+was a table the class fills every row of in a shape that reader does not
+take. On an agent-written board app it reported a colour column the class set
+on every card - through a work area filled in a loop and an inline
+`INSERT … INTO mt INDEX 1` - and the agent called it "the known false alarm"
+and moved on.
+
+It now also stands down where `rowFieldAlwaysSet( )` (`lib/abap-helpers.mjs`)
+shows that every write to the bound table sets the field to a non-initial
+literal or a COND/SWITCH with an ELSE whose every branch is one (`VALUE` rows,
+a `FOR` comprehension, `APPEND`/`INSERT VALUE`, a work area, a cursor or
+`t[ … ]-field` write), and nothing invisible fills it: a SELECT, an
+assignment from a method or another table, MOVE-CORRESPONDING, LINES OF,
+INITIAL LINE, a MODIFY that may carry the field, a parameter of that name,
+a CHANGING/IMPORTING/RECEIVING argument or a reference keep the finding.
+Order counts only for a work area: the write giving it the field has to
+stand in the same block before the APPEND, with no CLEAR or reassignment
+between. The older stand-down - any literal row at all - is unchanged, so a
+table seeded from literals and then extended by a SELECT is still not
+reported; tightening that would add findings and was not this change. The
+message no longer asserts the failure ("if a row leaves it initial, …").
+
+**Measured.** Over samples-controls, abap2UI5 (src and node), mcp-server (bench and tests), vscode-extension, browser-playground and the linter's own test and experimental trees, all with `--all-classes`: 1 finding before, 1 after - a nested path over a table read from another class, which stays. The corpora carry almost no such finding because the older literal-row stand-down already covers seeded demo tables; the shapes this adds (a work area filled in a loop, `INSERT … INDEX`, a `FOR` comprehension, a cursor fix-up) are held by `test/fixtures/enumfallbackfilled.clas.abap`, which drew the finding before.

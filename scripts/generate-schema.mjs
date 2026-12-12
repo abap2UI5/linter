@@ -91,6 +91,12 @@ export function buildSchema() {
         pattern: '^\\d+\\.\\d+\\.\\d+$',
         description: 'The abap2UI5 release the app runs on, e.g. "1.140.0" - the version constant of z2ui5_if_app on that system. A client API name added after it (a cs_event constant, a client method) is reported as abap2ui5-api-too-new: the class does not activate there. Leave it out and nothing is judged against a release.',
       },
+      abap2ui5Manifest: {
+        type: 'string',
+        minLength: 1,
+        description: 'The path (relative to this config) of a manifest of abap2UI5\'s closed sets, in the format of its .github/shared/linter-manifest.json. The frontend actions, formatters, companion controls, released objects and the other closed sets of the run are read from it instead of the manifest this linter release bundles - so the framework\'s own CI judges its samples against the sets it just generated, and an app pinned to a framework commit against that commit\'s. A file of another schema or missing a set fails the run.',
+        examples: ['.github/shared/linter-manifest.json'],
+      },
       distribution: {
         enum: ['sapui5', 'openui5'],
         description: 'Which distribution the target system serves. On "openui5", controls from SAPUI5-only libraries are errors; on "sapui5" they are not reported at all. Leave the key out and they are hints - the run cannot tell which system you deploy to.',
@@ -133,6 +139,10 @@ export function buildSchema() {
         minimum: 0,
         description: 'More warnings than this fail the run, whatever failOn says - except never (--advisory), which promises exit 0 (same as --max-warnings). The way to fail on errors only while still capping the warning debt.',
       },
+      failOnUnresolved: {
+        type: 'boolean',
+        description: 'true fails the run when part of a view was never judged: a value or a call the reconstructor could not read (the read in part line of the run summary), or an app class that opened a builder and produced no view. A helper class that builds no document of its own, and an app whose view comes from another class, do not count. Not under failOn never (--advisory). Same as --fail-on-unresolved.',
+      },
       baseline: {
         type: 'string',
         description: 'Path (relative to this config) of the baseline file: findings frozen at adoption time are suppressed, new findings fail, a stale entry fails too. Create/refresh it with --update-baseline.',
@@ -143,7 +153,7 @@ export function buildSchema() {
           { $ref: '#/definitions/badge' },
           { type: 'array', items: { $ref: '#/definitions/badge' }, description: 'One entry per badge kind.' },
         ],
-        description: 'Write shields.io endpoint JSON for every run, so the README can show what the corpus IS ("abap2UI5 | 148 apps · 172 views · 2,176 controls") and what the gate said about it ("check-abap2UI5 | 205 rules passed").',
+        description: 'Write shields.io endpoint JSON for every run, so the README can show what the corpus IS ("abap2UI5 | 148 apps · 172 views · 2,176 controls") and what the gate said about it ("check-abap2UI5 | 210 rules passed").',
       },
       rules: {
         type: 'object',

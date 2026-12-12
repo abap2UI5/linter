@@ -12,8 +12,12 @@ What is collected, which builders are read, how a name is resolved to a value an
   when its view is built in another class — such a class is judged by the
   source-side rules and the ABAP-side rules that read the class rather than
   the view (`VIEWLESS_APP_RULE` in `lib/check.mjs`), and counted in the run
-  summary as building no view here — plus raw `*.view.xml` /
-  `*.fragment.xml`, and any file NAMED on the command line that starts with
+  summary as building no view here — unless it is an app by inheritance
+  whose view an ANCESTOR builds (see **Inherited views** below) — plus raw `*.view.xml` /
+  `*.fragment.xml`, a class include (`.clas.testclasses.abap`,
+  `.clas.locals_imp.abap`, …) or a class that is neither an app nor builds a
+  view when it implements an abap2UI5 interface method (a test double) -
+  judged by `removed-api` alone and counted apart (`interfaceOnly`) - and any file NAMED on the command line that starts with
   `<` — except abapGit's own `<abapGit …>` metadata (`*.clas.xml`,
   `*.devc.xml`), which bulk naming (`src/*`, a pre-commit hook's changed
   files) hands over too and which is never a view (`isAbapGitXml( )`).
@@ -143,6 +147,51 @@ What is collected, which builders are read, how a name is resolved to a value an
   any word ending in `client` (`bindingOf( )`, as `clientArrows` reads the
   events), and a `##NO_TEXT` after a `VALUE` is blanked before a declaration
   or a constant is read.
+
+### Inherited views — the base-app design
+
+An app by inheritance that builds no view itself (no factory call of its own,
+not on the frozen builder) displays the view an ancestor builds: `zcl_base`'s
+`main( )` calls `render( )`, `render( )` builds on `me->` attributes and hands
+a handle to hooks, and `zcl_sub INHERITING FROM zcl_base` seeds attributes,
+redefines `on_event( )` or a hook. `prepareAbap( )` reconstructs that class
+from the text `inheritedSource( )` (`lib/inherited-view.mjs`) writes: the
+subclass's own text at its own offsets, then each ancestor's definition and
+the methods no nearer class implements - a method name once, from the
+nearest class implementing it, so a redefined hook is replayed from the
+redefinition (polymorphism) and the rest from the ancestor; `super->m( )` is
+a call of the next implementation above, renamed. Attributes, types, seeds and
+the start path (`main( )` of the ancestor, the subclass's constructor and
+redefined `init`) resolve over the whole family, so the document is judged
+and rendered against the SUBCLASS's model.
+
+Read only when decidable, otherwise the class keeps the verdict of an app
+without a view: the superclass chain has to be in the class index up to the
+class declaring `z2ui5_if_app` (at most ten classes deep), and the replay has
+to be complete - a document, no builder call outside a chain. An ABSTRACT hook
+nobody implements, a hook of a class outside the run, a superclass outside the
+repository: nothing new. A subclass that redefines the view-building method
+and builds its own view is read as before.
+
+What is FOUND in the inherited code (a position at or past `ownLength`) is
+dropped from the subclass's result: it is the ancestor's code and reported in
+the ancestor's file, once, not once per subclass. What stays is what the
+subclass contributes - its redefined hooks, judged in the view they land in,
+and the ABAP-side rules over its own source, now with the ids and bound
+fields of that view - plus the render gate, which renders the whole document
+with the subclass's model. The ancestor itself (often ABSTRACT) is judged as
+before, on its own view and its own model: an abstract base never runs, but
+its view rules hold for every subclass, and reporting them there is what keeps
+them to one finding each. Not modelled: the subclass's own literal seed of an
+attribute an ancestor also seeds with a literal is read as the ancestor's (the
+subclass's text stands first, to keep its offsets, and the reconstructor
+reads the last write); a `super->` written with blanks around the arrow.
+
+Measured when it shipped (2026-12-12): samples-controls and abap2UI5 hold no
+app by inheritance, and their corpus snapshots are byte-identical; a
+synthetic family of 400 samples-controls apps, each with an empty subclass,
+gave every subclass a document - 398 identical to the base's, two differing
+only in the `_g<offset>` suffix of generated ids - and no finding of its own.
 
 ### The start path — what the first display shows
 
