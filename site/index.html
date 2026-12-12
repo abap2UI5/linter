@@ -143,7 +143,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <div class="counts">
       <span class="badge error">82 error</span>
       <span class="badge warning">85 warning</span>
-      <span class="badge hint">40 hint</span>
+      <span class="badge hint">41 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
     <p class="stamp">Generated from <strong>v0.13.3</strong>, against the OpenUI5 1.154.0 metadata
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 206 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 207 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -4104,6 +4104,20 @@ view-&gt;tag( `Text` )-&gt;a( n = `text` v = |\{ path: '{ client-&gt;_bind( val 
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVTvr5owFP1XbvgiJs-abdkHSTBhWjMSRfNkS5axQIWKTUohUESfz_3tSwF9_kgYXyj3nnPuabm3v0-aIAnVDO0t5H5ecopCTgpENiTTXrQiLfNQZSdza72GCwameGY7tmsvHVj9-Da3JzCzHWsOk1dsubiNIU_AJb3GE4WuQwC24-LXmTXBa3j7XLKvPtv6JMva7NRyLQg5o0KC-2uF4RXPwF1-QJvcLToikjbYCHkCO9PaL_KEJx6c24vVHC-w41pXPwvsfl9O75z8TQgTbYGEDsatGxOeSut5mso-mC095L567Rmt_E3JeERzc7wloUzzow79W6LCKKISGIwppzoIMCH4yWgVgCjUOtmHQUNRT38wJi3okHBRBLBX64JkKOmAGUrlA1oyFKY5Rd3ahsI8s7oY_B7OyTEtZRdhe0PYdgHLA8luxdVnB1ySDX_w3oS6tkvy6J7ChKRxTiRLBapYFFNZdAo8HlaSpKKTUd4zSsG2jEZdjCIhuXyqk6E6_t8t1h3asus1Cjs7YCeTyy_dSZkZw2FVVaj6gtI8Hn4ajUbDQw25k6j7OFiRmAbXdledPhhLEusQuPQgg9tasg6oKu-ed4KMyJ0BvVM7aYOxv2Ei0mFPOJjNnCsImKCuKF_mJYU-nHsvII8ZNaDXnkuSRpQjFUNTImkPPO_8fnV0Ea_nNGJFxslRb30WMmciZls1ry0BO9Pmkri_XLTzn38" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/date-type-without-source.mjs#L37"><code>lib/rules/date-type-without-source.mjs</code></a></p>
       </article>
+      <article class="rule" id="dialog-without-initial-focus" data-search="dialog-without-initial-focus a dialog or popover with an input field and no initialfocus — the on-screen keyboard opens with it (opt-in) without initialfocus a popup focuses its first focusable element when it opens: a sap.m.dialog looks in its custom header, its subheader, its content and then its buttons, a sap.m.popover takes a begin/end button first and then its content. when that element is an input that opens a keyboard - any inputbase (input, textarea, multiinput, maskinput, the date and time pickers, combobox, multicombobox), a searchfield or a stepinput - every opening brings up the on-screen keyboard over the popup. a consumer app's shop-floor users on touch scanners got it with every dialog, from a table's searchfield. a dialog does this only where ui5 classifies the device as a desktop (a windows touch terminal is one; on a phone or tablet it focuses the dialog itself), a popover on every device. reported only when the first focusable control in that order is such an input: a button, select, checkbox, radiobutton, switch, link or a read-only input ahead of it takes the focus instead, and a control enabled="false" or visible="false" is skipped, as ui5 skips it. any initialfocus silences it; association-unknown-id checks that the id it names is one of the view. opt-in, because it encodes a preference for touch devices: on a desktop with a keyboard, focusing the first field is what the user wants. hint">
+        <h3><a href="#dialog-without-initial-focus">dialog-without-initial-focus</a>
+          <span class="badge hint">hint</span>
+        </h3>
+        <p class="summary">a Dialog or Popover with an input field and no <code>initialFocus</code> — the on-screen keyboard opens with it (opt-in)</p>
+        <p class="detail">Without <code>initialFocus</code> a popup focuses its first focusable element when it opens: a <code>sap.m.Dialog</code> looks in its custom header, its subHeader, its content and then its buttons, a <code>sap.m.Popover</code> takes a begin/end button first and then its content. When that element is an input that opens a keyboard - any <code>InputBase</code> (Input, TextArea, MultiInput, MaskInput, the date and time pickers, ComboBox, MultiComboBox), a SearchField or a StepInput - every opening brings up the on-screen keyboard over the popup. A consumer app's shop-floor users on touch scanners got it with every dialog, from a table's SearchField. A Dialog does this only where UI5 classifies the device as a desktop (a Windows touch terminal is one; on a phone or tablet it focuses the dialog itself), a Popover on every device. Reported only when the first focusable control in that order is such an input: a Button, Select, CheckBox, RadioButton, Switch, Link or a read-only input ahead of it takes the focus instead, and a control <code>enabled="false"</code> or <code>visible="false"</code> is skipped, as UI5 skips it. Any <code>initialFocus</code> silences it; <code>association-unknown-id</code> checks that the id it names is one of the view. Opt-in, because it encodes a preference for touch devices: on a desktop with a keyboard, focusing the first field is what the user wants.</p>
+        <div class="ba" id="dialog-without-initial-focus-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>view-&gt;ele( `Dialog` )-&gt;a( n = `title` v = `Pick` )-&gt;tag( `SearchField` )-&gt;end( )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>view-&gt;ele( `Dialog` )-&gt;a( n = `id` v = `pickDialog` )-&gt;a( n = `initialFocus` v = `pickDialog` )-&gt;a( n = `title` v = `Pick` )-&gt;tag( `SearchField` )-&gt;end( )</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/dialog-without-initial-focus.mjs#L113"><code>lib/rules/dialog-without-initial-focus.mjs</code></a></p>
+      </article>
       <article class="rule" id="editable-control-without-binding" data-search="editable-control-without-binding an input the user can type into, whose value goes nowhere an input, textarea, checkbox, switch, select, datepicker, slider, ratingindicator or any of their kin whose value property is absent or a literal — no client-&gt;_bind( ) to carry it back — and that has no event wired either. it renders, it accepts input, and the backend never hears of it. judged per family through the metadata (an inputbase on value, a checkbox on selected, a switch on state, a select on selectedkey, …); a control disabled or read-only by a literal is not an input and stays out, and a value the reconstructor could not resolve counts as bound. a hint: a demo of the control's look, or a value the app never needs, are legitimate shapes. hint">
         <h3><a href="#editable-control-without-binding">editable-control-without-binding</a>
           <span class="badge hint">hint</span>
@@ -4391,9 +4405,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    206 configurable rules, plus <code>render-error</code> — the render gate's
+    207 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “206 rules passed” while this page has 207 cards.
+    <code>--badge</code> says “207 rules passed” while this page has 208 cards.
   </footer>
 </div>
 <script>

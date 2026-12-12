@@ -4,6 +4,23 @@
 
 ### Added
 
+- **`dialog-without-initial-focus`** (hint, data, opt-in): a `sap.m.Dialog`,
+  `Popover` or `ResponsivePopover` without `initialFocus` whose first
+  focusable control is a field that opens the on-screen keyboard (any
+  `InputBase`, a `SearchField`, a `StepInput`). From a consumer app whose
+  shop-floor users on touch scanners got the keyboard with every popup, from
+  a table's SearchField. The order is UI5's (1.71 and 1.154): a Dialog looks
+  in its custom header, subHeader, content and then its buttons (and focuses
+  an input only on a device UI5 calls a desktop), a Popover takes a begin/end
+  button first. The search walks through text and layout containers only; a
+  Button, Select, CheckBox, a list's rows, a read-only field or any control
+  it does not know ends it without a finding, and a disabled or invisible
+  field is skipped. Any `initialFocus` silences it (`association-unknown-id`
+  checks the id). Opt-in because it encodes a touch-device preference. Over
+  samples-controls (24) and abap2UI5 (4) with the rule switched on, every
+  finding is a form dialog or popover whose first field is an input - which
+  is what UI5 focuses; adding `initialFocus` to a reported port silences it.
+
 - **`display-root-mismatch` judges every root a view slot is fed**, not only
   a `core:FragmentDefinition`: `view_display( )` and the nested slots go
   through `XMLView.create`, which takes the root element as the view itself -
