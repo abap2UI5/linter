@@ -4,6 +4,25 @@
 
 ### Added
 
+- **`display-root-mismatch` judges every root a view slot is fed**, not only
+  a `core:FragmentDefinition`: `view_display( )` and the nested slots go
+  through `XMLView.create`, which takes the root element as the view itself -
+  a `Page` or `Table` root is never created (1.71 drops it; later releases log
+  "XMLView's root node must be 'View'", and UI5's future mode rejects the
+  view). The shape a migration from the frozen builder leaves (that builder
+  wrote the `mvc:View` root and its `xmlns` itself): the probe
+  `factory( )->ele( \`Page\` )->a( n = \`titel\` … )` handed to
+  `view_display( )` had zero findings, because without a namespace nothing in
+  it resolves to a UI5 control. A popup root in NO namespace (no prefix, no
+  `xmlns`) is reported too - Fragment.load wraps a bare control root, but UI5
+  looks for `null.<Name>`. The controls under such a root are deliberately
+  not judged against `sap.m`, which is not what UI5 does. The two directions
+  the rule had keep their `value`; the new findings sit on the root element.
+  The card's own remedy (a `Dialog` root without `xmlns`) was the second
+  shape and is replaced. Over samples-controls and abap2UI5: no finding over
+  820 displayed roots; a real port with its `mvc:View` line removed is
+  reported.
+
 - **`aggregation-as-attribute`** (error, metadata): an attribute naming an
   AGGREGATION of the control that XMLTemplateProcessor drops - a 0..1
   aggregation without `altTypes` whatever its value (`Column header="Name"`,
