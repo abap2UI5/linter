@@ -450,6 +450,16 @@
 
 ### Fixed
 
+- **`editable-control-without-binding` lets a RadioButtonGroup answer for
+  its buttons.** A RadioButton in a group is one option of the group's
+  value; a group whose `selectedIndex` is bound (or unresolved), whose
+  `select` is wired, or that a literal disables carries the choice back, and
+  its buttons were reported regardless - 45 of the 62 grouped buttons in
+  samples-controls. A group with a literal index and no event is still
+  reported on each button, and so is a button outside any group.
+  samples-controls: 356 -> 311 findings of the rule (RadioButton 69 -> 24:
+  17 in a literal group, 7 ungrouped); abap2UI5 unchanged (0).
+
 - **`enum-binding-no-fallback` is silent where every row the class writes
   sets the field.** On a consumer app's board it reported `backgroundColor`
   bound to `AVATAR_COLOR` "with no fallback — an initial cell ships "" … the
