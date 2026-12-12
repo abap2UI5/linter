@@ -59,7 +59,7 @@ npm test                          # test/parallel.mjs: test/run.mjs (node:test, 
                                   # message budget) run over the union. A few of them:
                                   #   npm test -- --test-name-pattern=fix
                                   # all in one process: node --test test/run.mjs
-npm run generate                  # after adding a rule: every offline generator (schema,
+npm run generate                  # after adding a rule: every offline generator (both schemas,
                                   # rule page, rule map, sets, compat, peer range);
                                   # -- --check writes nothing. npm test gates the drift
 npm run sync-portable-profile     # data/portable-v1.json - abap2UI5/protocol's portable
@@ -182,7 +182,7 @@ rule file may import as long as it reaches no registry.
 Each of these has been broken at least once. The number is its name — keep it.
 
 1. **Never hand-edit a generated or vendored file**: `data/properties.json`,
-   `data/icons.json`, `data/compat.json`, `data/abap2ui5lint.schema.json`,
+   `data/icons.json`, `data/compat.json`, `data/abap2ui5lint.schema.json`, `data/report.schema.json`,
    `data/portable-v1.json`, `data/abap2ui5-manifest.json`, `lib/abap2ui5-sets.mjs`,
    `data/abap2ui5-since.json`, `lib/abap2ui5-since.mjs`, `data/deprecations.json`,
    `lib/abap2ui5-deprecations.mjs`, `site/index.html`,

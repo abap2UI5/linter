@@ -128,6 +128,27 @@ too), the run's context line names it, and a file of another format fails
 the run. The library and `./check` take the parsed object as the
 `abap2ui5Manifest` option.
 
+## Machine-readable output
+
+`--format json` (or `--json-out <file>` beside the human report) prints one
+document per run: the totals, the run summary as `stats`, one entry per source
+under `results` with its findings, and - under the options that add them - the
+`baseline` and `unresolved` blocks. Its shape is published as a JSON schema
+(draft-07) in the package, and every document names it in `$schema`:
+
+```text
+node_modules/@abap2ui5/linter/data/report.schema.json             # the installed copy
+import schema from '@abap2ui5/linter/report-schema' with { type: 'json' }
+https://raw.githubusercontent.com/abap2UI5/linter/v<version>/data/report.schema.json
+```
+
+Within one `schemaVersion` (1 today) fields are only added, never removed or
+retyped, so a reader that checks `schemaVersion` keeps working across
+releases. The schema leaves its objects open for the same reason; the
+linter's own suite validates every report it produces against it with the
+objects closed (`node scripts/validate-report.mjs <report.json>` in a
+checkout).
+
 ## Where it runs
 
 The CLI, a GitHub Action (`abap2UI5/linter@v0`), and a library — plus two
@@ -179,12 +200,13 @@ points into `docs/agents/` for the rest (scope, the rule map, the history of
 the rules, data, consumers); `CONTRIBUTING.md` and `RELEASING.md` have the
 workflow.
 
-Five artefacts are generated and gated by `npm test`, so a stale one fails the
+Six artefacts are generated and gated by `npm test`, so a stale one fails the
 build:
 
 ```sh
 npm run generate-metadata    # data/properties.json, from the @openui5 sources
 npm run generate-schema      # data/abap2ui5lint.schema.json — editor completion
+npm run generate-report-schema  # data/report.schema.json — the schema of the --format json report (the ./report-schema export)
 npm run generate-rules-page  # site/index.html — the published rule reference
 npm run generate-rule-map    # docs/agents/rule-map.md — every rule and the file it is defined in
 npm run generate-compat      # data/compat.json — which abap2UI5 releases this linter line understands (the ./compat export)

@@ -20,8 +20,6 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
 - **A seed in a method the start path calls conditionally** - the branch
   analysis behind `enum-bound-to-conditional-field` reads branches inside
   each span; a method called from one arm of an IF counts as running.
-- **The published schema of the `--format json` report** - the last open
-  item of the 1.0 criteria (`docs/agents/release.md`).
 - **Fixes for the frequent fixless findings** - `npm run fix-coverage` over
   the corpora (2026-11-12): `member-too-new`, `control-too-new`,
   `aggregation-too-new` (a version decision), `editable-control-without-binding`
