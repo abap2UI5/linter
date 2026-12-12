@@ -4,6 +4,17 @@
 
 ### Added
 
+- **`z2ui5.cc.ExcelBridge` and `z2ui5.cc.NativeBridgeScan` are obsolete.**
+  abap2UI5 marked both `// OBSOLETE:` (abap2UI5/abap2UI5#3205): they moved to
+  abap2UI5-addons/custom-controls as `z2ui5_cci.cc.ExcelBridge` and
+  `z2ui5_cci.cc.NativeBridgeScan`, same properties and events. They still ship
+  in the core, so `obsolete-custom-control` reports a view naming one as the
+  "kept only so existing apps keep running" kind, with no `removedAfter`. The
+  frozen builder never had a helper for either, so an `obsolete` block's
+  `helper` is optional now and `OBSOLETE_CC_HELPERS` maps only the ones that
+  have one. `check-upstream` against abap2UI5 main is in sync again (its
+  `check_gates` had been red on this drift).
+
 - **`sap.m.ObjectStatus.state` and `sap.m.ListItemBase.highlight` are judged
   as the enums their setters accept.** Both are declared `type: "string"`,
   and their setters throw on any value outside ValueState or IndicationColor
