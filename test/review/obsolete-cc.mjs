@@ -115,15 +115,23 @@ export default async function ({ section, assert, f, tempDir, checkAbapSource, c
   });
 
   section('obsolete-custom-control: the list, its replacements and its helpers', () => {
-    assert(Object.keys(OBSOLETE_CC_CONTROLS).sort().join() === 'Favicon,Focus,History,Info,LPTitle,Scrolling,Timer,Title',
-      'the eight controls abap2UI5 marks OBSOLETE');
+    assert(Object.keys(OBSOLETE_CC_CONTROLS).sort().join()
+      === 'ExcelBridge,Favicon,Focus,History,Info,LPTitle,NativeBridgeScan,Scrolling,Timer,Title',
+      'the ten controls abap2UI5 marks OBSOLETE');
     assert(Object.entries(OBSOLETE_CC_HELPERS).map(([h, n]) => `${h}>${n}`).sort().join()
       === 'favicon>Favicon,focus>Focus,history>History,info_frontend>Info,lp_title>LPTitle,scrolling>Scrolling,timer>Timer,title>Title',
       'the frozen builder helper per control, as z2ui5_cl_xml_view_cc names them');
-    assert(Object.values(OBSOLETE_CC_CONTROLS).every((o) => o.removedAfter === '1.148.0'),
-      'all eight are recorded as removed after 1.148.0 (abap2UI5/abap2UI5#2935)');
+    const removed = Object.keys(OBSOLETE_CC_CONTROLS).filter((n) => OBSOLETE_CC_CONTROLS[n].removedAfter);
+    assert(removed.sort().join() === 'Favicon,Focus,History,Info,LPTitle,Scrolling,Timer,Title'
+      && removed.every((n) => OBSOLETE_CC_CONTROLS[n].removedAfter === '1.148.0'),
+      'the eight with a helper are recorded as removed after 1.148.0 (abap2UI5/abap2UI5#2935)');
     assert(/removed after 1\.148\.0/.test(of(checkAbapSource(viewWith('Timer'), opts).findings)[0]?.message ?? ''),
       'the finding says so');
+    // ExcelBridge and NativeBridgeScan still ship (abap2UI5/abap2UI5#3205): no helper, no removedAfter
+    const bridge = of(checkAbapSource(viewWith('ExcelBridge'), opts).findings)[0]?.message ?? '';
+    assert(/kept only so existing apps keep running/.test(bridge) && /z2ui5_cci\.cc\.ExcelBridge/.test(bridge)
+      && !/removed after/.test(bridge),
+      `a control that still ships is reported as kept, with its replacement (${bridge})`);
     /* every cs_event constant a replacement names is one the client interface
      * releases - the fixture is the mirrored cs_event block */
     const csEvent = fs.readFileSync(f('cs_event.intf.abap'), 'utf8').toLowerCase();
@@ -148,7 +156,8 @@ export default async function ({ section, assert, f, tempDir, checkAbapSource, c
     assert(replacementNames('handled by the framework now (client->hash_set( ), client->app_state_set_active( ))').join() === 'hash_set,app_state_set_active',
       'History\'s two methods');
     for (const [name, o] of Object.entries(OBSOLETE_CC_CONTROLS)) {
-      assert(o.replacement.includes('client->'), `${name}: the replacement is spelled as a call on the client`);
+      assert(o.replacement.includes('client->') || o.replacement.startsWith(`z2ui5_cci.cc.${name} `),
+        `${name}: the replacement is a call on the client, or the control's successor in custom-controls`);
     }
     const manifest = JSON.parse(fs.readFileSync(f('../../data/abap2ui5-manifest.json'), 'utf8'));
     for (const [name, o] of Object.entries(OBSOLETE_CC_CONTROLS)) {
@@ -156,7 +165,9 @@ export default async function ({ section, assert, f, tempDir, checkAbapSource, c
       const theirs = manifest.companionControls[name]?.obsolete;
       assert(theirs && replacementNames(theirs).every((t) => o.replacement.includes(t)),
         `${name}: marked obsolete in the vendored manifest, and the replacement here names what its header names`);
-      assert(manifest.frozenBuilderHelpers?.[o.helper] === name, `${name}: written by the frozen builder's ${o.helper}( ), as the manifest records`);
+      if (o.helper) {
+        assert(manifest.frozenBuilderHelpers?.[o.helper] === name, `${name}: written by the frozen builder's ${o.helper}( ), as the manifest records`);
+      }
     }
   });
 
