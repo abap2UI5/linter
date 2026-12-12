@@ -269,6 +269,23 @@
 
 ### Changed
 
+- **A name abap2UI5 removed is an error in the obsolete-* rules, and says
+  since when.** `obsolete-model-update` called `client->view_model_update( )`
+  (and its four siblings) a call that "does nothing" - a warning - although
+  abap2UI5 removed all five in 1.151.0, so on a current framework the class
+  does not activate; the same held for `_bind_edit( )` (`obsolete-binder`,
+  removed 1.151.0), `_event_client( )` (`obsolete-frontend-event`, 1.152.0)
+  and `_bind( view = )` (`obsolete-bind-argument`, 1.144.1), tokens
+  `removed-api` leaves to these rules. Each now asks the vendored
+  deprecations: removed on the configured `abap2ui5` release - or with
+  `abap2ui5` unset, which means abap2UI5 from main - the finding is an
+  **error** whose message says "was removed from abap2UI5 in X — the class
+  does not activate from that release on" and keeps its fix; on an older
+  configured release it is the warning it was. The rules' default severity is
+  `error`; a `rules` override still wins. A run that passed under
+  `failOn: error` with one of these calls now fails. No such call in
+  abap2UI5 or samples-controls.
+
 - **A finding about an unknown name names the nearest known one in its
   message.** `unknown-property`, `unknown-aggregation`, `unknown-control`,
   `unknown-icon`, `invalid-property-value` and `unknown-directive-rule`
@@ -301,6 +318,37 @@
   was matched case-sensitively, AGENTS.md rule 2); it is one now.
 
 ### Fixed
+
+- **`enum-binding-no-fallback` is silent where every row the class writes
+  sets the field.** On a consumer app's board it reported `backgroundColor`
+  bound to `AVATAR_COLOR` "with no fallback — an initial cell ships "" … the
+  whole view fails to render" although the class set the colour on every
+  card it wrote (a work area filled in a loop, an inline row inserted at an
+  index), and the agent writing it stepped over "the known false alarm". The
+  rule now reads every write to the bound table the class shows and stands
+  down when each sets the field to a non-initial literal or to a
+  `COND`/`SWITCH` with an `ELSE` whose every branch is one - `VALUE` rows, a
+  `FOR` comprehension, `APPEND`/`INSERT VALUE`, a work area given the field
+  in the same block before its `APPEND`, a cursor or `t[ … ]-field` write -
+  and nothing it cannot see fills the table (a `SELECT`, a method result,
+  `MOVE-CORRESPONDING`, `LINES OF`, `INITIAL LINE`, a parameter, a
+  `CHANGING` argument keep the finding). The message says "if a row leaves
+  it initial, …" instead of asserting the failure. Over samples-controls, abap2UI5 (src and node), mcp-server (bench and tests), vscode-extension, browser-playground and the linter's own test and experimental trees, all with `--all-classes`: 1 finding before, 1 after - a nested path over a table read from another class, which stays. The corpora carry almost no such finding because the older literal-row stand-down already covers seeded demo tables; the shapes this adds (a work area filled in a loop, `INSERT … INDEX`, a `FOR` comprehension, a cursor fix-up) are held by `test/fixtures/enumfallbackfilled.clas.abap`, which drew the finding before.
+
+- **`FileUploader httpRequestMethod`: one clean spelling at every target.**
+  At a target from 1.145 on, `httpRequestMethod="POST"` was refused as the
+  enum VALUE ("Write the key: Post") while `"Post"` was reported deprecated
+  ("use …POST instead"), so no spelling passed. The snapshot named one key
+  per value; `FileUploaderHttpRequestMethod` has two (`Post`, and `POST`
+  beside it since `Post` was deprecated). The generator now writes every key
+  of a value with several into a new, additive section `enumAliases`, with
+  the release each came (its own `@since`, else the release of the
+  deprecation that points to it); a view may write each key from that release
+  on, and a suggestion or the allowed list of `invalid-property-value` never
+  names a key deprecated at the target. Below 1.145 `Post` stays right and
+  `POST` is the value form it was, its message now saying from which release
+  it is a key. `enumKeys` keeps its shape. Generic over every enum with that
+  pattern - in UI5 1.154 this one.
 
 - **`unknown-property` judges a member name whose value the reconstructor
   could not resolve.** An attribute written with a local variable, a method
