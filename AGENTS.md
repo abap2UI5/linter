@@ -228,7 +228,9 @@ Each of these has been broken at least once. The number is its name — keep it.
 13. **The mirrors of abap2UI5's closed sets (`lib/frontend-actions.mjs`,
     `formatters.mjs`, `released-api.mjs`, `cc-controls.mjs`) hold closed sets
     only, and move together with `data/abap2ui5-manifest.json`** — `npm test`
-    compares the two (`docs/agents/data.md`).
+    compares the two (`docs/agents/data.md`). A rule reads them as the run's
+    `sets` (`lib/closed-sets.mjs`), never as the constant: a run may bring
+    its own manifest.
 14. **No second reconstructor.** The frozen `z2ui5_cl_xml_view` builder is
     reported (`frozen-view-builder`) and its VIEW is not read; support for it
     was added and reverted once already. The class around it is judged by

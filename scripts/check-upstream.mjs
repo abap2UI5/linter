@@ -82,6 +82,7 @@ import { RELEASED_OBJECTS, MOVED_OBJECTS, MOVED_TO, REMOVED_OBJECTS, apiVerdict 
 import { DEV_PREVIEW } from '../lib/abap2ui5-preview.mjs';
 import { VIEW_BUILDER } from '../lib/builders.mjs';
 import { CC_CONTROLS, OBSOLETE_CC_CONTROLS } from '../lib/cc-controls.mjs';
+import { parseManifest } from '../lib/abap2ui5-manifest.mjs';
 
 const RAW = 'https://raw.githubusercontent.com/abap2UI5/abap2UI5/main';
 /* The manifest abap2UI5 writes of the sets mirrored here - see MANIFEST_KEYS. */
@@ -100,55 +101,15 @@ export function replacementNames(text) {
 
 const setDiff = (a, b) => a.filter((x) => !b.includes(x));
 
-/* The version of the manifest shape below. Raised when a key changes its
- * meaning or goes away - a new key is not a new version. */
-export const MANIFEST_SCHEMA = 1;
-
-/* The manifest is an object of these keys - the sets abap2UI5 writes down for
- * this script (its .github/scripts/generate-linter-manifest.mjs):
- *
- *   formatters, clipboardCallbacks   app/webapp/model/{formatter,clipboard}.js
- *   messageBoxTypes                  ct_box_type of z2ui5_cl_ui5_srv_message
- *   clientEvents                     z2ui5_if_client=>cs_event
- *   companionControls                app/webapp/cc/*.js: name -> { properties,
- *                                    events, base, obsolete }
- *   frozenBuilderHelpers             z2ui5_cl_xml_view_cc: helper -> control
- *                                    (null since 1.151.0: the class left
- *                                    abap2UI5 for abap2UI5-ext)
- *   objects                          package -> the abapGit objects in it
- *   globalTargets, cssProperties, controlMethodDenyExact,
- *   controlMethodDenyPrefixes, bindingMethods, frontendEvents,
- *   filterOperators, viewSlots, shortcutModifiers, shortcutAliases,
- *   urlHelperActions, controlMethodKinds, urlPolicies
- *                                    app/webapp/core/actions/*.js
- */
-
-/* The keys a manifest must carry, with the JSON type of each: what
- * `--manifest` checks before it compares anything, so a file of another
- * shape is exit 2 ("could not read") and never a list of false drifts. */
-const MANIFEST_KEYS = {
-  formatters: 'array', clipboardCallbacks: 'array', messageBoxTypes: 'array', clientEvents: 'array',
-  companionControls: 'object', objects: 'object', globalTargets: 'object', cssProperties: 'array',
-  controlMethodDenyExact: 'array', controlMethodDenyPrefixes: 'array', bindingMethods: 'array',
-  frontendEvents: 'array', filterOperators: 'array', viewSlots: 'array', shortcutModifiers: 'array',
-  shortcutAliases: 'object', urlHelperActions: 'array', controlMethodKinds: 'object', urlPolicies: 'array',
-};
+/* The manifest's shape - MANIFEST_SCHEMA, MANIFEST_KEYS and the reader that
+ * validates it - lives in lib/abap2ui5-manifest.mjs, where a run reads the
+ * manifest it was handed (`abap2ui5Manifest`) through the same check. A file
+ * of another shape is exit 2 ("could not read") and never a list of false
+ * drifts. */
+export { MANIFEST_SCHEMA, MANIFEST_KEYS } from '../lib/abap2ui5-manifest.mjs';
 
 /** Parse and validate a manifest (text). Throws with what is wrong. */
-export function readManifest(text) {
-  let m;
-  try { m = JSON.parse(String(text).replace(/^\uFEFF/, '')); } catch (e) { throw new Error(`not JSON - ${e.message}`); }
-  if (typeof m !== 'object' || m === null || Array.isArray(m)) throw new Error('expected a JSON object');
-  if (m.schema !== MANIFEST_SCHEMA) throw new Error(`schema ${JSON.stringify(m.schema)} - this linter reads schema ${MANIFEST_SCHEMA}`);
-  for (const [key, type] of Object.entries(MANIFEST_KEYS)) {
-    const v = m[key];
-    const ok = type === 'array' ? Array.isArray(v) : typeof v === 'object' && v !== null && !Array.isArray(v);
-    if (!ok) throw new Error(`'${key}' must be ${type === 'array' ? 'an array' : 'an object'}`);
-  }
-  if (m.frozenBuilderHelpers === undefined) m.frozenBuilderHelpers = null;
-  if (m.builderStatics === undefined) m.builderStatics = null;
-  return m;
-}
+export const readManifest = (text) => parseManifest(text);
 
 /*
  * Every network read goes through this: a timeout and a bounded retry.

@@ -60,6 +60,16 @@ declare module "@abap2ui5/linter" {
      *  later release is no `removed-api` yet. Unset (the default): nothing
      *  is judged against a release. */
     abap2ui5?: string | null;
+    /** A manifest of abap2UI5's closed sets, PARSED - the format of its
+     *  `.github/shared/linter-manifest.json` (`schema: 1`). The frontend
+     *  actions, formatters, companion controls, released objects and the
+     *  other closed sets of the run are read from it instead of the bundled
+     *  data/abap2ui5-manifest.json, and they replace it: a name the manifest
+     *  lacks is unknown. A manifest of another schema or missing a set throws.
+     *  The CLI and the config take a file (`--abap2ui5-manifest`,
+     *  `abap2ui5Manifest`); this option takes the object, so `./check` needs
+     *  no file system. Unset (the default): the bundled sets. */
+    abap2ui5Manifest?: Record<string, unknown> | null;
     /** Which distribution the target serves. Unset (the default) is its own
      *  answer, not a synonym for "sapui5": a SAPUI5-only control is then a
      *  hint rather than an error ("openui5") or nothing at all ("sapui5"). */
@@ -369,6 +379,12 @@ declare module "@abap2ui5/linter/check" {
   /** How a raw XML file is loaded by its name: "fragment" for a
    *  `.fragment.xml`, "view" for a `.view.xml`, undefined otherwise. */
   export function xmlFileKind(file: string | null | undefined): "view" | "fragment" | undefined;
+  /** The closed sets of abap2UI5 a run judges against: the bundled mirrors
+   *  for null/undefined, the sets of a parsed abap2UI5 manifest otherwise
+   *  (derived once per object; one of another schema or missing a set
+   *  throws). What checkAbapSource does with its `abap2ui5Manifest` option -
+   *  hand the result to checkNodes( ) / checkAbapRules( ) as `sets`. */
+  export function closedSetsOf(manifest: Record<string, unknown> | null | undefined): Record<string, unknown>;
 }
 
 declare module "@abap2ui5/linter/reconstruct" {
@@ -787,6 +803,11 @@ declare module "@abap2ui5/linter/properties" {
        *  and `pathsOpaque` - those that led into a type the class does not
        *  declare and were therefore not judged. */
       tally?: { paths?: number; pathsOpaque?: number } | null;
+      /** The closed sets of abap2UI5 the rules judge against, as
+       *  lib/closed-sets.mjs's closedSetsOf( manifest ) returns them - pass
+       *  that to judge against another abap2UI5 manifest. Absent: the
+       *  bundled mirrors. */
+      sets?: Record<string, unknown>;
     }
   ): PropertyFinding[];
 }
@@ -891,6 +912,10 @@ declare module "@abap2ui5/linter/render" {
      *  browser AND exits the process with 130. A caller that owns the
      *  process's signals and closes the renderer itself passes false. */
     handleSIGINT?: boolean;
+    /** The companion-control mirrors the harness boots with, shaped like
+     *  lib/cc-controls.mjs's CC_CONTROLS (the default). checkFiles passes
+     *  the ones of the abap2UI5 manifest it was handed (`abap2ui5Manifest`). */
+    ccControls?: Record<string, unknown>;
     /** Bound (ms) on UI5 booting in a page; past it openRenderer throws
      *  ERR_RENDER_RUNTIME_BROKEN instead of waiting forever. */
     bootTimeout?: number;
@@ -910,7 +935,7 @@ declare module "@abap2ui5/linter/abap-rules" {
    *  by under `allClasses`: the abapGit round-trip family, the activation and
    *  hygiene rules, the released-API check, and the frozen builder's
    *  obsolete companion-control helpers. */
-  export function checkSourceRules(source: string, opts?: { ownObjects?: readonly string[] | null; abap2ui5?: string | null; timings?: Map<string, number> | null }): PropertyFinding[];
+  export function checkSourceRules(source: string, opts?: { ownObjects?: readonly string[] | null; abap2ui5?: string | null; timings?: Map<string, number> | null; sets?: Record<string, unknown> }): PropertyFinding[];
   /** The rule ids checkSourceRules( ) can emit. */
   export const SOURCE_RULES: ReadonlySet<string>;
 
@@ -961,6 +986,11 @@ declare module "@abap2ui5/linter/abap-rules" {
   export function checkAbapRules(
     source: string,
     opts?: {
+      /** The closed sets of abap2UI5 the rules judge against, as
+       *  lib/closed-sets.mjs's closedSetsOf( manifest ) returns them - pass
+       *  that to judge against another abap2UI5 manifest. Absent: the
+       *  bundled mirrors. */
+      sets?: Record<string, unknown>;
       /** The other linted classes (classIndexOf) - a superclass's
        *  `cs_event` is resolved in it. */
       classIndex?: import("@abap2ui5/linter").ClassIndex | null;

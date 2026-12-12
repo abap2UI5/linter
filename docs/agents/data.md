@@ -176,6 +176,31 @@ nothing; held to the manifest's `builderStatics` once main carries it), `VIEW_SL
 names) and `lib/released-api.mjs`. Those are held to the manifest by the test
 above.
 
+- **A run may be handed another manifest** (`abap2ui5Manifest`: the parsed
+  object for the library and `./check`; `--abap2ui5-manifest <file>` and the
+  config key of the same name, relative to the config, for the CLI, which
+  reads the file in `resolveRun( )`). `lib/closed-sets.mjs` derives the run's
+  sets from it (`closedSetsOf( )`, once per manifest object - a worker thread
+  gets its copy once), and every rule and reader that reads a mirror takes
+  them as `sets` from its context, falling back to `BUNDLED_SETS` - the
+  mirrors as they are. So a mirror module's constants stay the default and
+  the browser bundle needs no file; a NEW reader of a mirrored set reads
+  `sets`, not the constant, or a run's manifest does not reach it. The
+  manifest's sets REPLACE the bundled ones (a name a newer framework dropped
+  is unknown as well); what a manifest cannot say stays the mirror's
+  (`GLOBAL_TARGET_SINCE`, the property types of a companion control - a name
+  only the manifest has is `any` -, an obsolete control's replacement, the
+  DEV preview, which is not added). `lib/abap2ui5-manifest.mjs` holds the
+  shape (`MANIFEST_SCHEMA`, `MANIFEST_KEYS`, `validateManifest( )`) for this
+  and for `check-upstream`; another schema or a missing set fails the run,
+  naming the file. The `--cache` key carries the manifest's content hash, the
+  context line names it, and the render harness boots the run's companion
+  controls (`openRenderer({ ccControls })`). The removed-name rules are not
+  touched: what a removed name is CALLED comes from `lib/deprecations.mjs`
+  (rule 17), and `removed-api` judges a `cs_event-<name>` constant where
+  `unknown-frontend-action` judges a literal - never the same token.
+  `test/review/run-manifest.mjs` holds all of it.
+
 - **The copy is main's, not DEV's.** A name abap2UI5 DEV added and main has
   not yet (STOP_TIMER, component_path) goes into `lib/abap2ui5-preview.mjs`,
   by hand with its commit: accepted like the manifest's names, judged as in
