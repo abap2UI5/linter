@@ -184,6 +184,22 @@
 
 ### Fixed
 
+- **`enum-binding-no-fallback` is silent where every row the class writes
+  sets the field.** On a consumer app's board it reported `backgroundColor`
+  bound to `AVATAR_COLOR` "with no fallback — an initial cell ships "" … the
+  whole view fails to render" although the class set the colour on every
+  card it wrote (a work area filled in a loop, an inline row inserted at an
+  index), and the agent writing it stepped over "the known false alarm". The
+  rule now reads every write to the bound table the class shows and stands
+  down when each sets the field to a non-initial literal or to a
+  `COND`/`SWITCH` with an `ELSE` whose every branch is one - `VALUE` rows, a
+  `FOR` comprehension, `APPEND`/`INSERT VALUE`, a work area given the field
+  in the same block before its `APPEND`, a cursor or `t[ … ]-field` write -
+  and nothing it cannot see fills the table (a `SELECT`, a method result,
+  `MOVE-CORRESPONDING`, `LINES OF`, `INITIAL LINE`, a parameter, a
+  `CHANGING` argument keep the finding). The message says "if a row leaves
+  it initial, …" instead of asserting the failure. Over samples-controls, abap2UI5 (src and node), mcp-server (bench and tests), vscode-extension, browser-playground and the linter's own test and experimental trees, all with `--all-classes`: 1 finding before, 1 after - a nested path over a table read from another class, which stays. The corpora carry almost no such finding because the older literal-row stand-down already covers seeded demo tables; the shapes this adds (a work area filled in a loop, `INSERT … INDEX`, a `FOR` comprehension, a cursor fix-up) are held by `test/fixtures/enumfallbackfilled.clas.abap`, which drew the finding before.
+
 - **`FileUploader httpRequestMethod`: one clean spelling at every target.**
   At a target from 1.145 on, `httpRequestMethod="POST"` was refused as the
   enum VALUE ("Write the key: Post") while `"Post"` was reported deprecated

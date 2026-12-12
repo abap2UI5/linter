@@ -1075,3 +1075,31 @@ which reads the same attribute with the same exclusions (bound, guessed).
 Measured over abap2UI5 (src, node/srv), samples, samples-controls and
 samples-stack: no finding.
 
+
+## 2026-12-12 — `enum-binding-no-fallback` reads the writes to the table
+
+The rule shipped as a hint that stands down where the class builds its rows
+from literals (`rowLiteralFacts( )`: a `VALUE #( ( … ) )` row or an
+`APPEND`/`INSERT VALUE … TO|INTO TABLE` names the table); what stayed open
+was a table the class fills every row of in a shape that reader does not
+take. On an agent-written board app it reported a colour column the class set
+on every card - through a work area filled in a loop and an inline
+`INSERT … INTO mt INDEX 1` - and the agent called it "the known false alarm"
+and moved on.
+
+It now also stands down where `rowFieldAlwaysSet( )` (`lib/abap-helpers.mjs`)
+shows that every write to the bound table sets the field to a non-initial
+literal or a COND/SWITCH with an ELSE whose every branch is one (`VALUE` rows,
+a `FOR` comprehension, `APPEND`/`INSERT VALUE`, a work area, a cursor or
+`t[ … ]-field` write), and nothing invisible fills it: a SELECT, an
+assignment from a method or another table, MOVE-CORRESPONDING, LINES OF,
+INITIAL LINE, a MODIFY that may carry the field, a parameter of that name,
+a CHANGING/IMPORTING/RECEIVING argument or a reference keep the finding.
+Order counts only for a work area: the write giving it the field has to
+stand in the same block before the APPEND, with no CLEAR or reassignment
+between. The older stand-down - any literal row at all - is unchanged, so a
+table seeded from literals and then extended by a SELECT is still not
+reported; tightening that would add findings and was not this change. The
+message no longer asserts the failure ("if a row leaves it initial, …").
+
+**Measured.** Over samples-controls, abap2UI5 (src and node), mcp-server (bench and tests), vscode-extension, browser-playground and the linter's own test and experimental trees, all with `--all-classes`: 1 finding before, 1 after - a nested path over a table read from another class, which stays. The corpora carry almost no such finding because the older literal-row stand-down already covers seeded demo tables; the shapes this adds (a work area filled in a loop, `INSERT … INDEX`, a `FOR` comprehension, a cursor fix-up) are held by `test/fixtures/enumfallbackfilled.clas.abap`, which drew the finding before.
