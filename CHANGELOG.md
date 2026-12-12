@@ -450,6 +450,17 @@
 
 ### Fixed
 
+- **`undeclared-namespace` counts a declaration it cannot read.** An
+  `xmlns:x` written with a value the reconstructor could not resolve (`v =
+  get_namespace( )`) declared nothing to the rule, and every use of `x` was
+  an error - unknown read as missing. Such a declaration now declares its
+  prefix, to a library nobody here knows (the walk judges the controls under
+  it no further, as before), and an attribute whose NAME does not resolve
+  (`n = |xmlns:{ prefix }|`) may declare any prefix on its element and below
+  (the reconstructed node carries `unresolvedAttrName: true`). A prefix
+  outside both stays reported. samples-controls and abap2UI5: 0 -> 0; the
+  case is the `get_namespace( )` view of `test/fixtures/viewroot.clas.abap`.
+
 - **`view-never-displayed` is silent on a views helper that hands out its
   builder.** A class whose method returns the handle from `factory( )` - as
   `result = z2ui5_cl_ui5_view_builder=>factory( )`, or through a local

@@ -438,6 +438,9 @@ declare module "@abap2ui5/linter/reconstruct" {
      *  consumer was in the same statement - a caller comparing it against
      *  `elementBoundSlots` treats that as "any slot". Set on the ROOT node. */
     displaySlot?: string;
+    /** Set where an attribute was written whose NAME the reconstructor could
+     *  not resolve - it may be any one, a namespace declaration included. */
+    unresolvedAttrName?: boolean;
   }
 
   export interface PreparedAbap {
