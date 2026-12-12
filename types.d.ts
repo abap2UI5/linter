@@ -438,6 +438,9 @@ declare module "@abap2ui5/linter/reconstruct" {
      *  consumer was in the same statement - a caller comparing it against
      *  `elementBoundSlots` treats that as "any slot". Set on the ROOT node. */
     displaySlot?: string;
+    /** Set where an attribute was written whose NAME the reconstructor could
+     *  not resolve - it may be any one, a namespace declaration included. */
+    unresolvedAttrName?: boolean;
   }
 
   export interface PreparedAbap {
@@ -678,6 +681,16 @@ declare module "@abap2ui5/linter/properties" {
     /** unconverted-abap-boolean: the correction that belongs to the builder
      *  this call is on — the two have different ones. */
     fixHint?: string;
+    /** event-parameter-too-new, unknown-event-parameter: the event whose
+     *  parameter is read (`member` is the parameter). */
+    event?: string;
+    /** event-parameter-too-new: every parameter of the one read the floor
+     *  does not have, in read order, with its @since - `member` is the first,
+     *  `since` the newest. */
+    params?: Array<{ name: string; since: string }>;
+    /** client-handle-capture: the exclusive IF / CASE arms the captured name
+     *  is written in, on the multi-arm form only (reported as a hint). */
+    arms?: number;
     /** Character offset into the checked file - set by every gate that can
      *  place its finding; absent for view parts inlined from helper
      *  methods, which map back to no position at all. */

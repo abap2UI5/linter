@@ -471,6 +471,93 @@
 
 ### Fixed
 
+- **`undeclared-namespace` counts a declaration it cannot read.** An
+  `xmlns:x` written with a value the reconstructor could not resolve (`v =
+  get_namespace( )`) declared nothing to the rule, and every use of `x` was
+  an error - unknown read as missing. Such a declaration now declares its
+  prefix, to a library nobody here knows (the walk judges the controls under
+  it no further, as before), and an attribute whose NAME does not resolve
+  (`n = |xmlns:{ prefix }|`) may declare any prefix on its element and below
+  (the reconstructed node carries `unresolvedAttrName: true`). A prefix
+  outside both stays reported. samples-controls and abap2UI5: 0 -> 0; the
+  case is the `get_namespace( )` view of `test/fixtures/viewroot.clas.abap`.
+
+- **`view-never-displayed` is silent on a views helper that hands out its
+  builder.** A class whose method returns the handle from `factory( )` - as
+  `result = z2ui5_cl_ui5_view_builder=>factory( )`, or through a local
+  assigned to a RETURNING, EXPORTING or CHANGING parameter - to a caller in
+  another class that displays it was reported "built but never displayed",
+  an error; the stringified handover (`result = view->stringify( )`) was
+  already exempt, the handle was not (`handsOutBuilder( )` in
+  `lib/lifecycle-rules.mjs`). A class that builds a view and hands out
+  something else is still reported. samples-controls and abap2UI5: 0 -> 0
+  (neither has such a helper); reproduced with a helper and an app class in
+  one run (`test/fixtures/views-helper/`).
+
+- **`event-parameter-too-new` reports one finding per event read.** The
+  parameters one `_event( )` call hands back that the floor does not have
+  were one finding each at one position: a samples-controls app reading
+  `ctrlKey`, `shiftKey`, `altKey` and `metaKey` in three press handlers drew
+  12. They are one finding per read now, its message naming them all; the
+  finding adds `params` (`[{ name, since }]`, read order), `member` is the
+  first of them and `since` the newest. A single parameter keeps its
+  sentence and its baseline key. A baseline written before holds one entry
+  per parameter: the collapsed finding matches the first and absorbs the
+  others (`applyBaseline( )`), so nothing goes stale and no update is
+  needed; `--update-baseline` then writes one entry. samples-controls:
+  18 -> 9; abap2UI5 unchanged (0).
+
+- **`client-handle-capture` reports a handle decided per arm as a hint.** A
+  name written in two or more exclusive arms of one IF / CASE - `press =
+  client->_event( … )` in one arm, `press = link_press( … )` in the next -
+  and read once after the branch is correct code the rule cannot fix: the
+  control is opened after the branch, so writing the call at it would move
+  the call into every arm with a handle on that control. Resolving the read
+  per arm is not exact either (an arm may write a method result, and the
+  document carries one value per attribute), so the finding stays - the
+  attribute is still not judged - but as a hint, with the arms named in the
+  message and an added `arms` field; one capture in one arm is the warning
+  it was. samples-controls: the overview app's header press, warning ->
+  hint (its configs switch the rule off there); abap2UI5 unchanged.
+
+- **`unknown-event-parameter` does not judge an event whose parameters the
+  class does not spell.** ColorPickerPopover re-fires its inner
+  ColorPicker's `oEvent.getParameters( )` on `change` and `liveChange`, so
+  `$parameters>/colorString` on it is right; the metadata generator read only
+  literal `fire<Event>({ … })` calls and the 5 reads in a samples-controls
+  app were hints. The generator now flags such an event `paramsOpen: true`
+  in `data/properties.json` (an added field, written only on an event with
+  `params`, never `false`; no existing field changed): a fire call handing
+  over a variable, a call or a literal with a spread. Read as the literal it
+  is: a local object the function builds and writes itself (SearchField's
+  `mParams`), and a `fire<Event>` override passing its own argument on
+  (Select's `fireChange`). 42 events are open in the snapshot (NavContainer
+  `navigate`, Slider `change`, SelectDialog `confirm`, …); SearchField
+  `search` and Select `change` stay closed. Inheriting the inner control's
+  list was not done: it needs the event object traced through a stored copy.
+  samples-controls: `unknown-event-parameter` 5 -> 0; abap2UI5 unchanged.
+
+- **`editable-control-without-binding` names a property the control has.**
+  The message and the `member` were the input family's first property, also
+  on a control without it: 18 MultiComboBox hints in samples-controls said
+  "bind selectedKey", which a MultiComboBox does not have, and following the
+  advice drew `unknown-property`. The member is now the first family
+  property the control has per the metadata snapshot (`selectedKeys`). The
+  `member` is part of the baseline key: `migrateKey( )` reads a key written
+  before (`…|sap.m.MultiComboBox|selectedKey|`) as the new one, so a
+  baseline needs no update. Counts unchanged (samples-controls 311, abap2UI5
+  0); only the 18 MultiComboBox findings changed their member.
+
+- **`editable-control-without-binding` lets a RadioButtonGroup answer for
+  its buttons.** A RadioButton in a group is one option of the group's
+  value; a group whose `selectedIndex` is bound (or unresolved), whose
+  `select` is wired, or that a literal disables carries the choice back, and
+  its buttons were reported regardless - 45 of the 62 grouped buttons in
+  samples-controls. A group with a literal index and no event is still
+  reported on each button, and so is a button outside any group.
+  samples-controls: 356 -> 311 findings of the rule (RadioButton 69 -> 24:
+  17 in a literal group, 7 ungrouped); abap2UI5 unchanged (0).
+
 - **`enum-binding-no-fallback` is silent where every row the class writes
   sets the field.** On a consumer app's board it reported `backgroundColor`
   bound to `AVATAR_COLOR` "with no fallback — an initial cell ships "" … the
