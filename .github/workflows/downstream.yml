@@ -249,6 +249,13 @@ jobs:
           node ../linter/cli.mjs "${PATH_ARGS[@]}" --no-render --advisory \
             --json-out "$RUNNER_TEMP/report.json"
 
+      # Not advisory: the report's SHAPE is a contract (data/report.schema.json,
+      # the 1.0 criterion for --format json), and a real corpus reaches fields
+      # the fixtures may not. Validated closed - a field the schema does not
+      # describe fails here, not in a consumer.
+      - name: The report fits data/report.schema.json
+        run: node linter/scripts/validate-report.mjs "$RUNNER_TEMP/report.json"
+
       # --advisory above, so the step reports rather than gates: a new rule
       # firing on a real corpus is a rollout decision, not automatically a
       # defect (the same doctrine the samples-controls job runs on). What the
