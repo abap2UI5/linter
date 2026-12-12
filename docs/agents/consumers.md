@@ -59,6 +59,12 @@ XML path therefore had no icon rules while its ABAP path (which goes through
 and by CI, which is the divergence that gate exists to close. `./icons` is the
 fix.
 
+The same holds for what a result says about itself: `result.unread` (the
+unread notes with their line and column, docs/agents/output.md) is
+`prepareAbap( ).unread`, carried over - the extension's editor gate reads
+it there, so the list is computed where the notes are, never only in the
+check result.
+
 So when a new check is added to `checkAbapSource` or `checkXmlSource`, ask
 whether a consumer can reach it without them. If not, export the module the
 same way — the typings gate in `npm test` then requires a `declare module`

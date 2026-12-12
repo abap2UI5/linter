@@ -153,6 +153,16 @@ declare module "@abap2ui5/linter" {
     types: Record<string, number>;
   }
 
+  /** A value or a call the reconstructor could not read, where it stands. */
+  export interface UnreadNote {
+    /** 1-based line in the checked source. */
+    line: number;
+    /** 1-based column (a leading byte-order mark is not counted). */
+    column: number;
+    /** The note, exactly as it stands in `notes`. */
+    text: string;
+  }
+
   export interface CheckResult {
     file?: string;
     kind: "abap" | "xml";
@@ -170,6 +180,14 @@ declare module "@abap2ui5/linter" {
      *  display shows, `model` for every other one. */
     docModels?: Array<Record<string, unknown>>;
     notes: string[];
+    /** Every unread note of `notes` (a value or a call the reconstructor
+     *  could not read: `unresolved …` / `unparsed …`) again, in note order,
+     *  with the place it was written - what no rule judged, at a line. Empty
+     *  for an XML result. A stable contract (the VS Code extension reads it). */
+    unread: UnreadNote[];
+    /** ABAP results only: an APP class that opened a builder and handed over
+     *  no document - what `--fail-on-unresolved` fails on beside `unread`. */
+    emptyView?: boolean;
     helperTokens: number;
     findings: PropertyFinding[];
     /** Render-gate failures — real XMLView.create errors. */
@@ -411,6 +429,12 @@ declare module "@abap2ui5/linter/reconstruct" {
      *  no consumer was in the same statement - the renderer sniffs then. */
     docKinds: Array<"view" | "fragment" | undefined>;
     notes: string[];
+    /** Every unread note of `notes` (`unresolved …` / `unparsed …`: a value
+     *  or a call the reconstructor could not read) again, in note order, with
+     *  the 1-based line and column it was written at in the source handed
+     *  in - the same list checkAbapSource( ) puts on its result as `unread`.
+     *  A stable contract (the VS Code extension reads it here). */
+    unread: import("@abap2ui5/linter").UnreadNote[];
     helperTokens: number;
     /** The builder calls among helperTokens that BUILD something the
      *  reconstruction could not place (a second stringify( ) of a finished
@@ -1559,6 +1583,9 @@ declare module "@abap2ui5/linter/report" {
     emptyViews: number;
     /** App classes whose view is built in another class - no view judged. */
     appsWithoutView: number;
+    /** Of emptyViews, the APP classes (`CheckResult.emptyView`) - what
+     *  `--fail-on-unresolved` counts. */
+    emptyApps: number;
     documents: number;
     controls: number;
     aggregations: number;
@@ -1595,6 +1622,13 @@ declare module "@abap2ui5/linter/report" {
   export function topOf(map: Map<string, number>, limit?: number): string;
 
   /** The run summary as [label, value] rows. */
+  /** After "N classes produced none": which of them --fail-on-unresolved
+   *  fails on (the app classes) - '' when none is an app class. */
+  export function emptyAppsHint(stats: RunStats): string;
+  /** What --fail-on-unresolved fails on, or null when nothing. */
+  export function unresolvedVerdict(stats: RunStats): {
+    readInPart: number; unread: number; emptyViews: number; line: string;
+  } | null;
   export function statsRows(stats: RunStats, summary: Summary, opt?: FormatOptions): [string, string][];
   /** The same rows, dim and aligned, for the terminal. */
   export function formatStats(stats: RunStats, summary: Summary, opt?: FormatOptions): string[];

@@ -133,6 +133,10 @@ export function buildSchema() {
         minimum: 0,
         description: 'More warnings than this fail the run, whatever failOn says - except never (--advisory), which promises exit 0 (same as --max-warnings). The way to fail on errors only while still capping the warning debt.',
       },
+      failOnUnresolved: {
+        type: 'boolean',
+        description: 'true fails the run when part of a view was never judged: a value or a call the reconstructor could not read (the read in part line of the run summary), or an app class that opened a builder and produced no view. A helper class that builds no document of its own, and an app whose view comes from another class, do not count. Not under failOn never (--advisory). Same as --fail-on-unresolved.',
+      },
       baseline: {
         type: 'string',
         description: 'Path (relative to this config) of the baseline file: findings frozen at adoption time are suppressed, new findings fail, a stale entry fails too. Create/refresh it with --update-baseline.',

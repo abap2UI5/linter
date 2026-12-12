@@ -4,6 +4,30 @@
 
 ### Added
 
+- **Every unread note has a place, and a run can fail on them**
+  (`--fail-on-unresolved`, config `failOnUnresolved`). A value or a call the
+  reconstructor could not read (`unresolved value expression dropped: …`,
+  `unresolved template expression: …`, `unparsed …`) is missing from the
+  view every rule judged, and said so only under `--verbose`, without a
+  position, absent from SARIF, and nothing could fail on it - the strongest
+  false green left. `prepareAbap( )` and each check result now carry
+  `unread: [{ line, column, text }]` beside the unchanged `notes` strings
+  (1-based, `text` the note; typed as `UnreadNote`): `--verbose` prints them as `file:line:col  note  …`,
+  `--format json` per result, SARIF as `toolExecutionNotifications` (level
+  `note`, with a physical location) in `invocations[0]`, so they are no
+  alerts. The opt-in flag fails the run, with one line on stderr naming the
+  sources, values and classes, when a source was read in part or an APP
+  class opened a builder and produced no view (`result.emptyView`,
+  `stats.emptyApps`) - not a helper class that builds into a handle it hands
+  out, not an app whose view comes from another class; not under
+  `--advisory` / `--fail-on never`. The json document says why under the
+  flag (`unresolved`). The summary's `read in part` line and its empty-view
+  count point at the flag. Measured: abap2UI5 35 positions in 9 sources
+  (30 distinct places - a helper replayed per call notes each call) and one
+  empty app class; samples-controls 145 in 28 sources (100 distinct), no
+  empty view. Findings and documents unchanged on both
+  (scripts/corpus-snapshot.mjs byte-identical).
+
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
   draft as it is and `CALL TRANSFORMATION` refuses it once it points to data
