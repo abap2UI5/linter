@@ -4,6 +4,18 @@
 
 ### Added
 
+- **`app-constructor-mandatory-parameter`** (warning, lifecycle): an app
+  class (`INTERFACES z2ui5_if_app`, or an app by inheritance) whose
+  `constructor` declares an IMPORTING parameter without `OPTIONAL` or
+  `DEFAULT`. abap2UI5 starts an app named in the URL (`?app_start=`) with
+  `CREATE OBJECT … TYPE (name)` and no parameters, so it dumps with
+  `CX_SY_DYN_CALL_PARAM_MISSING` - a consumer app met it as three production
+  `APP_START_ERROR` dumps. An app that is only a `nav_app_call( NEW … )`
+  target waives it with a directive. The model's signature reader now
+  records `OPTIONAL` (`optional: true`). Over abap2UI5 and samples-controls:
+  no finding (no app there has a constructor with parameters); injected into
+  a port, reported.
+
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
   draft as it is and `CALL TRANSFORMATION` refuses it once it points to data

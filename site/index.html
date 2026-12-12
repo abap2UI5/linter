@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">81 error</span>
-      <span class="badge warning">85 warning</span>
+      <span class="badge warning">86 warning</span>
       <span class="badge hint">40 hint</span>
       <span class="badge fix">79 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 205 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 206 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -1268,6 +1268,35 @@ view-&gt;tag( `Text` )-&gt;a( n = `text` v = `{= ${/NAME}.startsWith('A') }` ).<
     <section class="cat" id="cat-lifecycle">
       <h2>abap2UI5 — the app class</h2>
       <p class="blurb">The lifecycle and the API surface of the class itself: whether the view is ever displayed, whether the roundtrip finds it again, and whether the objects it names are ones abap2UI5 released.</p>
+      <article class="rule" id="app-constructor-mandatory-parameter" data-search="app-constructor-mandatory-parameter an app class whose constructor has a mandatory importing parameter — started from the url, it dumps abap2ui5 creates an app it is asked to start by name — ?app_start=&lt;class&gt; in the url, a launchpad tile's startup parameter, a hash route — with create object result type (name), and passes nothing. a constructor that declares an importing parameter without optional or default cannot be called that way: the start ends in app_start_error … cx_sy_dyn_call_param_missing: call of the method constructor … failed; the mandatory parameter … was not filled. the compiler cannot see it, because the call is dynamic, and a green ci says nothing about it; a consumer app met it as three production dumps after somebody opened the app directly. judged on the class that makes the source an app — the one with interfaces z2ui5_if_app, or one that inherits it from a base app class of the run. a class without a constructor of its own is not judged, nor one whose every importing parameter is optional or has a default. a legitimate exception: an app that is only ever the target of client-&gt;nav_app_call( new zcl_detail( key ) ) is created by its caller with the parameter, and is never meant to be started from the url. such a class says so where the parameter is declared — " abap2ui5lint-disable-next-line app-constructor-mandatory-parameter — and the waiver documents the decision for the next reader. a warning, because the source cannot tell the two apart. warning">
+        <h3><a href="#app-constructor-mandatory-parameter">app-constructor-mandatory-parameter</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">an app class whose constructor has a mandatory IMPORTING parameter — started from the URL, it dumps</p>
+        <p class="detail">abap2UI5 creates an app it is asked to start by name — <code>?app_start=&lt;class&gt;</code> in the URL, a launchpad tile's startup parameter, a hash route — with <code>CREATE OBJECT result TYPE (name)</code>, and passes nothing. A constructor that declares an IMPORTING parameter without <code>OPTIONAL</code> or <code>DEFAULT</code> cannot be called that way: the start ends in <code>APP_START_ERROR … CX_SY_DYN_CALL_PARAM_MISSING: Call of the method CONSTRUCTOR … failed; the mandatory parameter … was not filled</code>. The compiler cannot see it, because the call is dynamic, and a green CI says nothing about it; a consumer app met it as three production dumps after somebody opened the app directly. Judged on the class that makes the source an app — the one with <code>INTERFACES z2ui5_if_app</code>, or one that inherits it from a base app class of the run. A class without a constructor of its own is not judged, nor one whose every IMPORTING parameter is OPTIONAL or has a DEFAULT. <strong>A legitimate exception:</strong> an app that is only ever the target of <code>client-&gt;nav_app_call( NEW zcl_detail( key ) )</code> is created by its caller with the parameter, and is never meant to be started from the URL. Such a class says so where the parameter is declared — <code>" abap2ui5lint-disable-next-line app-constructor-mandatory-parameter</code> — and the waiver documents the decision for the next reader. A warning, because the source cannot tell the two apart.</p>
+        <div class="ba" id="app-constructor-mandatory-parameter-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>CLASS zcl_detail DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES z2ui5_if_app.
+    METHODS constructor IMPORTING workplace TYPE clike.   " ?app_start=zcl_detail dumps
+ENDCLASS.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>CLASS zcl_detail DEFINITION PUBLIC.
+  PUBLIC SECTION.
+    INTERFACES z2ui5_if_app.
+    METHODS constructor IMPORTING workplace TYPE clike OPTIONAL.
+ENDCLASS.
+" …
+METHOD z2ui5_if_app~main.
+  IF mv_workplace IS INITIAL.
+    client-&gt;nav_app_leave( NEW zcl_start( ) ).   " started directly: go where a workplace is chosen
+    RETURN.
+  ENDIF.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2TY5Ra8IwGEX_yiXPkofBXgQRbaMLaFpM9jCslG9phWJMQ5IycOy_D0XY3i73nIdz_Gaerj2bs5t1bddnGhy3jhKnTwpsxtI4RXvnxW6lNf4slGIjlTSyUqjf1ztZ8MbjOaFFcSePC5DKiMNmVQiN28s0vLbDuaUQnnQvzFtVatjRpxwnm8cIua-rg5Fqi68xXoIj28N81ALWDZeeA2gYlhRCmzLFvPjX1U3XkBovVPlI5o1nP6df" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/app-constructor-mandatory-parameter.mjs#L44"><code>lib/rules/app-constructor-mandatory-parameter.mjs</code></a></p>
+      </article>
       <article class="rule" id="class-constructor-visibility" data-search="class-constructor-visibility class_constructor declared outside the public section the static constructor is called by the runtime itself, so its visibility is not a design choice: the compiler requires it public and a class declaring it protected or private does not activate. nothing in a systemless pipeline sees that — the class lints, the tests run, and the error appears the first time somebody imports the transport. error">
         <h3><a href="#class-constructor-visibility">class-constructor-visibility</a>
           <span class="badge error">error</span>
@@ -4374,9 +4403,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    205 configurable rules, plus <code>render-error</code> — the render gate's
+    206 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “205 rules passed” while this page has 206 cards.
+    <code>--badge</code> says “206 rules passed” while this page has 207 cards.
   </footer>
 </div>
 <script>
