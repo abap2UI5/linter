@@ -138,6 +138,50 @@
   samples-controls and abap2UI5: no finding, over 1,000 aggregation
   attributes judged in silence; the header of a real port's Column, moved
   into an attribute, is reported.
+- **`data-reference-to-local`** (warning, lifecycle): in an app class, an
+  attribute (`DATA`/`CLASS-DATA`, `me->` or not, or a component of one)
+  assigned `REF #( x )`, `REF type( x )` or `GET REFERENCE OF x INTO …`,
+  where `x` - or its table line or component - is a `DATA` / inline
+  `DATA( )` / `FINAL( )` of the same method, a parameter passed by value, or
+  a field symbol whose every assignment points into one. The reference is a
+  stack reference: invalid once the method returns, and nothing the draft
+  can carry across the roundtrip (proposed in a downstream discussion to
+  avoid copying a table into a public attribute). Silent on a reference to
+  another attribute, `STATICS`, a parameter passed by reference (the
+  caller's data, unknown), `NEW #( )` and `CREATE DATA`. Read off the shared
+  model (`resolve( )`); none of `binding-to-local`,
+  `data-reference-below-app-attribute`, `nonpublic-data-reference` reads
+  what a reference is pointed at. Over abap2UI5 and samples-controls: no
+  finding (their `REF #( )` point at attributes); injected into a port,
+  reported.
+
+- **`event-arg-boolean-as-text`** (error, frontend-wires, fixable): an
+  event argument that is exactly `${$parameters>/p}`, where `p` is a
+  parameter the control's metadata (UI5 snapshot, custom controls) types
+  `boolean`, compared in that event's handler branch with the text `true` or
+  `false` (`=`, `<>`, `EQ`, `NE`, either side, any quote, any case). The
+  framework hands a boolean argument to the app as `X` or empty
+  (`request_parse_event_args( )`), so the comparison never matches - a user
+  of the live demo found it in a sample as a tree node that always said
+  "Opened". The fix writes `abap_true` / `abap_false`. A node rule, run
+  beside `unknown-event-parameter`; event and handler are tied together
+  with `eventScopes( )` as the other event-arg rules do. Not judged: string
+  parameters, an expression around the parameter, `$source>` values, an
+  index that is no literal, rows this source cannot count. Over abap2UI5
+  and samples-controls: no finding (the boolean arguments there are compared
+  with `abap_true`); the defect injected into a port is reported.
+
+- **`app-constructor-mandatory-parameter`** (warning, lifecycle): an app
+  class (`INTERFACES z2ui5_if_app`, or an app by inheritance) whose
+  `constructor` declares an IMPORTING parameter without `OPTIONAL` or
+  `DEFAULT`. abap2UI5 starts an app named in the URL (`?app_start=`) with
+  `CREATE OBJECT … TYPE (name)` and no parameters, so it dumps with
+  `CX_SY_DYN_CALL_PARAM_MISSING` - a consumer app met it as three production
+  `APP_START_ERROR` dumps. An app that is only a `nav_app_call( NEW … )`
+  target waives it with a directive. The model's signature reader now
+  records `OPTIONAL` (`optional: true`). Over abap2UI5 and samples-controls:
+  no finding (no app there has a constructor with parameters); injected into
+  a port, reported.
 
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
@@ -285,6 +329,46 @@
   `error`; a `rules` override still wins. A run that passed under
   `failOn: error` with one of these calls now fails. No such call in
   abap2UI5 or samples-controls.
+- **`removed-api` reports an implementation of a removed interface method,
+  and the class includes it needs are read.** `METHOD
+  z2ui5_if_client~<name>.` - or `ALIASES … FOR z2ui5_if_client~<name>` - of
+  a method the deprecations data marks removed is an error, gated by the
+  configured `abap2ui5` release as every removed-api finding: on that
+  release the class does not activate (`The method … is not declared or
+  inherited`). A downstream test double implementing `_event_client` passed
+  a green CI that way - from a `.clas.testclasses.abap` the directory walk
+  did not collect at all (rule 4). A class include (`.clas.testclasses.abap`,
+  `.clas.locals_imp.abap`, `.clas.locals_def.abap`, `.clas.macros.abap`) is
+  now collected when it implements a method of an abap2UI5 interface, and so
+  is a class that is neither an app nor builds a view; both are judged by
+  `removed-api` alone (`INTERFACE_ONLY_RULE`, `lib/check.mjs`), are never
+  reconstructed, stay out of the class index, carry `interfaceOnly: true`
+  on the result and are counted apart in the run summary (`interfaceOnly`
+  in the stats, "N implementations of an abap2UI5 interface … read for
+  removed methods") - not as app classes or views. `--watch` watches the
+  includes too. Over abap2UI5 the walk now reads 27 more sources (its test
+  includes, exits and the client implementation) and reports nothing in
+  them; samples-controls has none. A test double injected beside a port is
+  reported.
+
+- **`removed-api` and `non-released-api` read a name the runtime resolves
+  from a string.** A literal that is exactly the name of a removed or moved
+  framework object (removed-api) or one the released-API mirror knows
+  (non-released-api, e.g. the renamed S-RTTI class `z2ui5_cl_srt_typedescr`)
+  is reported where the runtime resolves it as a name: the parentheses of
+  `CREATE OBJECT … TYPE ( … )`, `CREATE DATA`, `CALL METHOD ( … )=>`,
+  `describe_by_name( … )`, a `CONSTANTS` value, and a literal such a position
+  reads through a variable (`runtimeNameLiterals( )` in
+  `lib/abap-helpers.mjs`, read off the model's tokens). It compiles and fails
+  when it runs, and the message says so - after a migration, a downstream
+  helper still created the renamed class dynamically and popup names
+  survived in string constants. Only those positions: over abap2UI5 and
+  samples-controls, a literal anywhere would have been reported 20 times
+  (internal app names in the framework's own tests, a framework repository's
+  own objects), the positions hold 151 runtime names and none of them is a
+  framework object - no finding. `NEW ( … )` is no ABAP and is not read. An
+  object the linted repository defines (`ownObjects`) stays silent, and the
+  configured `abap2ui5` release gates as for a code reference.
 
 - **A finding about an unknown name names the nearest known one in its
   message.** `unknown-property`, `unknown-aggregation`, `unknown-control`,

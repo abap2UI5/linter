@@ -185,6 +185,11 @@ declare module "@abap2ui5/linter" {
      *  is judged against the view its ancestors build - the ancestors whose
      *  code was replayed, nearest first (prepareAbap's `inherited`). */
     inheritedView?: string[];
+    /** ABAP results only: a class include (`.clas.testclasses.abap`, …) or a
+     *  class that is no app and builds no view, collected because it
+     *  implements an abap2UI5 interface method and judged by `removed-api`
+     *  alone. Not counted among the classes of the run summary. */
+    interfaceOnly?: boolean;
     /** The reconstructed (or given) XML documents. */
     docs: string[];
     /** The mock model derived from the class's literal seeds. */
@@ -343,6 +348,20 @@ declare module "@abap2ui5/linter/check" {
    *  `main( )` - and none that reads the chain, which is written in an API
    *  no rule models. Narrower than VIEWLESS_APP_RULE. */
   export const FROZEN_APP_RULE: RegExp;
+  /** A class include abapGit writes beside the class (`.clas.testclasses.abap`,
+   *  `.clas.locals_imp.abap`, `.clas.locals_def.abap`, `.clas.macros.abap`) -
+   *  collected only when it implements an abap2UI5 interface. */
+  export const CLASS_INCLUDE: RegExp;
+  /** Whether a file name is a CLASS_INCLUDE. */
+  export function isClassInclude(file: string | null | undefined): boolean;
+  /** Whether a source implements a method of an abap2UI5 interface
+   *  (`METHOD z2ui5_if_…~x` or `ALIASES … FOR z2ui5_if_…~x`, comments and
+   *  literals blanked). */
+  export function implementsFrameworkInterface(source: string): boolean;
+  /** The rule ids a source that is neither an app nor builds a view is
+   *  judged by when it implements an abap2UI5 interface - a test double, an
+   *  exit, a class include (`interfaceOnly` on the result). */
+  export const INTERFACE_ONLY_RULE: RegExp;
   /** Whether the class raises a model's size limit anywhere (the
    *  `cs_event-set_size_limit` constant outside a literal, or the action
    *  name as one) - checkNodes( )'s `sizeLimitRaised`. */
@@ -1626,6 +1645,9 @@ declare module "@abap2ui5/linter/report" {
     /** Of emptyViews, the APP classes (`CheckResult.emptyView`) - what
      *  `--fail-on-unresolved` counts. */
     emptyApps: number;
+    /** Class includes and classes that are no app and build no view, read
+     *  only for the abap2UI5 interface methods they implement (removed-api). */
+    interfaceOnly: number;
     documents: number;
     controls: number;
     aggregations: number;
