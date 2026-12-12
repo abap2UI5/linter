@@ -678,6 +678,13 @@ declare module "@abap2ui5/linter/properties" {
     /** unconverted-abap-boolean: the correction that belongs to the builder
      *  this call is on — the two have different ones. */
     fixHint?: string;
+    /** event-parameter-too-new, unknown-event-parameter: the event whose
+     *  parameter is read (`member` is the parameter). */
+    event?: string;
+    /** event-parameter-too-new: every parameter of the one read the floor
+     *  does not have, in read order, with its @since - `member` is the first,
+     *  `since` the newest. */
+    params?: Array<{ name: string; since: string }>;
     /** client-handle-capture: the exclusive IF / CASE arms the captured name
      *  is written in, on the multi-arm form only (reported as a hint). */
     arms?: number;

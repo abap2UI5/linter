@@ -450,6 +450,19 @@
 
 ### Fixed
 
+- **`event-parameter-too-new` reports one finding per event read.** The
+  parameters one `_event( )` call hands back that the floor does not have
+  were one finding each at one position: a samples-controls app reading
+  `ctrlKey`, `shiftKey`, `altKey` and `metaKey` in three press handlers drew
+  12. They are one finding per read now, its message naming them all; the
+  finding adds `params` (`[{ name, since }]`, read order), `member` is the
+  first of them and `since` the newest. A single parameter keeps its
+  sentence and its baseline key. A baseline written before holds one entry
+  per parameter: the collapsed finding matches the first and absorbs the
+  others (`applyBaseline( )`), so nothing goes stale and no update is
+  needed; `--update-baseline` then writes one entry. samples-controls:
+  18 -> 9; abap2UI5 unchanged (0).
+
 - **`client-handle-capture` reports a handle decided per arm as a hint.** A
   name written in two or more exclusive arms of one IF / CASE - `press =
   client->_event( … )` in one arm, `press = link_press( … )` in the next -
