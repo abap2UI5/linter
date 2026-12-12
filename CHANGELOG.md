@@ -4,6 +4,23 @@
 
 ### Added
 
+- **`data-reference-to-local`** (warning, lifecycle): in an app class, an
+  attribute (`DATA`/`CLASS-DATA`, `me->` or not, or a component of one)
+  assigned `REF #( x )`, `REF type( x )` or `GET REFERENCE OF x INTO …`,
+  where `x` - or its table line or component - is a `DATA` / inline
+  `DATA( )` / `FINAL( )` of the same method, a parameter passed by value, or
+  a field symbol whose every assignment points into one. The reference is a
+  stack reference: invalid once the method returns, and nothing the draft
+  can carry across the roundtrip (proposed in a downstream discussion to
+  avoid copying a table into a public attribute). Silent on a reference to
+  another attribute, `STATICS`, a parameter passed by reference (the
+  caller's data, unknown), `NEW #( )` and `CREATE DATA`. Read off the shared
+  model (`resolve( )`); none of `binding-to-local`,
+  `data-reference-below-app-attribute`, `nonpublic-data-reference` reads
+  what a reference is pointed at. Over abap2UI5 and samples-controls: no
+  finding (their `REF #( )` point at attributes); injected into a port,
+  reported.
+
 - **`event-arg-boolean-as-text`** (error, frontend-wires, fixable): an
   event argument that is exactly `${$parameters>/p}`, where `p` is a
   parameter the control's metadata (UI5 snapshot, custom controls) types

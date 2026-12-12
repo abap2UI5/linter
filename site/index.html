@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">82 error</span>
-      <span class="badge warning">86 warning</span>
+      <span class="badge warning">87 warning</span>
       <span class="badge hint">40 hint</span>
       <span class="badge fix">80 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 207 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 208 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -1342,6 +1342,32 @@ DATA mt_kept TYPE STANDARD TABLE OF ty_s_kept WITH EMPTY KEY.</code></pre></figu
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRhj5pAEIb_yoRPmpxr2qYfNJEEZe2RKhrZtjG1gRVWb9NlIbCI3qX97c0C3omXUL6wzLzPy-yww88XQ9KYGWPjORR-VgiGQkFzRPc0NR6MPCmyUGdnC8vz4KoBG88d1yHOyoX1t-nCmcHcca0FzDbYIriJoZ2Ea9rDM62uQgCOS_Bmbs2wB88fC_7Z5wefpmmTtS1iQSg4kwrIdo1hg-dAVm_SOteotcIbwxR_cVxYzUFd_Nz_zVL1UOf19moV5Crj8tjET1QUrOUfUUWbJHbtltdtZbGqQjXqEcu1rY0NxJoucIuBHw55BLxcky18xVu0k9i1qz6indzJu446y_UCL7FLrNc-LTF5XNmtDv2NKZdNMTEbmE2XJtBqiS6zlyWJ6sOkwUPh69uJs9LfF1xELJuYBxqqJLv0oH8Lao0GtcHAZIL1QMIEgu-clQHIXK_jUxjUiL76A5M2onMsZB7ASa9zmqK4QzbWLm_SgqMwyRjq9h5rzXuqixBtuaCXpFBdwOEGOHQJizNNb831Y4dc0b24q70OdW2XZlEb4VKxY0YVTyQqeXRkKu80uG9WHCeykyjaRCH5gbOoi8hjmql370lRFf_vFqsT2tDVGoWdJ-BJxddP-qRUOh4Oy7JE5SeUZMfhh9FoNDxXkpZFdY6DNT2y4PW410MzMKupiHieCnrpgX4amPW_gh_0dDQAdu16JNujbPz59Q8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/data-reference-below-app-attribute.mjs#L110"><code>lib/rules/data-reference-below-app-attribute.mjs</code></a></p>
+      </article>
+      <article class="rule" id="data-reference-to-local" data-search="data-reference-to-local an app attribute given a data reference to a variable of the method — mr_data = ref #( lt_result ) it looks like a way to share a table with the view without copying it into a public attribute, and it has been proposed as one. but lt_result lives on the method's stack: the reference is a stack reference, and once the method returns it is invalid — is bound is false and a dereference dumps. abap2ui5 writes the app into the draft after the roundtrip and reads it back for the next one, and a reference to a variable that no longer exists is nothing it can carry: at best a copy comes back, never the data the method meant to share. reported: in an app class (also one by inheritance), an attribute — data or class-data, written with or without me-&gt;, or a component of one — assigned ref #( x ), ref type( x ) or get reference of x into …, where x (or the table x[ … ], or the component x-comp) is a data declaration or an inline data( ) / final( ) of the same method, a parameter passed by value (value( x ), every returning parameter), or a field symbol whose every assign / loop at … assigning / read table … assigning points into such a variable. not reported: a reference to another attribute (aliasing two attributes is supported), statics (they outlive the call), a parameter passed by reference (the caller's data, an attribute as often as a local), and new #( ) / create data, which create the data on the heap. a warning: a method that clears the attribute again before it returns is correct, and the linter does not follow the flow that far. warning">
+        <h3><a href="#data-reference-to-local">data-reference-to-local</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">an app attribute given a data reference to a variable of the method — <code>mr_data = REF #( lt_result )</code></p>
+        <p class="detail">It looks like a way to share a table with the view without copying it into a public attribute, and it has been proposed as one. But <code>lt_result</code> lives on the method's stack: the reference is a *stack reference*, and once the method returns it is invalid — <code>IS BOUND</code> is false and a dereference dumps. abap2UI5 writes the app into the draft after the roundtrip and reads it back for the next one, and a reference to a variable that no longer exists is nothing it can carry: at best a copy comes back, never the data the method meant to share. Reported: in an app class (also one by inheritance), an attribute — <code>DATA</code> or <code>CLASS-DATA</code>, written with or without <code>me-&gt;</code>, or a component of one — assigned <code>REF #( x )</code>, <code>REF type( x )</code> or <code>GET REFERENCE OF x INTO …</code>, where <code>x</code> (or the table <code>x[ … ]</code>, or the component <code>x-comp</code>) is a <code>DATA</code> declaration or an inline <code>DATA( )</code> / <code>FINAL( )</code> of the same method, a parameter passed <strong>by value</strong> (<code>VALUE( x )</code>, every RETURNING parameter), or a field symbol whose every <code>ASSIGN</code> / <code>LOOP AT … ASSIGNING</code> / <code>READ TABLE … ASSIGNING</code> points into such a variable. Not reported: a reference to another attribute (aliasing two attributes is supported), <code>STATICS</code> (they outlive the call), a parameter passed by reference (the caller's data, an attribute as often as a local), and <code>NEW #( )</code> / <code>CREATE DATA</code>, which create the data on the heap. A warning: a method that clears the attribute again before it returns is correct, and the linter does not follow the flow that far.</p>
+        <div class="ba" id="data-reference-to-local-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>PUBLIC SECTION.
+  DATA mr_data TYPE REF TO data.
+METHOD load.
+  SELECT * FROM t000 INTO TABLE @DATA(lt_result).
+  mr_data = REF #( lt_result ).   " invalid once load( ) returns
+ENDMETHOD.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>PUBLIC SECTION.
+  DATA mr_data TYPE REF TO data.
+  DATA mt_result TYPE STANDARD TABLE OF t000 WITH EMPTY KEY.
+METHOD load.
+  SELECT * FROM t000 INTO TABLE @mt_result.   " the attribute holds the data
+  mr_data = REF #( mt_result ).
+ENDMETHOD.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2rVRRj5pAEP4rE_qiTV1tmz5oIimna0qCaJQ2aWqDe7B4mywLWRbRu7S_vVlAD7yGNk15YWfm-z5mh5n59mQIElNjYjwG3Jc5pyjgJEPknqTGGyNLchno6Myxtlu4YGCOF7Zre_bKhfXnO8eewcJ2LQdmG2x5uPahnYBLeItnGl26AGzXw5uFNcNbeHyXsw8-i3ySpnV0bnkWBJxRocD7usawwQvwVs_QKlajl9j7tJpvgSckbArE0g-JIi0F7agxW-zgmQevYbFZLUGNRiOd1Qo8687B8FFL9LjyJc1yrvo16aI5LQVf9eCKgD4CgJ0BTBwJZyEkIqBlTj3og6QqlyLbCezOy0qindiJm5ray7WDl9j1rGulqru1avQzJkxc0qEDs67TFFpFKdOXSaL6MK3pAff168ho4d_njIdUTs2IBCqR5x70m0SN0UQtMDAppz0QMIX9F0aLPYhMn-NjsK8o-ukPTFKDTjEX2R6O-pyRFMUdsIlWeYbmDAWJpKhbe6IxL1ldDN6Gc3JOctVFiBqEqAuYn0jaFNdmB1yRe36Te-Xqui6RYZvChKIHSRRLBCpYeKAq6xS4LVYcJ6KTkbcZuWARo2EXI4uJVC--k6LS_8crlh1as8szCjo74EHFl1_6oFQ6GQ6LokDFe5TIw_DteDwenkpIS6Ls4_2aHOj-2u7V0AzMcipClqWcnHugrYGZKcnEgUV6Oq6E366zv9s49TA39tQ_bqH_sIe0CHbnVUqlbNNqbCnjx_df" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/data-reference-to-local.mjs#L118"><code>lib/rules/data-reference-to-local.mjs</code></a></p>
       </article>
       <article class="rule" id="display-after-nav-app-call" data-search="display-after-nav-app-call a display call after nav_app_call( ) in the same flow nav_app_call( ) hands the roundtrip to another app: what the browser shows next is that app's view. a view_display( ) issued behind it, in the same statement sequence, builds a view nobody sees — and a popup_display( ) behind it opens a dialog over the app being left. nearly always a missing return after the call. judged on the sequence the call sits in: a display in a nested block, or after an else/when/endif boundary, is another flow and is not reported. hint">
         <h3><a href="#display-after-nav-app-call">display-after-nav-app-call</a>
@@ -4430,9 +4456,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    207 configurable rules, plus <code>render-error</code> — the render gate's
+    208 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “207 rules passed” while this page has 208 cards.
+    <code>--badge</code> says “208 rules passed” while this page has 209 cards.
   </footer>
 </div>
 <script>
