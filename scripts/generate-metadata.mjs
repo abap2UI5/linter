@@ -24,6 +24,11 @@
  *     key the class itself passes to `fire<Name>({ … })`, the latter flagged
  *     `fired: true`: QuickSort declares key/sortOrder and fires `{ item }`, and
  *     an app reading `$parameters>/item` is right to.
+ *   - `events.<name>.paramsOpen: true` where the class fires the event with
+ *     an object it does not spell (a variable, a call, a spread): the list is
+ *     what is known to be there, not all there is. ColorPickerPopover re-fires
+ *     its inner ColorPicker's `oEvent.getParameters( )`. Written only on an
+ *     event that has `params`, and absent (never `false`) everywhere else.
  *   - a `deprecated.since` is read from every spelling the sources use
  *     (`As of version 1.20`, `as of 1.20`, `Since version 1.20`, `since 1.115`,
  *     `Since 1.130`); `null` now really means the text names no version.
@@ -644,6 +649,24 @@ function parseClass(src, region, meta, name, parent) {
    * metadata declares parameters at all: an event declaring none may fire a
    * computed object the reader cannot see, and a list that started empty
    * would turn every read of it into a finding. */
+  /* And where a fire call hands over an object the class does not spell -
+   * a variable, a call, a spread inside the literal - the parameters the
+   * event carries are not knowable from the class at all: ColorPickerPopover
+   * re-fires its inner ColorPicker's `oEvent.getParameters( )` (`colorString`
+   * among them, which its own metadata block never names), and
+   * `$parameters>/colorString` on it was an unknown-event-parameter. Such an
+   * event is flagged `paramsOpen: true`: the list holds what is known to be
+   * there, it is not all there is. Inheriting the inner control's list would
+   * need the event object traced to the control that fired it, through a
+   * stored copy (`_oLastChangeCPParams`) - a guess, so the flag is the exact
+   * statement. A call with no argument fires no parameters and opens nothing,
+   * and neither does a `fire<Event>` override handing its own argument on
+   * (Select's `fireChange( mParameters )` -> `fireEvent( "change",
+   * mParameters )`): its callers are fire calls of their own, read here.
+   * A local object the function builds itself is read like the literal it
+   * is (SearchField's `mParams`, a literal plus `mParams.escPressed = true`),
+   * as long as nothing else in that function touches it (localKeys). */
+  const code = stripComments(region);
   for (const [event, decl] of Object.entries(events)) {
     if (!decl.params) continue;
     const cap = event[0].toUpperCase() + event.slice(1);
@@ -651,6 +674,25 @@ function parseClass(src, region, meta, name, parent) {
     for (const m of region.matchAll(fireRe)) {
       const body = braceBody(region, m.index + m[0].length - 1);
       for (const key of literalKeys(body)) {
+        if (!(key in decl.params)) decl.params[key] = { fired: true };
+      }
+    }
+    const forwards = [];
+    for (const o of code.matchAll(new RegExp(String.raw`\bprototype\.fire${rxEscape(cap)}\s*=\s*function\s*\(\s*(\w+)[^)]*\)\s*\{`, 'g'))) {
+      const open = o.index + o[0].length - 1;
+      forwards.push({ from: open, to: open + braceBody(code, open).length + 1, param: o[1] });
+    }
+    const anyRe = new RegExp(String.raw`\bfire(?:${rxEscape(cap)}\s*\(|Event\s*\(\s*["']${rxEscape(event)}["']\s*(?:,|(?=\))))\s*`, 'g');
+    for (const m of code.matchAll(anyRe)) {
+      const at = m.index + m[0].length;
+      const next = code[at];
+      if (next === ')') continue;
+      const arg = /^([A-Za-z_$][\w$]*)\s*[,)]/.exec(code.slice(at))?.[1];
+      if (forwards.some((f) => f.param === arg && at > f.from && at < f.to)) continue;
+      if (next === '{' && !literalSpreads(braceBody(code, at))) continue;
+      const keys = arg && arg !== 'this' ? localKeys(code, at, arg) : null;
+      if (!keys) { decl.paramsOpen = true; continue; }
+      for (const key of keys) {
         if (!(key in decl.params)) decl.params[key] = { fired: true };
       }
     }
@@ -702,6 +744,60 @@ function literalKeys(body) {
     else if (depth === 0 && atKey && /\S/.test(c)) atKey = false;
   }
   return keys;
+}
+
+/** The keys a fire call's bare-identifier argument is known to carry: the
+ *  object literals assigned to it and its `name.key =` writes, inside the
+ *  innermost `function` around the call - or null when anything else there
+ *  touches it: a parameter of that function, another kind of assignment, a
+ *  call it is handed to (`Object.defineProperty( mParams, … )`,
+ *  `jQuery.extend( mParams, … )`), an index write, a method call on it, a
+ *  spread in its literal. Handing it to another fire call is a read. */
+function localKeys(code, at, ident) {
+  let fn = null;
+  for (const m of code.matchAll(/\bfunction\b\s*[\w$]*\s*\(([^)]*)\)\s*\{/g)) {
+    const open = m.index + m[0].length - 1;
+    if (open > at) break;
+    const end = open + braceBody(code, open).length + 1;
+    if (end > at) fn = { open, end, params: m[1] };
+  }
+  if (!fn || fn.params.split(',').some((p) => p.trim() === ident)) return null;
+  const body = code.slice(fn.open + 1, fn.end - 1);
+  const keys = [];
+  const re = new RegExp(String.raw`(?<![\w$.])${rxEscape(ident)}(?![\w$])`, 'g');
+  for (const m of body.matchAll(re)) {
+    const before = body.slice(0, m.index);
+    const after = body.slice(m.index + ident.length);
+    if (/\bfire\w*\s*\(\s*$|\bfireEvent\s*\(\s*["'][\w$]+["']\s*,\s*$/.test(before) && /^\s*[,)]/.test(after)) continue;
+    const lit = /^\s*=(?!=)\s*\{/.exec(after);
+    if (lit) {
+      const literal = braceBody(body, m.index + ident.length + lit[0].length - 1);
+      if (literalSpreads(literal)) return null;
+      keys.push(...literalKeys(literal));
+      continue;
+    }
+    if (/\b(?:var|let|const)\s+$/.test(before) && /^\s*;/.test(after)) continue;
+    const write = /^\s*\.\s*([\w$]+)\s*=(?!=)/.exec(after);
+    if (write) { keys.push(write[1]); continue; }
+    if (/^\s*\.\s*[\w$]+(?!\s*\()/.test(after)) continue;
+    return null;
+  }
+  return keys;
+}
+
+/** Whether an object literal body spreads another object at its top level
+ *  (`{ a: 1, ...mRest }`) - keys the literal does not name. */
+function literalSpreads(body) {
+  let depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    const skipped = skipTrivia(body, i);
+    if (skipped !== i) { i = skipped - 1; continue; }
+    const c = body[i];
+    if (c === '{' || c === '[' || c === '(') depth++;
+    else if (c === '}' || c === ']' || c === ')') depth--;
+    else if (depth === 0 && body.startsWith('...', i)) return true;
+  }
+  return false;
 }
 
 /** `Key: "Value"` pairs of an object literal body - the RUNTIME values of the

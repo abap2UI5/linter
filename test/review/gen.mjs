@@ -127,6 +127,48 @@ export default async function ({ section, assert, f, FIX, tempDir, checkAbapSour
       'a fire call passing a variable adds nothing');
   });
 
+  /* 2026-12: ColorPickerPopover re-fires its inner ColorPicker's
+   * `oEvent.getParameters( )`, so `$parameters>/colorString` on it is right,
+   * and the generator, reading only literal fire calls, made it an
+   * unknown-event-parameter (5 hints in a samples-controls app). */
+  section('generator: an event fired with an object the class does not spell is paramsOpen', () => {
+    const ev = parse(FIX, ['open-events.js'])['my.lib.Box'].events;
+    const show = (e) => `${ev[e].paramsOpen ? 'open' : 'closed'}: ${Object.keys(ev[e].params).join()}`;
+    for (const e of ['relay', 'stored', 'confirm', 'spread']) {
+      assert(ev[e].paramsOpen === true, `${e}: an object the class does not spell opens the list (${show(e)})`);
+    }
+    for (const e of ['search', 'change', 'quiet']) {
+      assert(!('paramsOpen' in ev[e]), `${e}: closed, and the key absent rather than false (${show(e)})`);
+    }
+    assert(ev.search.params.escPressed?.fired === true && ev.search.params.clearButtonPressed?.fired === true,
+      `a local literal and its write are read like a literal (${show('search')})`);
+    assert(ev.change.params.previousItem?.fired === true, `an override handing its argument on leaves its callers to speak (${show('change')})`);
+    const fireOnly = parse(FIX, ['events.js'])['my.lib.Cal'].events;
+    assert(fireOnly.bare.paramsOpen === undefined, 'an event without a parameters block gets no flag');
+    // the committed snapshot
+    const popover = controls['sap.ui.unified.ColorPickerPopover'].events;
+    assert(popover.change.paramsOpen === true && popover.liveChange.paramsOpen === true, 'ColorPickerPopover change and liveChange are open');
+    assert(!controls['sap.m.SearchField'].events.search.paramsOpen && !controls['sap.m.Select'].events.change.paramsOpen,
+      'SearchField search and Select change stay closed');
+  });
+
+  section('unknown-event-parameter: an open event is not judged, a closed one still is', () => {
+    const app = (control, event, param) => 'CLASS zcl_ev DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_color TYPE string.\nENDCLASS.\n\n'
+      + 'CLASS zcl_ev IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
+      + '    IF client->check_on_event( `GO` ).\n      mv_color = client->get_event_arg( ).\n    ENDIF.\n'
+      + '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
+      + '    view->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` )->a( n = `xmlns:u` v = `sap.ui.unified`\n'
+      + `        )->ele( \`Page\` )->tag( ${control}\n`
+      + `            )->a( n = \`${event}\` v = client->_event( val = \`GO\` t_arg = VALUE #( ( \`\${$parameters>/${param}}\` ) ) )\n`
+      + '        )->end( ).\n    client->view_display( view->stringify( ) ).\n  ENDMETHOD.\nENDCLASS.\n';
+    const hits = (src) => types(checkAbapSource(src, { render: false }), 'unknown-event-parameter');
+    for (const event of ['change', 'liveChange']) {
+      const got = hits(app('n = `ColorPickerPopover` ns = `u`', event, 'colorString'));
+      assert(got.length === 0, `ColorPickerPopover ${event} with colorString is not reported (${got.map((x) => x.message).join(' | ')})`);
+    }
+    assert(hits(app('`SearchField`', 'search', 'quer')).length === 1, 'a typo on SearchField search is still reported');
+  });
+
   section('snapshot: the committed metadata carries the generator fixes', () => {
     const names = Object.keys(controls);
     /* Example code from the JSDoc of Control, Element, UIComponent and friends,

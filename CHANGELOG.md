@@ -450,6 +450,23 @@
 
 ### Fixed
 
+- **`unknown-event-parameter` does not judge an event whose parameters the
+  class does not spell.** ColorPickerPopover re-fires its inner
+  ColorPicker's `oEvent.getParameters( )` on `change` and `liveChange`, so
+  `$parameters>/colorString` on it is right; the metadata generator read only
+  literal `fire<Event>({ … })` calls and the 5 reads in a samples-controls
+  app were hints. The generator now flags such an event `paramsOpen: true`
+  in `data/properties.json` (an added field, written only on an event with
+  `params`, never `false`; no existing field changed): a fire call handing
+  over a variable, a call or a literal with a spread. Read as the literal it
+  is: a local object the function builds and writes itself (SearchField's
+  `mParams`), and a `fire<Event>` override passing its own argument on
+  (Select's `fireChange`). 42 events are open in the snapshot (NavContainer
+  `navigate`, Slider `change`, SelectDialog `confirm`, …); SearchField
+  `search` and Select `change` stay closed. Inheriting the inner control's
+  list was not done: it needs the event object traced through a stored copy.
+  samples-controls: `unknown-event-parameter` 5 -> 0; abap2UI5 unchanged.
+
 - **`editable-control-without-binding` names a property the control has.**
   The message and the `member` were the input family's first property, also
   on a control without it: 18 MultiComboBox hints in samples-controls said
