@@ -4,6 +4,22 @@
 
 ### Added
 
+- **`event-arg-boolean-as-text`** (error, frontend-wires, fixable): an
+  event argument that is exactly `${$parameters>/p}`, where `p` is a
+  parameter the control's metadata (UI5 snapshot, custom controls) types
+  `boolean`, compared in that event's handler branch with the text `true` or
+  `false` (`=`, `<>`, `EQ`, `NE`, either side, any quote, any case). The
+  framework hands a boolean argument to the app as `X` or empty
+  (`request_parse_event_args( )`), so the comparison never matches - a user
+  of the live demo found it in a sample as a tree node that always said
+  "Opened". The fix writes `abap_true` / `abap_false`. A node rule, run
+  beside `unknown-event-parameter`; event and handler are tied together
+  with `eventScopes( )` as the other event-arg rules do. Not judged: string
+  parameters, an expression around the parameter, `$source>` values, an
+  index that is no literal, rows this source cannot count. Over abap2UI5
+  and samples-controls: no finding (the boolean arguments there are compared
+  with `abap_true`); the defect injected into a port is reported.
+
 - **`app-constructor-mandatory-parameter`** (warning, lifecycle): an app
   class (`INTERFACES z2ui5_if_app`, or an app by inheritance) whose
   `constructor` declares an IMPORTING parameter without `OPTIONAL` or

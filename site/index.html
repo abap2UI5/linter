@@ -141,10 +141,10 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <p class="lede">Every rule the <a href="https://github.com/abap2UI5/linter">abap2UI5 view linter</a> can report — the id it prints,
       what it means, and what to do about it.</p>
     <div class="counts">
-      <span class="badge error">81 error</span>
+      <span class="badge error">82 error</span>
       <span class="badge warning">86 warning</span>
       <span class="badge hint">40 hint</span>
-      <span class="badge fix">79 autofixable</span>
+      <span class="badge fix">80 autofixable</span>
     </div>
     <p class="stamp">Generated from <strong>v0.13.3</strong>, against the OpenUI5 1.154.0 metadata
       snapshot. This page follows <code>main</code>; your pinned CLI reports the rules of the version it is.
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 206 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 207 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -2296,6 +2296,33 @@ ENDMETHOD.</code></pre></figure>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVTvy9owEP5Xju5LhRnZxj4oWOg0soJW0b4vjDna2Ka-gTQpaWr1HdvfPlLrjyp0-dLL3fPcc0nv8vO3JUhGrZH1HvNQlZyimJMCkR3JrY9WIUsVm-hk7m42cMHAFM883wu8pQ-rl29zbwIzz3fnMFljN8CND20FXMIbPDHo2gXg-QFez9wJ3sD755J9DVkakjxvolM3cCHmjAoNwY8VhjWeQbC8Qc8xtBXYn9aFoa3YiocSvcVqjhfYD9yr8AIH35fTluTfjDDR6Ga07zSyY7hqXCqylZS6B-OGHvPQfA6MVuGuZDyhauykJNZSnWzo3RMNxhBNgr5DObVBwBiiV0arCERh7OwQR2eKWb2-QxrQMeOiiOBg7ILkKOuAjUyWG7RkKJaKou7cI4N5ZnUxeBvOyUmWuouQ3hHSLmB5JPl9crPtgGuy4w-1n11dxyUqaVOY0HSviGZSoIole6qLzgSPl5VlUnQyyjajFCxlNOliFBlR-kknR7X_v0esO7Rh1zaKOzvgTWeXX_qmdT4aDKqqQtUXJNV-8Gk4HA6ONaSVou7jaEX2NLq2-3lo-k4qOZdVWOYhic212nAgHOA6Vn0nLkJ6MFYshVaSh7tTyJKbQHvpkKg9jOHVnb9g-GCDDRFnhY6gZ8yEFlrJk9n1nmqpJzRhRc7JyQaz6zuFVkzsWWomtSFgf3p-HtrPivXn1z8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/denied-control-method.mjs#L22"><code>lib/rules/denied-control-method.mjs</code></a></p>
       </article>
+      <article class="rule" id="event-arg-boolean-as-text" data-search="event-arg-boolean-as-text a boolean event parameter sent as an argument and compared in the handler with the text true / false an event argument written ${$parameters&gt;/collapsed} sends the value of the event parameter as the browser has it. for a parameter the control declares boolean that is a json true or false, and abap2ui5 hands a boolean argument to the app as an abap flag: x or empty. so client-&gt;get_event_arg( 1 ) = true  is never true and = false  never either — the branch is dead whatever the user does, and nothing fails to say so. a user found exactly this in a live demo: a tree node that always said "opened". judged where the source shows every link: the event attribute of a control whose metadata types the parameter boolean (the ui5 snapshot, and the abap2ui5 custom controls), the argument at that index is exactly ${$parameters&gt;/name} (a literal row of t_arg, or arg, which comes behind the rows), the event name is a literal, and the comparison — =, &lt;&gt;, eq, ne, either side, any quote, any case — stands in that event's handler branch (when, check_on_event( )) with a literal index (none is 1). a string parameter, an expression around the parameter (${$parameters&gt;/collapsed} ? 'collapsed' : 'expanded', which sends a string token and is the idiom that reads the same everywhere), a $source&gt; value and a comparison with abap_true / 'x' are not judged. an error, like event-arg-out-of-range: the value read is certainly not the one meant. error">
+        <h3><a href="#event-arg-boolean-as-text">event-arg-boolean-as-text</a>
+          <span class="badge error">error</span>
+          <span class="badge fix">--fix</span>
+        </h3>
+        <p class="summary">a boolean event parameter sent as an argument and compared in the handler with the text <code>true</code> / <code>false</code></p>
+        <p class="detail">An event argument written <code>${$parameters&gt;/collapsed}</code> sends the value of the event parameter as the browser has it. For a parameter the control declares <code>boolean</code> that is a JSON <code>true</code> or <code>false</code>, and abap2UI5 hands a boolean argument to the app as an <strong>ABAP flag</strong>: <code>X</code> or empty. So `<code>client-&gt;get_event_arg( 1 ) = </code>true<code> </code><code> is never true and </code><code>= </code>false<code> </code><code> never either — the branch is dead whatever the user does, and nothing fails to say so. A user found exactly this in a live demo: a tree node that always said "Opened". Judged where the source shows every link: the event attribute of a control whose metadata types the parameter </code>boolean<code> (the UI5 snapshot, and the abap2UI5 custom controls), the argument at that index is exactly </code>${$parameters&gt;/name}<code> (a literal row of </code>t_arg<code>, or </code>arg<code>, which comes behind the rows), the event name is a literal, and the comparison — </code>=<code>, </code>&lt;&gt;<code>, </code>EQ<code>, </code>NE<code>, either side, any quote, any case — stands in that event's handler branch (</code>WHEN<code>, </code>check_on_event( )<code>) with a literal index (none is 1). A string parameter, an expression around the parameter (</code>${$parameters&gt;/collapsed} ? 'collapsed' : 'expanded'<code>, which sends a string token and is the idiom that reads the same everywhere), a </code>$source&gt;<code> value and a comparison with </code>abap_true<code> / </code>'X'<code> are not judged. An error, like </code>event-arg-out-of-range`: the value read is certainly not the one meant.</p>
+        <p class="fixnote"><strong>--fix:</strong> The literal is replaced: `<code> </code>true<code> </code><code> becomes </code>abap_true<code>, </code><code> </code>false<code> </code><code> becomes </code>abap_false<code> (the flag is </code>X<code> or empty, and an empty string equals </code>abap_false`).</p>
+        <div class="ba" id="event-arg-boolean-as-text-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>view-&gt;tag( `Panel`
+    )-&gt;a( n = `expand` v = client-&gt;_event( val = `TOGGLE` arg = `${$parameters&gt;/expand}` ) ).
+CASE client-&gt;get_event( ).
+  WHEN `TOGGLE`.
+    mv_state = COND #( WHEN client-&gt;get_event_arg( ) = `true` THEN `Folded` ELSE `Opened` ).   " always Opened
+ENDCASE.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>view-&gt;tag( `Panel`
+    )-&gt;a( n = `expand` v = client-&gt;_event( val = `TOGGLE` arg = `${$parameters&gt;/expand}` ) ).
+CASE client-&gt;get_event( ).
+  WHEN `TOGGLE`.
+    mv_state = COND #( WHEN client-&gt;get_event_arg( ) = abap_true THEN `Folded` ELSE `Opened` ).
+ENDCASE.</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRtb5swEP4rJ9YPRFocbdM-NFKQGHFapJREhW2alglccKglY5AxIWnV_vbJvCRNOjG-YN89L2c43-9nQ5CMGlPjKeahrDhFMSclIg-kMD4aZV7JWGedpe370GNgjheu5wbuyoP1929L14GF69lLcO6xHeAuhjYC-rSPHY1uQgCuF-D7he1gH54-V-xryLYhKYouO7cDG2LOqFAQ_FpjuMcLCFYnaJtDG4G9eVMY2oiNuCjRvVsv8R32AvtofIeD29X8zPI1I0x0vhkdW53tDI4efUWmzHM1gllHj3moXztG6_ChYjyhcmZtSaxyeTBh9JaoMZqoBcYW5dQEATOIfjBaRyBKvc52cdRS9DMaW6QD7TMuygh2el2SAmUDsKlWOUErhuJcUjSsPdWY96whBj-Hc3LIKzVE2L4hbIeA1Z4Ub8X1dgCuyAO_qL0NDR2XyOScwoSiqSSK5QLVLEmpKgcFLj9WluVikFGdMyrBtowmQ4wyI1K98ylQE__vEZsO7djNGsWDHfCosv6XPipVTCeTuq5R_QXlMp18ur6-nuwbyJlE08fRmqQ0Ora77vSxpUjaZATl_3al-4KI7ie092xshXRHhTJhR7iGBKubmyWOgMhUb6-erwoiSUYVlaU1aQVeIhgdrR3bx0exlKper88D_LzF3lEYnQrLdmGpiKIwA2flzeGD2ULfiYVEpibomxwpWdEIgkZxkfOEJhHgpY8hWhVU6N0IAcDGAMJrciihDbememrZPu5K6G2aSZKwsuDkYHZfslSSiZRt9UTpToK9eTvGzsef8fLnLw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/event-arg-boolean-as-text.mjs#L137"><code>lib/rules/event-arg-boolean-as-text.mjs</code></a></p>
+      </article>
       <article class="rule" id="event-arg-default-index" data-search="event-arg-default-index get_event_arg( 1 ) spells out the default the parameter is v type i default 1, so get_event_arg( ) reads the same first argument. not a defect — the call is correct — but the explicit index reads as if the position mattered, and the shortest notation is the ecosystem's. pass an index from the second argument on. a hint, and fixable: the argument is deleted, whichever of its two spellings (1, v = 1) it has. hint">
         <h3><a href="#event-arg-default-index">event-arg-default-index</a>
           <span class="badge hint">hint</span>
@@ -4403,9 +4430,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    206 configurable rules, plus <code>render-error</code> — the render gate's
+    207 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “206 rules passed” while this page has 207 cards.
+    <code>--badge</code> says “207 rules passed” while this page has 208 cards.
   </footer>
 </div>
 <script>
