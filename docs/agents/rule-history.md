@@ -538,7 +538,7 @@ remaining generic checks, and the frontend's last unmined closed sets:
 | the app guide's predicative-call rule, and its "the fork decides nothing" rule | `lifecycle-is-initial`, `redundant-init-display` |
 | samples-controls' e2e work isolated a PRIVATE instance attribute as an every-roundtrip ASSERTION_FAILED | `private-app-attribute` |
 | a `backtick` literal has no escape processing, so a `\n` in one renders as two characters | `escape-sequence-in-backtick` |
-| the metadata harvest (`defaultValue`, `setterMin`, `widensAggregation`) | `validating-setter-out-of-range`, `absent-boolean-overrides-default` |
+| the metadata harvest (`defaultValue`, `setterMin`, `widensAggregation`; later `setterEnums`) | `validating-setter-out-of-range`, `absent-boolean-overrides-default` |
 | the activation traps `abap-check` had filed as `Gate: open` | `value-header-default-reassigned`, `into-corresponding-inline-decl`, `class-constructor-visibility`, `redundant-conv-i` — the `source-line-too-long` precedent, for a consumer whose only gate is `npx @abap2ui5/linter` |
 
 Three things in that round are worth keeping in mind, and all three came out of
@@ -1103,3 +1103,34 @@ reported; tightening that would add findings and was not this change. The
 message no longer asserts the failure ("if a row leaves it initial, …").
 
 **Measured.** Over samples-controls, abap2UI5 (src and node), mcp-server (bench and tests), vscode-extension, browser-playground and the linter's own test and experimental trees, all with `--all-classes`: 1 finding before, 1 after - a nested path over a table read from another class, which stays. The corpora carry almost no such finding because the older literal-row stand-down already covers seeded demo tables; the shapes this adds (a work area filled in a loop, `INSERT … INDEX`, a `FOR` comprehension, a cursor fix-up) are held by `test/fixtures/enumfallbackfilled.clas.abap`, which drew the finding before.
+
+
+## 2026-12-12 — enum rules read a setter's enums
+
+From abap2UI5's ui5-check skill, section 4. `sap.m.ObjectStatus.state` and
+`sap.m.ListItemBase.highlight` are declared `type: "string"`; their setters
+(`ObjectStatus.js` ~280, `ListItemBase.js` ~788, the same shape at 1.71)
+throw unless the value is a ValueState or IndicationColor, respectively a
+MessageType or IndicationColor - `""` too. The generator now records the
+types such a setter names as `setterEnums`, from the shape (a negated
+`DataType.getType( "<type>" ).isValid( <the setter's parameter> )` in a body
+that throws, on a property declared `string`) rather than from a list: over
+the 1.154 sources that is exactly the two. `sap.ui.table.RowSettings` checks
+`highlight` the same way in an overridden `validateProperty` (since 1.71 at
+least), which `setProperty` calls, so it throws too; it is deliberately not
+read here - widening the harvest to `validateProperty` is open.
+`enum-value-too-new` carries `severity: 'error'` on such a finding: the value
+is in neither enum on the older release, so the setter throws.
+
+**Measured** (samples-controls src, abap2UI5 src, `--no-render`): +26
+`enum-value-too-new` errors, all `state="Indication06"`…`"Indication20"` in
+apps 042 and 132 (real on 1.71; documented there as POST-1.71); +13
+`enum-binding-no-fallback` hints on `state` in apps 352, 354, 407 and demo
+004, the rule's existing "rows the class does not show" case; one false
+`enum-field-unset-on-insert` that the new `state` reading exposed (a row
+copied out of another table, `INSERT VALUE #( t[ … ] OPTIONAL )`) fixed in
+`readRowLiterals( )`. Not caught: app 407 carries `Indication15`…`20` as
+DATA in its seeds, bound through `{TAGSTATE}` - judging seeded values
+against a bound enum's `@since` is a rule of its own. App 626's
+`Indication1`…`10` are `Avatar.badgeIconColor` (a declared enum,
+`sap.m.AvatarBadgeColor`), not this change.

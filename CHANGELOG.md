@@ -4,6 +4,30 @@
 
 ### Added
 
+- **`sap.m.ObjectStatus.state` and `sap.m.ListItemBase.highlight` are judged
+  as the enums their setters accept.** Both are declared `type: "string"`,
+  and their setters throw on any value outside ValueState or IndicationColor
+  (ObjectStatus) and MessageType or IndicationColor (ListItemBase) - `""`
+  included, which is what an unfilled ABAP field sends - so the whole view
+  fails to load, and no rule saw it. The metadata generator now records, for
+  a `string` property whose hand-written setter throws unless a negated
+  `DataType.getType( … ).isValid( <its parameter> )` holds, the types it
+  names (`setterEnums`, a new field; nothing existing changes shape), and
+  `invalid-property-value`, `enum-value-too-new`, `enum-field-unset-on-insert`,
+  `enum-bound-to-initial-field`, `enum-bound-to-conditional-field`,
+  `enum-cond-without-else` and `enum-binding-no-fallback` read the union
+  (`enumTypesOf( )`, `lib/ui5-meta.mjs`). `enum-value-too-new` reports such a
+  value as an ERROR (per finding): below the value's `@since` the setter
+  throws rather than keeping the default. `sap.ui.table.RowSettings.highlight`
+  validates in `validateProperty`, not in its setter, and is not read.
+  Measured on samples-controls: +26 errors, all `enum-value-too-new` for
+  `state="Indication06"`…`"Indication20"` in apps 042 and 132 - real on the
+  1.71 floor (the corpus documents them as POST-1.71 deviations); +13
+  `enum-binding-no-fallback` hints on `state`, the rule's existing "rows the
+  class does not show" case (tables filled through the class's own methods,
+  nested rows, a cart restored from storage) - correct ports whose rows do
+  set the field, the hint's known limit. abap2UI5 unchanged.
+
 - **Inherited views**: an app by inheritance that builds no view itself is
   judged against the view an ancestor builds for it - the base-app design,
   where the base's `render( )` builds on `me->` attributes and hands a handle
@@ -449,6 +473,13 @@
   was matched case-sensitively, AGENTS.md rule 2); it is one now.
 
 ### Fixed
+
+- **`enum-field-unset-on-insert` read a row copied out of another table as a
+  row literal.** `INSERT VALUE #( t_cart[ id = x ] OPTIONAL ) INTO TABLE
+  t_saved` took the lookup's `id =` for a component and reported every enum
+  field the copy carries as missing (samples-controls demo 004, surfaced by
+  `ObjectStatus.state` above). A body that does not start with a component,
+  `BASE` or `LET` is a whole row now, and not judged.
 
 - **`enum-binding-no-fallback` is silent where every row the class writes
   sets the field.** On a consumer app's board it reported `backgroundColor`

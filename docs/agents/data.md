@@ -24,7 +24,15 @@ to their `@since` and nothing else — an event parameter's version sits under
 `events.<name>.params`; a parameter the class passes to `fire<Event>({ … })`
 without declaring it is listed there too, flagged `fired: true`; and a
 `deprecated.since` of `null` means the text names no release, not that the
-reader missed a spelling. `enums` holds an enum's RUNTIME values — what
+reader missed a spelling. A property declared `string` whose hand-written
+setter throws unless the value is valid for one of some DataTypes carries
+`setterEnums` - the types as the setter names them
+(`sap.m.ObjectStatus.state`: ValueState, IndicationColor;
+`sap.m.ListItemBase.highlight`: MessageType, IndicationColor) - and no other
+property does; a reader judges it as an enum only when every type is one it
+knows (`enumTypesOf( )`, `lib/ui5-meta.mjs`), and judges the union of the
+VALUES, since a string attribute is not parsed. `setterMin` is the same
+harvest's lower bound of an `int` setter. `enums` holds an enum's RUNTIME values — what
 `isValid( )` tests, so what a setter and a bound value must carry — and
 `enumKeys` holds `{ "<value>": "<key>" }` for the eight whose key differs from
 it, which is the spelling an XML VIEW has to write instead (an attribute goes
