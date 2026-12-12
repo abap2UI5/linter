@@ -17,7 +17,9 @@ the authority): every control has a `parent` — the one real root,
 `sap.ui.base.Object`, has no entry and `chainComplete( )` knows it by name;
 every aggregation and association carries a boolean `multiple`, resolved the
 way `ManagedObjectMetadata` resolves it (an aggregation saying nothing is
-0..n, an association saying nothing is 0..1); `members` maps DECLARED members
+0..n, an association saying nothing is 0..1); an aggregation that declares
+`altTypes` (the scalar types an XML attribute may fill it with - `tooltip`, a
+Form's `title`) carries them, and no other does; `members` maps DECLARED members
 to their `@since` and nothing else — an event parameter's version sits under
 `events.<name>.params`; a parameter the class passes to `fire<Event>({ … })`
 without declaring it is listed there too, flagged `fired: true`; and a

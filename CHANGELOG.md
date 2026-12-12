@@ -4,6 +4,23 @@
 
 ### Added
 
+- **`aggregation-as-attribute`** (error, metadata): an attribute naming an
+  AGGREGATION of the control that XMLTemplateProcessor drops - a 0..1
+  aggregation without `altTypes` whatever its value (`Column header="Name"`,
+  from a consumer app whose tables showed no column headers), and a 0..n
+  aggregation with a value that is not a binding (`List items="Rows"`).
+  `unknown-property` accepts every member name, aggregations included, so
+  the property gate was green; the view loads with the slot empty (an
+  "unknown setting" assertion, a `Log.error` for 0..n) and UI5's future mode
+  rejects it - read off `createRegularControls` in 1.71 and 1.154. A bound
+  0..n aggregation and a 0..1 one with `altTypes` (`tooltip`, a Form's
+  `title`, a ui5.table Column's `label`/`template`) stay silent. The metadata
+  snapshot now carries `altTypes` on the 14 aggregations that declare them
+  (the generator, a commented-out `altTypes` is not one). Over
+  samples-controls and abap2UI5: no finding, over 1,000 aggregation
+  attributes judged in silence; the header of a real port's Column, moved
+  into an attribute, is reported.
+
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
   draft as it is and `CALL TRANSFORMATION` refuses it once it points to data

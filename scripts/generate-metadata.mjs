@@ -14,6 +14,8 @@
  *     is 0..n (`multiple: true`), an association that says nothing is 0..1
  *     (`multiple: false`). A missing key used to mean "0..1" to the reader and
  *     "0..n" to UI5 — sap.m.table.columnmenu.Menu.items was the case.
+ *   - `altTypes` is written on an aggregation that declares any (the scalar
+ *     types an XML attribute may fill it with) and on no other.
  *   - `members` (name -> @since) covers the DECLARED members only. An event
  *     parameter's @since sits under `events.<name>.params.<param>.since` and
  *     nowhere else, so a parameter named like an aggregation (the two
@@ -335,6 +337,17 @@ function declEntry(decl, doc, kind) {
   const multiple = decl.match(/\bmultiple\s*:\s*(true|false)\b/);
   if (multiple) entry.multiple = multiple[1] === 'true';
   else if (kind in MULTIPLE_DEFAULT) entry.multiple = MULTIPLE_DEFAULT[kind];
+  /* An aggregation's `altTypes` - the scalar types XMLTemplateProcessor
+   * accepts as an ATTRIBUTE of a 0..1 aggregation (`tooltip="…"`, a Form's
+   * `title="…"`). Every other aggregation written as an attribute is dropped
+   * by it, which is what aggregation-as-attribute reads this for. Comments
+   * are stripped first: SemanticFormElement.fieldLabels carries a
+   * commented-out `altTypes` that UI5 does not see either. */
+  if (kind === 'aggregations') {
+    const alt = decl.replace(/\/\*[\s\S]*?\*\//g, '').match(/\baltTypes\s*:\s*\[([^\]]*)\]/);
+    const altTypes = alt ? [...alt[1].matchAll(/["']([\w.]+)["']/g)].map((m) => m[1]) : [];
+    if (altTypes.length) entry.altTypes = altTypes;
+  }
   /* An event's own parameters, kept PER EVENT rather than merged into the
    * flat member map: sap.m.Menu declares an `item` parameter on both
    * itemSelected (since forever) and beforeClose (@since 1.136), and one

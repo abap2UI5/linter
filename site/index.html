@@ -141,7 +141,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <p class="lede">Every rule the <a href="https://github.com/abap2UI5/linter">abap2UI5 view linter</a> can report — the id it prints,
       what it means, and what to do about it.</p>
     <div class="counts">
-      <span class="badge error">81 error</span>
+      <span class="badge error">82 error</span>
       <span class="badge warning">85 warning</span>
       <span class="badge hint">40 hint</span>
       <span class="badge fix">79 autofixable</span>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 205 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 206 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -189,6 +189,21 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <section class="cat" id="cat-metadata">
       <h2>Controls and members</h2>
       <p class="blurb">Everything the view writes, resolved against the UI5 metadata snapshot generated from the OpenUI5 sources.</p>
+      <article class="rule" id="aggregation-as-attribute" data-search="aggregation-as-attribute column header="name" — an aggregation written as an attribute, which xml drops the name exists - as an aggregation, a slot for child controls - so unknown-property accepts it, but xmltemplateprocessor only fills an aggregation from an attribute in two cases: a 0..n aggregation from a binding (items="{/rows}", a bound aggregation), and a 0..1 aggregation that declares scalar alttypes (tooltip="…", a form's title="…", a ui5.table.column's label="…"). everything else is dropped while the view is built: a 0..1 aggregation without alttypes hits the "encountered unknown setting" assertion whatever its value (a binding included), a 0..n one with a plain value logs "aggregations with cardinality 0..n only allow binding paths". the view still loads in today's ui5 - with the slot empty, a table without column headers - and ui5's future mode rejects it. which control the text belongs in (a text, a label, a title) is the author's call, so there is no fix. error">
+        <h3><a href="#aggregation-as-attribute">aggregation-as-attribute</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary"><code>Column header="Name"</code> — an aggregation written as an attribute, which XML drops</p>
+        <p class="detail">The name exists - as an AGGREGATION, a slot for child controls - so <code>unknown-property</code> accepts it, but XMLTemplateProcessor only fills an aggregation from an attribute in two cases: a 0..n aggregation from a binding (<code>items="{/rows}"</code>, a bound aggregation), and a 0..1 aggregation that declares scalar <code>altTypes</code> (<code>tooltip="…"</code>, a Form's <code>title="…"</code>, a ui5.table.Column's <code>label="…"</code>). Everything else is dropped while the view is built: a 0..1 aggregation without <code>altTypes</code> hits the "encountered unknown setting" assertion whatever its value (a binding included), a 0..n one with a plain value logs "aggregations with cardinality 0..n only allow binding paths". The view still loads in today's UI5 - with the slot empty, a table without column headers - and UI5's future mode rejects it. Which control the text belongs in (a <code>Text</code>, a <code>Label</code>, a <code>Title</code>) is the author's call, so there is no fix.</p>
+        <div class="ba" id="aggregation-as-attribute-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>view-&gt;ele( `Column` )-&gt;a( n = `header` v = `Name` )-&gt;end( )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>view-&gt;ele( `Column` )-&gt;ele( `header` )-&gt;tag( `Text` )-&gt;a( n = `text` v = `Name` )-&gt;end( )-&gt;end( )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRtr5owFP4rJ3zSZNZsyz5oognDmpEoGmU3uZmLVCjapC2kFNF7s_32pYgveJOOLxzOeV5O4Rx-vTuSCOoMnbeYb1XJKYo5KRDZkdz55BRZqWJT9Wbueg1XDEzw1A_80F8EsPz5feZ7MPUDdwbeCrshbnJoI-FaXmPPoOsUgB-EeDV1PbyGty8l-7Zl6ZbkeVOduKELMWdUaghflxhWeArh4g691NBG4mBSN4Y2ciOfWvTnyxme4yB0b8ZzHP5YTFqWfwVhsvEVtDdubEdw87h21FFZprswaugx35rbkdFquysZT6gajVMS60ydO9B9JBqMIRqB3phy2gEJI4heGK0ikIWJxTGOLhRzdXtj0oBOgssigqOJC5IjYYENjcodWjIUZ4oiu_bQYD6ybAzehnNyzkptI6QPhNQGLE8kfxQ3jxa4Jjv-1PslZTsuUUmbwqSme0U0yySqWLKnurAKPL8sITJpZZRtRilZymhiYxSCKP3BJ0d1_r9HrCe0Ydcxiq0TcNDi-kkPWufDfr-qKlR9RZna9z8PBoP-qYa0JOo5jpZkT6PbuJtJv1a8jJdCRo9uB0oSqhqngAhaV6lM7gtzWbveuN6rhBU5J-dOo1toxeSepWa_GgIOJpelbv8MnD-__wE" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/aggregation-as-attribute.mjs#L39"><code>lib/rules/aggregation-as-attribute.mjs</code></a></p>
+      </article>
       <article class="rule" id="invalid-aggregation-child" data-search="invalid-aggregation-child a control the aggregation's type does not accept the aggregation declares a type, and the control put inside it does not inherit from it. ui5 refuses to add the child, so the part of the view below it silently disappears. an owner that overrides addaggregation( ) (the snapshot's widensaggregation, e.g. sap.uxap.objectpagesubsection) decides for itself what it accepts and is not judged by its declared type. error">
         <h3><a href="#invalid-aggregation-child">invalid-aggregation-child</a>
           <span class="badge error">error</span>
@@ -4374,9 +4389,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    205 configurable rules, plus <code>render-error</code> — the render gate's
+    206 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “205 rules passed” while this page has 206 cards.
+    <code>--badge</code> says “206 rules passed” while this page has 207 cards.
   </footer>
 </div>
 <script>
