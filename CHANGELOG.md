@@ -184,6 +184,21 @@
 
 ### Fixed
 
+- **`FileUploader httpRequestMethod`: one clean spelling at every target.**
+  At a target from 1.145 on, `httpRequestMethod="POST"` was refused as the
+  enum VALUE ("Write the key: Post") while `"Post"` was reported deprecated
+  ("use …POST instead"), so no spelling passed. The snapshot named one key
+  per value; `FileUploaderHttpRequestMethod` has two (`Post`, and `POST`
+  beside it since `Post` was deprecated). The generator now writes every key
+  of a value with several into a new, additive section `enumAliases`, with
+  the release each came (its own `@since`, else the release of the
+  deprecation that points to it); a view may write each key from that release
+  on, and a suggestion or the allowed list of `invalid-property-value` never
+  names a key deprecated at the target. Below 1.145 `Post` stays right and
+  `POST` is the value form it was, its message now saying from which release
+  it is a key. `enumKeys` keeps its shape. Generic over every enum with that
+  pattern - in UI5 1.154 this one.
+
 - **`unknown-property` judges a member name whose value the reconstructor
   could not resolve.** An attribute written with a local variable, a method
   result or a `COND` is dropped from the reconstructed view into

@@ -27,7 +27,7 @@ reader missed a spelling. `enums` holds an enum's RUNTIME values — what
 `enumKeys` holds `{ "<value>": "<key>" }` for the eight whose key differs from
 it, which is the spelling an XML VIEW has to write instead (an attribute goes
 through `parseValue( )`, key → value, before it is validated); an enum absent
-from `enumKeys`, which is 227 of the 235, spells both the same. `enumDeprecated` holds `{ "<key>": { since, text } }` for the enum values whose JSDoc carries `@deprecated` - keyed by the KEY a view writes, since an enum may keep a deprecated old spelling beside the current key of the same value (`FileUploaderHttpRequestMethod.Post` beside `POST`). `typePatterns`
+from `enumKeys`, which is 227 of the 235, spells both the same. `enumDeprecated` holds `{ "<key>": { since, text } }` for the enum values whose JSDoc carries `@deprecated` - keyed by the KEY a view writes, since an enum may keep a deprecated old spelling beside the current key of the same value (`FileUploaderHttpRequestMethod.Post` beside `POST`). `enumAliases` holds `{ "<key>": { value, since? } }` for every key of a value that has MORE than one (today only that enum): `enumKeys` names one key per value and keeps that shape for its consumers, so the second key lives here, with its own `@since` or - for a key not deprecated beside one that is - the release of that deprecation, the only date the sources give (OpenUI5 actually ships `POST` from 1.146.0; the JSDoc says 1.145.0). `typePatterns`
 holds `{ "<type>": "<regex source>" }` for every string-based DataType whose
 `isValid( )` is ONE regex test (`sap.ui.core.CSSSize`, `CSSColor`, `GridSpan`,
 …; a body doing more than one test is left out), and `modelTypes` holds the
