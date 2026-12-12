@@ -182,6 +182,34 @@
   records `OPTIONAL` (`optional: true`). Over abap2UI5 and samples-controls:
   no finding (no app there has a constructor with parameters); injected into
   a port, reported.
+- **The run summary names the abap2UI5 release the sources need.** A
+  consumer app called `z2ui5_cl_ui5_view_builder=>component_path( )` (new
+  in 1.151.0) and did not activate on a system with an older framework
+  (`Method "COMPONENT_PATH" is unknown`); `abap2ui5-api-too-new` reports
+  that only with `abap2ui5` configured, and it did not read the builder at
+  all. Now every run prints the newest release among the dated names its
+  sources use - `abap2UI5   1.144.1 or later - a( t = ),
+  cs_event-hash_attach_changed and 3 more` on samples-controls - with the
+  names that need exactly that release, `abap2UI5's main - in no release
+  yet` for a name only main or DEV has, and whether a configured release is
+  enough. `--format json` carries it as `stats.abap2ui5` (`{ minimum, uses
+  }`, null without one) and each result's `abap2ui5Uses`; the markdown
+  summary lists the row. The dated names are read in one place
+  (`lib/abap2ui5-usage.mjs`): the client's cs_event constants and methods,
+  a parameter a client method gained (`nav_app_leave( keep_messages = )`),
+  the builder's statics (`factory( )` 1.143.0, `component_path( )`) and,
+  new in `data/abap2ui5-since.json`, a parameter a builder method gained
+  (`builderParameters`: `a( t = )` came with 1.144.1, generated from the
+  builder at every release tag). About 2% of a `--no-render` run.
+
+- **`abap2ui5-api-too-new` reads the same list**, so with `abap2ui5`
+  configured a builder static, a client parameter or a builder parameter
+  newer than the release is an error at the call too (`member`
+  `builder-static`, `parameter`, `builder-parameter`). Only where the
+  release is configured: samples-controls against 1.148.0 stays at 0
+  findings; against 1.140.0 it goes from 1,633 to 3,936 (each builder
+  `factory( )`, which 1.140.0 does not have, and the parameters
+  `follow_up_action( t_arg = )`, `_event( arg = )` and the like).
 
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
@@ -310,6 +338,25 @@
   association target are not judged. Over abap2UI5, samples,
   samples-controls and samples-stack (about 2,500 literal ids): no finding;
   a blank injected into an id of samples 000 is reported.
+
+- **A release no longer needs a hand-pushed tag.** Every release so far
+  needed an annotated tag created and pushed from a maintainer's machine;
+  cloud sessions cannot push tags, and 0.13.3 sat on main untagged.
+  `node scripts/release-prepare.mjs patch|minor|<x.y.z>` now writes the
+  release commit (both versions, the lockfile, the generated files, the
+  Unreleased block under `## X.Y.Z - <date>`), a pull request merges it, and
+  dispatching `release.yml` on `main` with the new `publish` input creates
+  the annotated tag `vX.Y.Z` on that commit after the same gates as a tag
+  run, then publishes, moves `v0`, writes the GitHub release and dispatches
+  `evals.yml` - a tag created with the workflow's token starts no workflow
+  by itself. Refused from any ref but main, when the tag exists, when the
+  two package versions differ, or when the CHANGELOG has no section for the
+  version or entries left under Unreleased (`scripts/release-check.mjs`,
+  shared by both paths). The workflow is split into `verify` (the suite,
+  read-only, no environment) and `publish` (environment `release`, which
+  now approves a green run; no `npm ci` and no suite next to the publishing
+  identity). A pushed `v*.*.*` tag releases as before. RELEASING.md,
+  `test/review/release.mjs`.
 
 ### Changed
 
