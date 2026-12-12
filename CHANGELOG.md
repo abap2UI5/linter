@@ -4,6 +4,27 @@
 
 ### Added
 
+- **Inherited views**: an app by inheritance that builds no view itself is
+  judged against the view an ancestor builds for it - the base-app design,
+  where the base's `render( )` builds on `me->` attributes and hands a handle
+  to hooks the concrete app redefines. Introduced into a downstream
+  repository on an in-house app framework, the linter left 42 of 57 app
+  classes "building no view here". The reconstructor replays the class the
+  runtime executes (`lib/inherited-view.mjs`): the subclass's own methods,
+  the ancestors' where it does not redefine them, `super->m( )` as the next
+  implementation above; attributes, seeds and the start path over the whole
+  family. Only when decidable - the chain in the run up to the app class, a
+  complete replay; an ABSTRACT hook nobody implements or a superclass outside
+  the repository leaves the class as it was. Findings in the inherited code
+  stay on the ancestor (reported once there, not once per subclass); the
+  subclass gets what it contributes - its hooks, the ABAP-side rules with the
+  ids and bound fields of its view - and the render gate renders its view
+  with its model. The result says whose (`inheritedView`), `--print-view`
+  names the ancestor, and the `--cache` key carries the ancestors' text.
+  samples-controls and abap2UI5 snapshots unchanged (no app by inheritance
+  there); a synthetic family of 400 samples-controls apps with empty
+  subclasses: 400 subclasses gain a document, no new finding.
+
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
   draft as it is and `CALL TRANSFORMATION` refuses it once it points to data

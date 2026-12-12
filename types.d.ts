@@ -161,6 +161,10 @@ declare module "@abap2ui5/linter" {
     /** ABAP results only: an app class (`INTERFACES z2ui5_if_app`) that builds
      *  no view itself — judged by the source-side and lifecycle rules only. */
     appWithoutView?: boolean;
+    /** ABAP results only: an app by inheritance that builds no view itself and
+     *  is judged against the view its ancestors build - the ancestors whose
+     *  code was replayed, nearest first (prepareAbap's `inherited`). */
+    inheritedView?: string[];
     /** The reconstructed (or given) XML documents. */
     docs: string[];
     /** The mock model derived from the class's literal seeds. */
@@ -372,6 +376,12 @@ declare module "@abap2ui5/linter/reconstruct" {
 
   export interface PreparedAbap {
     usesBuilder: boolean;
+    /** Set when the class builds no view itself and its documents are
+     *  replayed from its ancestors (lib/inherited-view.mjs): `chain` the
+     *  ancestors appended, nearest first; `content` the composed text the
+     *  node offsets point into; a position at or past `ownLength` is in
+     *  inherited code, not in the class's own source. */
+    inherited?: { chain: string[]; ownLength: number; content: string };
     nodes: ViewNode[];
     docs: string[];
     /** What a literal seed actually sets - the model the renderer gets. */
