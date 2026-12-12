@@ -183,3 +183,50 @@ Rules that hold for all three:
 - **stdout stays the report.** Progress goes to stderr, and the summary joins
   the machine formats as data (`stats`), never as prose — the same rule the
   annotations and the baseline note follow.
+
+## The JSON document and its schema
+
+`--format json` (and `--json-out`) is the surface a tool parses, so its shape
+is published: `data/report.schema.json`, draft-07 like the config schema,
+served as the `./report-schema` subpath and named by every document in
+`$schema` (`reportSchemaUrl( )` in `lib/report.mjs`: the raw GitHub URL of
+the release tag, versioned like the config schema's `$id`, so it never moves
+under a reader - a build from main between releases names the last release's
+schema). The 1.0 promise is "fields only added, never removed or retyped"
+within one `schemaVersion` (`docs/agents/release.md`), and the schema is how
+a consumer holds the linter to it.
+
+- **Generated, from one hand-written module.** `scripts/generate-report-schema.mjs`
+  reads what the code decides (`JSON_SCHEMA_VERSION`, `SEVERITIES`, the URL,
+  the form of a rule id checked against the registry) and takes the rest -
+  the fields, their meaning, the option an optional one appears under - from
+  `scripts/report-schema.source.mjs`. It is in `npm run generate` and its
+  `--check`.
+- **Checked against `formatJson( )` itself.** The source module carries
+  `SAMPLE`, one run's input with every conditional field switched on. Before
+  writing (and under `--check`) the generator validates `formatJson( )`'s
+  document for it with every object CLOSED, and requires every described
+  field to occur in it. A field added to `formatJson( )` is therefore
+  described, and added to `SAMPLE` if it is conditional, in the same change;
+  a field it stops writing cannot stay described.
+- **Open when published, closed when tested.** The published objects carry no
+  `additionalProperties: false`: a reader validating a newer document against
+  an older release's schema keeps accepting it, which is what "only added"
+  means. A finding is open by design either way - the listed fields (`type`,
+  `severity`, `message`, `url`, the position, the baseline-key fields
+  `control`/`member`/`value`, `fixes`) are common to every rule, the rest is
+  the rule's own. `type` is a kebab-case pattern, not an enum: rules are added
+  in minors.
+- **The real output is validated.** `scripts/validate-report.mjs` is a
+  validator for exactly the keywords the schema uses (the package has no
+  dependency and takes none for this; a keyword outside its list is an error,
+  and `npm test` asks the schema for one). `test/review/report-schema.mjs`
+  validates the CLI's report over the fixtures, with a baseline and
+  `--fail-on-unresolved`, for an empty run, and over a samples-controls
+  checkout beside this one (`ABAP2UI5LINT_SAMPLES_CONTROLS` names another);
+  `downstream.yml`'s app-corpora job validates each corpus's report.
+- **`$schema` is the one key outside the data.** It was added as an additive
+  field: the VS Code extension reads the document by field name (its render
+  gate takes the first `{` of stdout as the start), mcp-server and
+  samples-controls use the library, and the Action's step reads counts by
+  name. It is absent when the package version cannot be read.

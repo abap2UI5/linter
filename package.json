@@ -103,6 +103,7 @@
       "default": "./lib/project-index.mjs"
     },
     "./schema": "./data/abap2ui5lint.schema.json",
+    "./report-schema": "./data/report.schema.json",
     "./compat": "./data/compat.json"
   },
   "files": [
@@ -123,6 +124,7 @@
     "generate-icons": "node scripts/generate-icons.mjs",
     "check-upstream": "node scripts/check-upstream.mjs",
     "generate-schema": "node scripts/generate-schema.mjs",
+    "generate-report-schema": "node scripts/generate-report-schema.mjs",
     "generate-compat": "node scripts/generate-compat.mjs",
     "generate-dependents": "node scripts/generate-dependents.mjs",
     "generate-rules-page": "node scripts/generate-rules-page.mjs",
