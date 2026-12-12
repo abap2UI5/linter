@@ -30,6 +30,15 @@
  *                      version constant of z2ui5_if_app there): a client API
  *                      name added after it is abap2ui5-api-too-new - the
  *                      class does not activate. Also "abap2ui5" in the config
+ *   --abap2ui5-manifest <file>
+ *                      a manifest of abap2UI5's closed sets, in the format of
+ *                      its .github/shared/linter-manifest.json: the frontend
+ *                      actions, formatters, companion controls, released
+ *                      objects ... of this run are read from it instead of
+ *                      the manifest this release bundles - for the framework's
+ *                      own CI, and for an app pinned to a framework commit.
+ *                      Another schema or a missing set fails the run. Also
+ *                      "abap2ui5Manifest" in the config (relative to it)
  *   --distribution <d>  sapui5 or openui5 - which distribution the target
  *                      system serves. On openui5, controls from SAPUI5-only
  *                      libraries (sap.ui.comp, sap.suite.*, ...) are reported
@@ -274,6 +283,8 @@ import { checkFiles, collectFiles, screenshotFiles, checkAbapSource, checkXmlSou
 import { classIndexOf, classIndexDeps } from './lib/guide-rules.mjs';
 import { ownObjectsOf, objectNameOf } from './lib/project-index.mjs';
 import { findConfig, loadConfig, applyConfig, CONFIG_NAMES } from './lib/config.mjs';
+import { parseManifest } from './lib/abap2ui5-manifest.mjs';
+import { closedSetsOf } from './lib/closed-sets.mjs';
 import { snapshotVersion, withinUi5Floor } from './lib/properties.mjs';
 import { SEVERITIES, severityRank, severityOf, OPT_IN, RENDER_RULE } from './lib/findings.mjs';
 import { applyFixes, MAX_FIX_PASSES } from './lib/fix.mjs';
@@ -460,6 +471,26 @@ function resolveRun() {
       }
     }
   }
+  /* The abap2UI5 manifest: the flag's path, or the config's (applyConfig
+   * puts it under abap2ui5ManifestFile, resolved against the config). The
+   * option itself is the parsed manifest (lib/closed-sets.mjs), read here -
+   * per run, so --watch picks up a manifest the framework regenerated. */
+  if (o.abap2ui5ManifestFile) {
+    const file = o.abap2ui5ManifestFile;
+    let text;
+    try {
+      text = fs.readFileSync(file, 'utf8');
+    } catch (e) {
+      die(`${file}: ${e.code === 'ENOENT' ? 'no such file' : e.code === 'EISDIR' ? 'is a directory' : `cannot be read - ${e.message}`}`
+        + ` - check the abap2UI5 manifest path (--abap2ui5-manifest, or "abap2ui5Manifest" in ${configFile ? shownPath(configFile) : 'the config'})`);
+    }
+    try {
+      o.abap2ui5Manifest = parseManifest(text);
+    } catch (e) {
+      die(`${file}: not an abap2UI5 manifest this linter reads - ${e.message}`
+        + ' (the format of abap2UI5\'s .github/shared/linter-manifest.json)');
+    }
+  }
   /* Nothing names a baseline: the default file is read when it is where
    * --update-baseline without --baseline puts it (DEFAULT_BASELINE_FILE). A
    * file that is not there is not an error here - only a NAMED baseline that
@@ -580,7 +611,7 @@ const rendererFor = async (o) => {
     const pages = Number.isInteger(o.renderPages) && o.renderPages > 0 ? o.renderPages : 4;
     // Ctrl+C is this loop's to answer (exit 0, see stop below), not
     // Playwright's, whose default handler would exit the process with 130
-    warm = await openRenderer({ pages, handleSIGINT: false });
+    warm = await openRenderer({ pages, handleSIGINT: false, ccControls: closedSetsOf(o.abap2ui5Manifest).ccControls });
   }
   return warm;
 };
@@ -1200,7 +1231,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
 
   const summary = summarize(results);
   summary.failing = results.filter(failsBuild).length;
-  const context = contextLine(opt, summary, snapshotVersion());
+  const context = contextLine({ ...opt, abap2ui5ManifestFile: opt.abap2ui5ManifestFile && shownPath(opt.abap2ui5ManifestFile) }, summary, snapshotVersion());
   const stats = runStats(results);
 
   /* The run summary answers what the findings cannot: WHAT was checked. A clean

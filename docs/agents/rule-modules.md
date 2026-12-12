@@ -202,7 +202,10 @@ four are watched by `scripts/check-upstream.mjs` (weekly via `upstream-sync.yml`
 issue): it re-derives the curated formatter exports and the `GLOBAL_TARGETS`
 map from the abap2UI5 sources and fails on any difference — so an upstream
 change becomes an issue here instead of a silent false positive at some
-user's desk. On `lib/frontend-actions.mjs` in detail:
+user's desk. A rule does not import their sets: it reads the run's `sets`
+from its context (`lib/closed-sets.mjs` - the mirrors, or the abap2UI5
+manifest the run was handed; `docs/agents/data.md`). On
+`lib/frontend-actions.mjs` in detail:
 the closed whitelists `invalid-frontend-action` judges against. Its source of
 truth is abap2UI5's frontend action modules (`app/webapp/core/actions/*.js`,
 shipped as the `z2ui5_cl_ui5f_*_js` classes) — JavaScript embedded in an ABAP

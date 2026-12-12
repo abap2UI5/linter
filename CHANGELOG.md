@@ -4,6 +4,46 @@
 
 ### Added
 
+- **A run's own abap2UI5 manifest** - `--abap2ui5-manifest <file>`, the
+  config key `abap2ui5Manifest` (relative to the config) and the library /
+  `./check` option `abap2ui5Manifest` (the parsed object, so a browser
+  bundle needs no file system). The closed sets the wire, formatter,
+  companion-control and released-API rules judge against - frontend
+  actions, CONTROL_GLOBAL targets, cs_event values, formatters, CSS
+  properties, the CONTROL_BY_ID denylist and method kinds, filter operators,
+  shortcut tables, URL helper actions and policies, message box types, view
+  slots, the released package and the companion controls with their
+  properties and events - are then read from that file instead of the
+  bundled data/abap2ui5-manifest.json, for that run only. Why: abap2UI5's
+  own main went red twice because the framework added a name before a
+  linter release knew it (the frontend action `SET_CONTENT_DENSITY`,
+  abap2UI5#3175, which took a preview list and a manifest sync here and left
+  the framework merged red in between; the FileUploader event
+  `typeMissmatch`). The mirrors were module constants, read per import; the
+  sets are now resolved per run (`lib/closed-sets.mjs`) and handed to every
+  rule and reader as `sets`, with the bundled mirrors as the default. The
+  manifest REPLACES the bundled sets - it describes the release the app runs
+  on, so a name a newer framework dropped is unknown too; how a removed name
+  is described stays with lib/deprecations.mjs, and `removed-api` (a
+  `cs_event-<name>` constant) and `unknown-frontend-action` (a literal) never
+  judge the same token. What a manifest cannot carry stays the mirror's: the
+  release a CONTROL_GLOBAL method needs, a companion control property's type
+  (a name only the manifest has is untyped), an obsolete control's
+  replacement; the DEV preview is not added. A manifest of another schema,
+  missing a set or with a companion control name that is no identifier fails
+  the run, naming the file. The `--cache` key carries the manifest's content
+  hash, the context line names it, worker threads and the render harness
+  (`openRenderer({ ccControls })`) get it too. `unknown-message-box-type`
+  findings carry the run's types as `allowed`. `./check` exports
+  `closedSetsOf( )` for a consumer that runs `checkNodes( )` /
+  `checkAbapRules( )` itself (their new `sets` option). `loadConfig( )`
+  resolves the key against the config file, and `applyConfig( )` hands it
+  over as `abap2ui5ManifestFile` - a consumer that lays the config over its
+  options (mcp-server, the VS Code extension) keeps the bundled sets until it
+  reads that file and passes the object. The manifest's shape moved
+  from scripts/check-upstream.mjs to `lib/abap2ui5-manifest.mjs`, which both
+  read. Tests: test/review/run-manifest.mjs.
+
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the
   draft as it is and `CALL TRANSFORMATION` refuses it once it points to data

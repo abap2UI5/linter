@@ -91,6 +91,12 @@ export function buildSchema() {
         pattern: '^\\d+\\.\\d+\\.\\d+$',
         description: 'The abap2UI5 release the app runs on, e.g. "1.140.0" - the version constant of z2ui5_if_app on that system. A client API name added after it (a cs_event constant, a client method) is reported as abap2ui5-api-too-new: the class does not activate there. Leave it out and nothing is judged against a release.',
       },
+      abap2ui5Manifest: {
+        type: 'string',
+        minLength: 1,
+        description: 'The path (relative to this config) of a manifest of abap2UI5\'s closed sets, in the format of its .github/shared/linter-manifest.json. The frontend actions, formatters, companion controls, released objects and the other closed sets of the run are read from it instead of the manifest this linter release bundles - so the framework\'s own CI judges its samples against the sets it just generated, and an app pinned to a framework commit against that commit\'s. A file of another schema or missing a set fails the run.',
+        examples: ['.github/shared/linter-manifest.json'],
+      },
       distribution: {
         enum: ['sapui5', 'openui5'],
         description: 'Which distribution the target system serves. On "openui5", controls from SAPUI5-only libraries are errors; on "sapui5" they are not reported at all. Leave the key out and they are hints - the run cannot tell which system you deploy to.',

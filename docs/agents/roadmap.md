@@ -51,13 +51,6 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   (rule 14), no builder vocabulary outside `lib/builders.mjs` (rule 3), no
   recursion over a tree (rule 9).
 
-- **A newer abap2UI5 manifest from the checked repository.** The mirrors of
-  abap2UI5's closed sets (`lib/abap2ui5-sets.mjs`) are module constants, so
-  a constant the framework adds is unknown until a linter release follows -
-  the framework's own gate goes red on it (`release-due.yml`). A config key
-  naming a manifest would need the sets to be read per run instead of per
-  import; nothing reads them that way today.
-
 ## Rules of the trade
 
 **A corpus run also measures the RECONSTRUCTOR, not only the rule.** The
