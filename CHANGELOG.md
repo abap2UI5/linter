@@ -179,6 +179,25 @@
 
 ### Changed
 
+- **`removed-api` and `non-released-api` read a name the runtime resolves
+  from a string.** A literal that is exactly the name of a removed or moved
+  framework object (removed-api) or one the released-API mirror knows
+  (non-released-api, e.g. the renamed S-RTTI class `z2ui5_cl_srt_typedescr`)
+  is reported where the runtime resolves it as a name: the parentheses of
+  `CREATE OBJECT … TYPE ( … )`, `CREATE DATA`, `CALL METHOD ( … )=>`,
+  `describe_by_name( … )`, a `CONSTANTS` value, and a literal such a position
+  reads through a variable (`runtimeNameLiterals( )` in
+  `lib/abap-helpers.mjs`, read off the model's tokens). It compiles and fails
+  when it runs, and the message says so - after a migration, a downstream
+  helper still created the renamed class dynamically and popup names
+  survived in string constants. Only those positions: over abap2UI5 and
+  samples-controls, a literal anywhere would have been reported 20 times
+  (internal app names in the framework's own tests, a framework repository's
+  own objects), the positions hold 151 runtime names and none of them is a
+  framework object - no finding. `NEW ( … )` is no ABAP and is not read. An
+  object the linted repository defines (`ownObjects`) stays silent, and the
+  configured `abap2ui5` release gates as for a code reference.
+
 - **A finding about an unknown name names the nearest known one in its
   message.** `unknown-property`, `unknown-aggregation`, `unknown-control`,
   `unknown-icon`, `invalid-property-value` and `unknown-directive-rule`
