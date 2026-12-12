@@ -239,10 +239,46 @@ export default async function ({ section, assert, f, FIX, checkAbapSource }) {
     assert(of(helper, { allClasses: true }).some((x) => x.type === 'removed-api'), 'a helper class under allClasses is read as well');
   });
 
+  section('obsolete-*: a name abap2UI5 removed is an error that says since when, a warning on a release that still has it', () => {
+    /* view_model_update( ) and its siblings, _bind_edit( ), _event_client( )
+     * and _bind( view = ) were reported as harmless warnings ("does nothing
+     * … delete the call") after abap2UI5 had removed them - on a current
+     * framework the class does not activate. removed-api leaves these tokens
+     * to the obsolete-* rules (one finding per token, theirs carries the
+     * fix), so they take the removal from the same data. */
+    const src = app('    DATA(v) = z2ui5_cl_ui5_view_builder=>factory( ).\n    v->ele( `Page` )->tag( `Input` )->a( n = `value` v = client->_bind_edit( mv_a ) )->a( n = `placeholder` v = client->_bind( val = mv_b view = `MAIN` ) ).\n'
+      + '    client->view_display( v->stringify( ) ).\n    client->view_model_update( ).\n    client->popover_model_update( ).\n    client->follow_up_action( client->_event_client( client->cs_event-popup_close ) ).');
+    const TYPES = /^obsolete-(?:model-update|binder|frontend-event|bind-argument)$/;
+    const at = (abap2ui5) => of(src, abap2ui5 ? { abap2ui5 } : {}).filter((x) => TYPES.test(x.type));
+    const show = (found) => found.map((x) => `${x.member} ${x.severity}`).sort().join();
+    // unset: abap2UI5 from main, where every one of them is gone
+    const main = at(null);
+    assert(show(main) === '_bind_edit error,_event_client error,popover_model_update error,view error,view_model_update error', `unset: every removed name is an error (${show(main)})`);
+    const msg = (found, member) => found.find((x) => x.member === member)?.message ?? '';
+    assert(/^client->view_model_update\( \) was removed from abap2UI5 in 1\.151\.0 — the class does not activate from that release on; delete the call/.test(msg(main, 'view_model_update')), msg(main, 'view_model_update'));
+    assert(/client->_event_client\( \) was removed from abap2UI5 in 1\.152\.0 — the class does not activate from that release on; use client->follow_up_action\( \)/.test(msg(main, '_event_client')), msg(main, '_event_client'));
+    assert(/client->_bind_edit\( \) was removed from abap2UI5 in 1\.151\.0 .*; use client->_bind\( \)$/.test(msg(main, '_bind_edit')), msg(main, '_bind_edit'));
+    assert(/the parameter view was removed from abap2UI5 in 1\.144\.1 — the class does not activate from that release on; delete the argument/.test(msg(main, 'view')), msg(main, 'view'));
+    assert(main.every((x) => x.fixes?.length === 1), 'unset: the mechanical fix stays on every one of them');
+    assert(!of(src).some((x) => x.type === 'removed-api'), 'still one finding per token - removed-api stands down');
+    // each release decides by its own date in the data
+    assert(show(at('1.151.0')) === '_bind_edit error,_event_client warning,popover_model_update error,view error,view_model_update error',
+      `1.151.0: _event_client( ) leaves one release later (${show(at('1.151.0'))})`);
+    const old = at('1.144.0');
+    assert(show(old) === '_bind_edit warning,_event_client warning,popover_model_update warning,view warning,view_model_update warning', `1.144.0: every name still exists - today's warnings (${show(old)})`);
+    assert(/^client->view_model_update\( \) does nothing/.test(msg(old, 'view_model_update')) && !/removed/.test(old.map((x) => x.message).join()), 'before the removal: the old sentences, no release');
+    assert(show(at('1.144.1')).includes('view error') && show(at('1.144.1')).includes('_bind_edit warning'), '1.144.1: the view parameter left first');
+    // the rules block has the last word, both ways
+    const soft = of(src, { rules: { 'obsolete-model-update': 'warning' } }).filter((x) => x.type === 'obsolete-model-update');
+    assert(soft.length === 2 && soft.every((x) => x.severity === 'warning'), 'a severity override in the rules block wins over the removal');
+    const loud = of(src, { abap2ui5: '1.144.0', rules: { 'obsolete-binder': 'error' } }).find((x) => x.type === 'obsolete-binder');
+    assert(loud?.severity === 'error', 'and over the warning of an older release');
+  });
+
   section('frozen builder: the class is told what replaced each old name, not only that its builder is old', () => {
     const found = of(read('frozenoldstyle.clas.abap'));
     const got = found.map((x) => `${x.line}:${x.column} ${x.severity} ${x.type}`).sort().join('\n');
-    const want = ['17:5 warning manual-init-flag', '19:20 warning frozen-view-builder', '22:25 warning obsolete-binder', '28:10 hint event-read-by-struct', '30:31 warning non-released-api'].join('\n');
+    const want = ['17:5 warning manual-init-flag', '19:20 warning frozen-view-builder', '22:25 error obsolete-binder', '28:10 hint event-read-by-struct', '30:31 warning non-released-api'].join('\n');
     assert(got === want, `frozen builder: the five things a class from 2024's examples has to hear, and nothing about a view nobody read\n${got}`);
     const frozen = found.find((x) => x.type === 'frozen-view-builder');
     assert(/since abap2UI5 1\.151\.0 no longer part of the framework/.test(frozen.message) && /moved to github\.com\/abap2UI5\/abap2UI5-ext/.test(frozen.message)

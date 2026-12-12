@@ -834,10 +834,31 @@ whose `cs_config`).
 
 **Severity.** Removed is an error - the class does not compile on the named
 release or later; moved is a warning on the finding - it compiles where the
-repository is installed, which a run cannot see. `obsolete-binder` and
-`obsolete-model-update` are still warnings although 1.151.0 removed what they
-report: moving them is a severity change for every consumer (rule 8) and was
-not part of this round.
+repository is installed, which a run cannot see.
+
+**The obsolete-* rules on a removed name (2026-12).** `obsolete-binder`,
+`obsolete-model-update`, `obsolete-frontend-event` and
+`obsolete-bind-argument` stayed warnings ("does nothing … delete the call")
+after abap2UI5 had removed what they report (1.144.1-1.152.0): on a current
+framework the class does not activate, and a warning under `failOn: error`
+let it through. They now ask the same data (`removalOn( )`,
+`lib/deprecations.mjs`) and report a name removed on the configured
+`abap2ui5` release - unset: main, i.e. removed - as an ERROR whose sentence
+says since when (`removedClause( )`, one wording for the four), keeping the
+fix; on an older configured release they are the warning they were.
+Design: the severity is set on the finding (`severity` on the reported
+object, the mechanism `removed-api` already uses for a moved name and
+`nonpublic-data-reference` for a runtime-typed one) - `severityOf( )`
+keeps a severity a finding carries, and `applyRules( )` still overrides it
+from the `rules` block, so the config keeps the last word. Two finding types
+per rule would have doubled the ids, split a directive or baseline entry
+across them and made a release bump rename the finding; a severity hook in
+`lib/rule.mjs` would be a second way to say what the finding field already
+says. The rules' default severity moved to `error`, the verdict without a
+configured release. Measured: no call of any of the five methods,
+`_bind_edit`, `_event_client` or `_bind( view = )` in abap2UI5,
+samples-controls; the only consumer fixture that has one (mcp-server's agent
+app, `_event_client`) asserts order by severity, not the severity.
 
 **Measured.** No corpus on the frozen builder exists any more (the ecosystem
 migrated; abap2UI5-ext's popups are on the current builder), so the frozen

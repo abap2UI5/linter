@@ -685,11 +685,11 @@
         },
         "obsolete-bind-argument": {
           "$ref": "#/definitions/rule",
-          "description": "abap2UI5 linter rule 'obsolete-bind-argument' — default severity: warning"
+          "description": "abap2UI5 linter rule 'obsolete-bind-argument' — default severity: error"
         },
         "obsolete-binder": {
           "$ref": "#/definitions/rule",
-          "description": "abap2UI5 linter rule 'obsolete-binder' — default severity: warning"
+          "description": "abap2UI5 linter rule 'obsolete-binder' — default severity: error"
         },
         "obsolete-custom-control": {
           "$ref": "#/definitions/rule",
@@ -697,11 +697,11 @@
         },
         "obsolete-frontend-event": {
           "$ref": "#/definitions/rule",
-          "description": "abap2UI5 linter rule 'obsolete-frontend-event' — default severity: warning"
+          "description": "abap2UI5 linter rule 'obsolete-frontend-event' — default severity: error"
         },
         "obsolete-model-update": {
           "$ref": "#/definitions/rule",
-          "description": "abap2UI5 linter rule 'obsolete-model-update' — default severity: warning"
+          "description": "abap2UI5 linter rule 'obsolete-model-update' — default severity: error"
         },
         "omit-initial-drops-false": {
           "$ref": "#/definitions/rule",

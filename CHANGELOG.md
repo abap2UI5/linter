@@ -134,6 +134,23 @@
 
 ### Changed
 
+- **A name abap2UI5 removed is an error in the obsolete-* rules, and says
+  since when.** `obsolete-model-update` called `client->view_model_update( )`
+  (and its four siblings) a call that "does nothing" - a warning - although
+  abap2UI5 removed all five in 1.151.0, so on a current framework the class
+  does not activate; the same held for `_bind_edit( )` (`obsolete-binder`,
+  removed 1.151.0), `_event_client( )` (`obsolete-frontend-event`, 1.152.0)
+  and `_bind( view = )` (`obsolete-bind-argument`, 1.144.1), tokens
+  `removed-api` leaves to these rules. Each now asks the vendored
+  deprecations: removed on the configured `abap2ui5` release - or with
+  `abap2ui5` unset, which means abap2UI5 from main - the finding is an
+  **error** whose message says "was removed from abap2UI5 in X — the class
+  does not activate from that release on" and keeps its fix; on an older
+  configured release it is the warning it was. The rules' default severity is
+  `error`; a `rules` override still wins. A run that passed under
+  `failOn: error` with one of these calls now fails. No such call in
+  abap2UI5 or samples-controls.
+
 - **A finding about an unknown name names the nearest known one in its
   message.** `unknown-property`, `unknown-aggregation`, `unknown-control`,
   `unknown-icon`, `invalid-property-value` and `unknown-directive-rule`
