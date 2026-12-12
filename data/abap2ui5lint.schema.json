@@ -152,7 +152,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 205 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 207 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -174,6 +174,10 @@
         "absent-boolean-overrides-default": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'absent-boolean-overrides-default' — default severity: error"
+        },
+        "aggregation-as-attribute": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'aggregation-as-attribute' — default severity: error"
         },
         "aggregation-in-aggregation": {
           "$ref": "#/definitions/rule",
@@ -354,6 +358,10 @@
         "deprecated-library": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'deprecated-library' — default severity: warning"
+        },
+        "dialog-without-initial-focus": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'dialog-without-initial-focus' — default severity: hint"
         },
         "display-after-nav-app-call": {
           "$ref": "#/definitions/rule",

@@ -86,6 +86,58 @@
   reads that file and passes the object. The manifest's shape moved
   from scripts/check-upstream.mjs to `lib/abap2ui5-manifest.mjs`, which both
   read. Tests: test/review/run-manifest.mjs.
+- **`dialog-without-initial-focus`** (hint, data, opt-in): a `sap.m.Dialog`,
+  `Popover` or `ResponsivePopover` without `initialFocus` whose first
+  focusable control is a field that opens the on-screen keyboard (any
+  `InputBase`, a `SearchField`, a `StepInput`). From a consumer app whose
+  shop-floor users on touch scanners got the keyboard with every popup, from
+  a table's SearchField. The order is UI5's (1.71 and 1.154): a Dialog looks
+  in its custom header, subHeader, content and then its buttons (and focuses
+  an input only on a device UI5 calls a desktop), a Popover takes a begin/end
+  button first. The search walks through text and layout containers only; a
+  Button, Select, CheckBox, a list's rows, a read-only field or any control
+  it does not know ends it without a finding, and a disabled or invisible
+  field is skipped. Any `initialFocus` silences it (`association-unknown-id`
+  checks the id). Opt-in because it encodes a touch-device preference. Over
+  samples-controls (24) and abap2UI5 (4) with the rule switched on, every
+  finding is a form dialog or popover whose first field is an input - which
+  is what UI5 focuses; adding `initialFocus` to a reported port silences it.
+
+- **`display-root-mismatch` judges every root a view slot is fed**, not only
+  a `core:FragmentDefinition`: `view_display( )` and the nested slots go
+  through `XMLView.create`, which takes the root element as the view itself -
+  a `Page` or `Table` root is never created (1.71 drops it; later releases log
+  "XMLView's root node must be 'View'", and UI5's future mode rejects the
+  view). The shape a migration from the frozen builder leaves (that builder
+  wrote the `mvc:View` root and its `xmlns` itself): the probe
+  `factory( )->ele( \`Page\` )->a( n = \`titel\` … )` handed to
+  `view_display( )` had zero findings, because without a namespace nothing in
+  it resolves to a UI5 control. A popup root in NO namespace (no prefix, no
+  `xmlns`) is reported too - Fragment.load wraps a bare control root, but UI5
+  looks for `null.<Name>`. The controls under such a root are deliberately
+  not judged against `sap.m`, which is not what UI5 does. The two directions
+  the rule had keep their `value`; the new findings sit on the root element.
+  The card's own remedy (a `Dialog` root without `xmlns`) was the second
+  shape and is replaced. Over samples-controls and abap2UI5: no finding over
+  820 displayed roots; a real port with its `mvc:View` line removed is
+  reported.
+
+- **`aggregation-as-attribute`** (error, metadata): an attribute naming an
+  AGGREGATION of the control that XMLTemplateProcessor drops - a 0..1
+  aggregation without `altTypes` whatever its value (`Column header="Name"`,
+  from a consumer app whose tables showed no column headers), and a 0..n
+  aggregation with a value that is not a binding (`List items="Rows"`).
+  `unknown-property` accepts every member name, aggregations included, so
+  the property gate was green; the view loads with the slot empty (an
+  "unknown setting" assertion, a `Log.error` for 0..n) and UI5's future mode
+  rejects it - read off `createRegularControls` in 1.71 and 1.154. A bound
+  0..n aggregation and a 0..1 one with `altTypes` (`tooltip`, a Form's
+  `title`, a ui5.table Column's `label`/`template`) stay silent. The metadata
+  snapshot now carries `altTypes` on the 14 aggregations that declare them
+  (the generator, a commented-out `altTypes` is not one). Over
+  samples-controls and abap2UI5: no finding, over 1,000 aggregation
+  attributes judged in silence; the header of a real port's Column, moved
+  into an attribute, is reported.
 
 - **`data-reference-below-app-attribute`** (warning, lifecycle): a `REF TO
   data` the framework's dissolve walk does not reach, so it goes into the

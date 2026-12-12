@@ -88,6 +88,12 @@ export default async function ({ section, assert, f, FIX, tempDir, checkAbapSour
     assert(box.associations.ariaLabelledBy.multiple === true, 'an association declaring multiple: true keeps it');
     assert(!('multiple' in box.properties.title), 'a property carries no cardinality');
     assert(box.defaultAggregation === 'items', 'the default aggregation is untouched');
+    assert(JSON.stringify(a.tip.altTypes) === '["string"]', `an aggregation's altTypes are kept (got ${JSON.stringify(a.tip.altTypes)})`);
+    assert(JSON.stringify(a.mode.altTypes) === '["my.lib.Mode","string"]', `every altType, in order, in either quote (got ${JSON.stringify(a.mode.altTypes)})`);
+    assert(!('altTypes' in a.labels), 'an altTypes inside a comment is not one - UI5 does not see it either');
+    assert(!('altTypes' in a.items) && !('altTypes' in a.header), 'an aggregation without altTypes carries none');
+    assert(controls['sap.ui.core.Element'].aggregations.tooltip.altTypes?.[0] === 'string'
+      && !('altTypes' in controls['sap.m.Column'].aggregations.header), 'the committed snapshot: Element.tooltip takes a string, Column.header does not');
   });
 
   section('generator: an enum registered under an alias reads its values from the dependency', () => {
