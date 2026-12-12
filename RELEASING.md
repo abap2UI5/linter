@@ -44,10 +44,12 @@ breaks, because nobody can have installed the broken one yet.
    repository, workflow file `release.yml`, environment `release`. From then on
    the workflow publishes with no token at all.
 4. On GitHub → *Settings* → *Environments*: the environment `release`, with a
-   deployment rule admitting the tags `v*.*.*` and the branch `main` (the
-   dispatched dry run runs the same job, without the publish step), and
-   required reviewers if a second pair of eyes should approve each run. The `publish` job runs in
-   it and is the only job that may mint the OIDC token.
+   deployment rule admitting the tags `v*.*.*` (a pushed tag) and the branch
+   `main` (a dispatched release), and required reviewers if a second pair of
+   eyes should approve each release. The `publish` job runs in it and is the
+   only job that may mint the OIDC token; its approval is asked after every
+   gate is green and, on a dispatched release, before the tag exists - a
+   release turned down there leaves nothing to delete.
 
 ### The rename of the runtime package
 
@@ -57,8 +59,8 @@ same scope), so from the next release on it is `@abap2ui5/linter-render`. For
 npm that is a new package, so it gets the bootstrap above once more, on the
 release that introduces it:
 
-1. Bump both versions as in *Every release* and merge. **Before** pushing the
-   tag, publish the new name by hand from that commit:
+1. Bump both versions as in *Every release* and merge. **Before** releasing
+   it, publish the new name by hand from that commit:
 
    ```sh
    npm publish -w @abap2ui5/linter-render --access public
@@ -66,7 +68,7 @@ release that introduces it:
 
 2. On npmjs.com → `@abap2ui5/linter-render` → *Settings* → *Trusted
    Publisher*: this repository, `release.yml`.
-3. Push the tag. The workflow finds `@abap2ui5/linter-render` at that version
+3. Release it (dispatch or tag). The workflow finds `@abap2ui5/linter-render` at that version
    already on the registry, skips it and publishes the linter.
 4. Retire the old name - it stays installable, npm only prints the notice:
 
@@ -99,6 +101,63 @@ changed:
 lists.
 
 ## Every release
+
+A release is a pull request and a button. Nobody creates or pushes a tag:
+the workflow does it, after the gates (`.github/workflows/release.yml`, path
+A). This exists because every release before it needed an annotated tag
+pushed by hand from a maintainer's machine - cloud agent sessions cannot push
+tags at all, and hand-run release scripts failed locally on a lost execute
+bit and on zsh's `!` history expansion.
+
+1. **Prepare the release commit on a branch.**
+
+   ```sh
+   node scripts/release-prepare.mjs patch      # or: minor, or an explicit 0.14.0
+   ```
+
+   It moves both versions (package.json, linter-render/package.json, both
+   lockfile entries), regenerates every offline file that carries the version
+   (`npm run generate`), moves the body of `## Unreleased` under
+   `## X.Y.Z - <today>` with an empty `## Unreleased` above it, and runs
+   `scripts/release-check.mjs` - the checks the workflow runs before it
+   publishes. It refuses an empty Unreleased block, a version that already
+   has a section, and two packages that disagree. No commit, no tag, no
+   network. Read the diff: the *Read before upgrading* entries decide patch
+   or minor (*Which number*, above). Steps 1c and 1e below are still yours
+   when they apply.
+
+2. **Commit `release vX.Y.Z`, open the pull request, merge it.** CI runs on it
+   like on any other change.
+
+3. **Dispatch the release from `main`.** *Actions → Publish to npm → Run
+   workflow*, branch `main`, tick **publish** - or
+   `gh workflow run release.yml --ref main -f publish=true`. The run:
+
+   - refuses a dispatch from any ref but `main`, a tag `vX.Y.Z` that already
+     exists, two package versions that differ, a CHANGELOG without a
+     `## X.Y.Z` section or with entries left under Unreleased;
+   - runs the full suite (render half included), packs both tarballs and
+     smoke-tests the linter's as an installed package (job `verify`);
+   - waits for the approval of the environment `release`, then creates the
+     annotated tag `vX.Y.Z` (`release vX.Y.Z`) on the dispatched commit and
+     publishes runtime-then-linter (job `publish`);
+   - moves `v0` and writes the GitHub release from the CHANGELOG section
+     (job `after-publish`), and dispatches `evals.yml` on the new tag (job
+     `evals`) - a tag created with the workflow's token starts no workflow
+     by itself, so everything a pushed tag sets off happens in this run.
+
+4. **Confirm** that the tag and the versions arrived:
+
+   ```sh
+   git ls-remote --tags origin | grep vX.Y.Z
+   npm view @abap2ui5/linter version
+   ```
+
+### What the release commit contains, and why
+
+`release-prepare.mjs` does 1, 1b, 1d and 2 of this list; it is kept as the
+reference of what each step is for, and as the procedure when the script is
+not at hand.
 
 ```sh
 # 1. Both versions in one bump - the workspace and the root have to agree
@@ -148,15 +207,27 @@ npm run generate-schema && npm run generate-rules-page && npm run generate-compa
 # 1e. The eval baselines are re-scored by evals.yml on the tag. A NEW answer
 #     set - a model or a tooling setup worth measuring this release - is the
 #     manual half (experimental/evals/README.md, "Per release"); commit its
-#     answers and its results/<date>-<label>.json before tagging.
+#     answers and its results/<date>-<label>.json before releasing.
 
 # 2. Rename the CHANGELOG.md "Unreleased" heading to the new version. The
-#     publish job refuses a tag whose version has no section, or one that
-#     still has entries under Unreleased, so a forgotten rename costs a
-#     deleted tag rather than a release with no notes. Then
+#     release run refuses a version that has no section, or one that still
+#     has entries under Unreleased, so a forgotten rename costs a red run
+#     rather than a release with no notes.
+```
+
+### By a pushed tag
+
+The way every release was cut before the dispatch existed, and still
+supported unchanged - from a machine that can push tags, with the release
+commit prepared as above:
+
+```sh
 git commit -am "release vX.Y.Z" && git tag -a vX.Y.Z -m "release vX.Y.Z"
 git push --follow-tags && git push origin vX.Y.Z
 ```
+
+The run is the same as a dispatched one, minus creating the tag (and minus
+the `evals` job: a pushed tag starts `evals.yml` on its own).
 
 **Push the tag explicitly.** `--follow-tags` pushes *annotated* tags only, and
 skips a lightweight one — the kind plain `git tag vX.Y.Z` creates — without
@@ -170,22 +241,30 @@ Afterwards, confirm the tag actually arrived:
 git ls-remote --tags origin | grep vX.Y.Z
 ```
 
-The tag push runs the release workflow: it re-runs the full test suite
-(including the render half, so a published version is one that rendered),
-packs both tarballs, installs the linter tarball in a clean directory and
-smoke-tests it the way `npx` would, publishes runtime-then-linter, and then
-moves the `v0` tag onto the release so `uses: abap2UI5/linter@v0` resolves and
-writes the GitHub release, with the matching `CHANGELOG.md` section as its
-notes.
+### Both paths
+
+Both paths run the same jobs: the full test suite (including the render half,
+so a published version is one that rendered), both tarballs packed, the
+linter tarball installed in a clean directory and smoke-tested the way `npx`
+would, runtime-then-linter published, then the `v0` tag moved onto the release
+so `uses: abap2UI5/linter@v0` resolves, and the GitHub release written with
+the matching `CHANGELOG.md` section as its notes.
 
 Useful properties when something goes wrong:
 
-- **Dry run.** *Actions → Publish to npm → Run workflow* does everything
-  **except** the publish. Use it before the first real tag.
+- **Dry run.** *Actions → Publish to npm → Run workflow* with **publish**
+  left unticked runs job `verify` alone: every gate and both tarballs, no
+  tag, no registry write. What a release would refuse (a version without a
+  CHANGELOG section, entries under Unreleased) is reported as a warning.
 - **Re-runs are safe.** A version already on the registry is detected and its
   publish step is skipped, so a re-run finishes the rest instead of failing.
+  On a dispatched release a re-run of the same run also finds its own tag
+  on the same commit and carries on; a NEW dispatch for a version whose tag
+  exists is refused.
 - **A wrong tag is not a release.** As long as the publish step has not run,
-  `git push --delete origin vX.Y.Z` undoes it completely.
+  `git push --delete origin vX.Y.Z` undoes it completely (or delete it on
+  the repository's *Tags* page - a session that cannot push tags cannot
+  delete them either).
 - **A red `after-publish` job does not undo a publish.** It runs after the
   packages are on npm and only maintains the `v0` alias and the GitHub release,
   so the fix is to repair those, not to re-release. By hand, the same call the
@@ -202,11 +281,11 @@ Useful properties when something goes wrong:
 
 - **The release notes come from `CHANGELOG.md`.** `after-publish` copies the
   section whose heading matches the tag, which is why step 2 renames
-  `## Unreleased` to the version. The publish job checks that section before
-  anything reaches the registry, so a tag pushed without the rename fails the
-  run and publishes nothing: rename, re-commit, delete the tag and cut it
-  again. The warning in `after-publish` stays as a backstop for the cases the
-  gate never sees — 0.6.0 and 0.6.1 both shipped through it, which is why the
+  `## Unreleased` to the version. Job `verify` checks that section before
+  anything reaches the registry, so a release without the rename fails the
+  run and publishes nothing: rename, re-commit, and dispatch again (a pushed
+  tag: delete it and cut it again). The warning in `after-publish` stays as a
+  backstop for the cases the gate never sees — 0.6.0 and 0.6.1 both shipped through it, which is why the
   gate exists.
 
   Releases for `v0.1.0`–`v0.2.2` were written by hand on 2026-08-18, because

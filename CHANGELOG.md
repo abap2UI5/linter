@@ -132,6 +132,25 @@
   samples-controls and samples-stack (about 2,500 literal ids): no finding;
   a blank injected into an id of samples 000 is reported.
 
+- **A release no longer needs a hand-pushed tag.** Every release so far
+  needed an annotated tag created and pushed from a maintainer's machine;
+  cloud sessions cannot push tags, and 0.13.3 sat on main untagged.
+  `node scripts/release-prepare.mjs patch|minor|<x.y.z>` now writes the
+  release commit (both versions, the lockfile, the generated files, the
+  Unreleased block under `## X.Y.Z - <date>`), a pull request merges it, and
+  dispatching `release.yml` on `main` with the new `publish` input creates
+  the annotated tag `vX.Y.Z` on that commit after the same gates as a tag
+  run, then publishes, moves `v0`, writes the GitHub release and dispatches
+  `evals.yml` - a tag created with the workflow's token starts no workflow
+  by itself. Refused from any ref but main, when the tag exists, when the
+  two package versions differ, or when the CHANGELOG has no section for the
+  version or entries left under Unreleased (`scripts/release-check.mjs`,
+  shared by both paths). The workflow is split into `verify` (the suite,
+  read-only, no environment) and `publish` (environment `release`, which
+  now approves a green run; no `npm ci` and no suite next to the publishing
+  identity). A pushed `v*.*.*` tag releases as before. RELEASING.md,
+  `test/review/release.mjs`.
+
 ### Changed
 
 - **A finding about an unknown name names the nearest known one in its
