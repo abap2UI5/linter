@@ -450,6 +450,19 @@
 
 ### Fixed
 
+- **`client-handle-capture` reports a handle decided per arm as a hint.** A
+  name written in two or more exclusive arms of one IF / CASE - `press =
+  client->_event( … )` in one arm, `press = link_press( … )` in the next -
+  and read once after the branch is correct code the rule cannot fix: the
+  control is opened after the branch, so writing the call at it would move
+  the call into every arm with a handle on that control. Resolving the read
+  per arm is not exact either (an arm may write a method result, and the
+  document carries one value per attribute), so the finding stays - the
+  attribute is still not judged - but as a hint, with the arms named in the
+  message and an added `arms` field; one capture in one arm is the warning
+  it was. samples-controls: the overview app's header press, warning ->
+  hint (its configs switch the rule off there); abap2UI5 unchanged.
+
 - **`unknown-event-parameter` does not judge an event whose parameters the
   class does not spell.** ColorPickerPopover re-fires its inner
   ColorPicker's `oEvent.getParameters( )` on `change` and `liveChange`, so

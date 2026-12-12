@@ -678,6 +678,9 @@ declare module "@abap2ui5/linter/properties" {
     /** unconverted-abap-boolean: the correction that belongs to the builder
      *  this call is on — the two have different ones. */
     fixHint?: string;
+    /** client-handle-capture: the exclusive IF / CASE arms the captured name
+     *  is written in, on the multi-arm form only (reported as a hint). */
+    arms?: number;
     /** Character offset into the checked file - set by every gate that can
      *  place its finding; absent for view parts inlined from helper
      *  methods, which map back to no position at all. */
