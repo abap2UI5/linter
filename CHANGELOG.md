@@ -518,6 +518,12 @@
 
 ### Fixed
 
+- **The action no longer reports the counts of an earlier run.** The JSON
+  report the `problems`/`errors`/`warnings`/`hints`/`files` outputs are read
+  from sits in `$RUNNER_TEMP`, which outlives the step. A run that stopped
+  before writing it (exit 2: an unknown flag, an unreadable path) - or a
+  second use of the action in the same job - published the previous run's
+  counts as its own. The step removes the file before the run now.
 - **`enum-field-unset-on-insert` read a row copied out of another table as a
   row literal.** `INSERT VALUE #( t_cart[ id = x ] OPTIONAL ) INTO TABLE
   t_saved` took the lookup's `id =` for a component and reported every enum

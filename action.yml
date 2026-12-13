@@ -205,6 +205,10 @@ runs:
         # serialization rather than a second (render-gate) pass. It goes to the
         # runner temp directory, never into the checked-out repository.
         COUNTS="$RUNNER_TEMP/abap2ui5lint-report.json"
+        # RUNNER_TEMP outlives the step: a second use of the action in the same
+        # job, or a run that stops before writing (exit 2: bad flag, unreadable
+        # path), would otherwise publish the PREVIOUS run's counts as its own
+        rm -f "$COUNTS"
         ARGS+=(--json-out "$COUNTS")
         # paths and flags are documented as space-separated lists, so they are
         # split on whitespace DELIBERATELY - via read -a into argv words, which
