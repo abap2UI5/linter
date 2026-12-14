@@ -36,6 +36,7 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   (`scripts/corpus-snapshot.mjs`, "Rules of the trade"); a step that changes
   a document is a finding about the old reader and gets its own change. The
   order: the branch reader (`ARMS`), then the seeds of `deriveModel( )`
+  (`unconditionalSeeds( )` still calls `splitStatements( )`). Done:
   (`unconditionalSeeds( )` still calls `splitStatements( )`), and the
   routing count of captured handles in `reconstructClass( )` (`captured`,
   `reuse`), which still spells the head with INLINE/OWN. Done:
@@ -46,6 +47,9 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   (a `)` too many no longer runs the rest of the class into one statement),
   and the assignment targets and handles: `assignmentHead( )` in the
   resolver and the replay, `attributeHandles( )` and `handleEscapes( )` on
+  the model (a chained `DATA:` of two handles held only the first), and
+  the routing count of `reconstructClass( )` (`handleCounts( )`, which
+  counted a named argument as a capture). Once the readers
   the model (a chained `DATA:` of two handles held only the first). Once the readers
   are gone, the module splits along the exports it has: the value resolver
   (`makeResolver( )`, `bindingOf( )`), the replay (`extractDocs( )`,

@@ -518,6 +518,27 @@
 
 ### Fixed
 
+- **The choice of reconstruction counts handles per statement.** Whether a
+  class takes the linear scanner or the handle-aware replay depends on how
+  many handles it captures and how many statements start on one of them
+  (`handleCounts( )` in `lib/reconstruct.mjs`). Both counts were regular
+  expressions over the whole text: a named argument (`render_item( node =
+  lo_line->ele( … ) )`) counted as a capture, and every later line starting
+  with `node->tag(` as a statement on it, though `node` is a parameter of the
+  method. They are read from the statements and tokens of
+  `lib/abap-model.mjs` now, with `assignmentHead( )`. On 1,043 classes of
+  samples-controls, samples, samples-stack, abap2UI5 and abap-cloud-gui no
+  class changes path (the counts differ in three classes of abap-cloud-gui),
+  and the corpus snapshots are byte-identical.
+
+- **A builder call inside a string literal is no builder call for the
+  linear scanner.** `extractDocs( )` searched the source with its literals
+  in place, so a factory chain quoted inside a string literal (an example
+  in a text, ending in `stringify( )`) opened a document of its own - an
+  empty `</>` beside the class's view. It searches the source with every
+  literal blanked now and reads the arguments from the original, as the
+  handle-aware replay always did. The corpus snapshots are byte-identical.
+
 - **The reconstructor reads assignment targets and builder handles from
   `lib/abap-model.mjs`.** The target of an assignment - `DATA(x) =`,
   `FINAL(x) =`, `me->x =`, `x =`, `x &&=` - is read from the statement's
