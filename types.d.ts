@@ -2139,10 +2139,11 @@ declare module "@abap2ui5/linter/abap-model" {
    *  (upper case) stand one after another. */
   export function findWords(tokens: AbapToken[], words: readonly string[]): Generator<number>;
   /** The statements of a source as `{ text, offset }` - the shape of
-   *  `splitStatements( )` - with the boundaries of the model, which end a
-   *  statement with a parenthesis too many or too few at its period instead
-   *  of running into the statements behind it. Frozen. */
-  export function statementSpans(source: string): readonly { readonly text: string; readonly offset: number }[];
+   *  `splitStatements( )` - and their `tokens` (offsets into the source),
+   *  with the boundaries of the model, which end a statement with a
+   *  parenthesis too many or too few at its period instead of running into
+   *  the statements behind it. Frozen. */
+  export function statementSpans(source: string): readonly { readonly text: string; readonly offset: number; readonly tokens: readonly AbapToken[] }[];
 }
 
 declare module "@abap2ui5/linter/rule" {
