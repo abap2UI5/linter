@@ -518,6 +518,22 @@
 
 ### Fixed
 
+- **The reconstructor reads assignment targets and builder handles from
+  `lib/abap-model.mjs`.** The target of an assignment - `DATA(x) =`,
+  `FINAL(x) =`, `me->x =`, `x =`, `x &&=` - is read from the statement's
+  tokens (`assignmentHead( )`) by the value resolver and by the handle
+  replay, instead of seven regular expressions each spelling the head
+  again. The handles a class holds in attributes are the model's attributes,
+  and whether a method hands one on (`handleEscapes( )`) is read from its
+  tokens. A chained `DATA: mo_view TYPE REF TO z2ui5_cl_ui5_view_builder,
+  mo_page TYPE REF TO z2ui5_cl_ui5_view_builder.` declared only its first
+  name as a handle, so what another method built on `mo_page` was missing
+  from the view (`<Page/>` instead of `<Page><Button/></Page>`). On
+  samples-controls, samples, samples-stack, abap2UI5 and abap-cloud-gui the
+  corpus snapshots before and after are byte-identical. Still on regular
+  expressions: the routing count of captured handles in `reconstructClass( )`
+  and the seeds of `deriveModel( )`.
+
 - **The reconstructor reads its statement boundaries from `lib/abap-model.mjs`.**
   The value resolver (`makeResolver( )`), the chain replay (`extractDocs( )`),
   the helper readers (`parseHelpers( )`, `builderHelpersOf( )`) and the
