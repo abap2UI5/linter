@@ -518,6 +518,14 @@
 
 ### Fixed
 
+- **A builder call inside a string literal is no builder call for the
+  linear scanner.** `extractDocs( )` searched the source with its literals
+  in place, so a factory chain quoted inside a string literal (an example
+  in a text, ending in `stringify( )`) opened a document of its own - an
+  empty `</>` beside the class's view. It searches the source with every
+  literal blanked now and reads the arguments from the original, as the
+  handle-aware replay always did. The corpus snapshots are byte-identical.
+
 - **The reconstructor reads assignment targets and builder handles from
   `lib/abap-model.mjs`.** The target of an assignment - `DATA(x) =`,
   `FINAL(x) =`, `me->x =`, `x =`, `x &&=` - is read from the statement's
