@@ -518,6 +518,23 @@
 
 ### Fixed
 
+- **The reconstructor reads its statement boundaries from `lib/abap-model.mjs`.**
+  The value resolver (`makeResolver( )`), the chain replay (`extractDocs( )`),
+  the helper readers (`parseHelpers( )`, `builderHelpersOf( )`) and the
+  statement runner took their statements from `splitStatements( )`, which
+  counts parentheses over the whole text: one `)` too many in one chain left
+  the count below zero for the rest of the class, so every statement behind
+  it became part of that chain. A value written there was not read - a
+  `` mv_title = `Hello`. `` in a later method reconstructed as `title=""`.
+  They now read `statementSpans( )`, a new export of `lib/abap-model.mjs`: the
+  statements in the same `{ text, offset }` shape, with the model's
+  boundaries (a `)` never takes the depth below zero, a period followed by a
+  blank ends the statement at any depth). On a class that compiles both give
+  the same list: the corpus snapshots of samples-controls, samples,
+  samples-stack and abap2UI5 are byte-identical before and after
+  (`scripts/corpus-snapshot.mjs`). The seed reader of `deriveModel( )` is the
+  roadmap's later step and still splits on its own.
+
 - **The action no longer reports the counts of an earlier run.** The JSON
   report the `problems`/`errors`/`warnings`/`hints`/`files` outputs are read
   from sits in `$RUNNER_TEMP`, which outlives the step. A run that stopped
