@@ -37,6 +37,9 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   a document is a finding about the old reader and gets its own change. The
   order: the branch reader (`ARMS`), then the seeds of `deriveModel( )`
   (`unconditionalSeeds( )` still calls `splitStatements( )`). Done:
+  (`unconditionalSeeds( )` still calls `splitStatements( )`), and the
+  routing count of captured handles in `reconstructClass( )` (`captured`,
+  `reuse`), which still spells the head with INLINE/OWN. Done:
   `declarationElements( )`, the resolver's signatures and locals, the
   assignment reader of `parseRootWrites( )` (which read `ME->` in upper case
   as no write - rule 2), the statement boundaries of the resolver, the
@@ -47,6 +50,7 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   the model (a chained `DATA:` of two handles held only the first), and
   the routing count of `reconstructClass( )` (`handleCounts( )`, which
   counted a named argument as a capture). Once the readers
+  the model (a chained `DATA:` of two handles held only the first). Once the readers
   are gone, the module splits along the exports it has: the value resolver
   (`makeResolver( )`, `bindingOf( )`), the replay (`extractDocs( )`,
   `extractDocsWithHelpers( )`, `builderHelpersOf( )`), the model derivation
