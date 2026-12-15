@@ -416,6 +416,14 @@
 
 ### Changed
 
+- **The portable profile follows abap2UI5/protocol 0bedae8** (protocol #39:
+  the app state is KEEP routing). `data/portable-v1.json` is re-vendored: the
+  wire's `navOptions` lose `setAppStateActive`, and `foldedIntoNav` now folds
+  `SET_APP_STATE_ACTIVE` into `setNavRouting`. `portable-app` reads neither
+  list for an app's verdict - `SET_APP_STATE_ACTIVE` stays in the client API
+  (`actions.api`), so `cs_event-app_state_set_active` is still portable and
+  no finding moves on the fixtures (#266).
+
 - **`enum-binding-no-fallback` reports a literal-seeded table that the class
   also fills from outside.** It stood down for any table with a literal row,
   so a seed followed by a `SELECT` into the table - or a `CLEAR` and another
