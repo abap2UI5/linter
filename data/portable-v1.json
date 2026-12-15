@@ -4906,15 +4906,14 @@
         "navAppCallPrevId",
         "setPushState",
         "setHashReplace",
-        "setHashEvent",
-        "setAppStateActive"
+        "setHashEvent"
       ],
       "foldedIntoNav": {
         "SET_NAV_ROUTING": "setNavRouting",
         "SET_PUSH_STATE": "setPushState",
         "HASH_REPLACE": "setHashReplace",
         "HASH_ATTACH_CHANGED": "setHashEvent",
-        "SET_APP_STATE_ACTIVE": "setAppStateActive"
+        "SET_APP_STATE_ACTIVE": "setNavRouting"
       },
       "actions": [
         "SET_FOCUS",
