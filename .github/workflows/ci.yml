@@ -26,7 +26,11 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  test:
+  # The matrix keeps its check names - `test (ubuntu-latest, 22)` and the
+  # rest - through `name:`; the job id is no longer `test`, because `test` is
+  # the one check below that the branch protection of main requires.
+  test-matrix:
+    name: test (${{ matrix.os }}, ${{ matrix.node }})
     # engines says >=22, so 22 alone proves the floor and nothing above it.
     # And ubuntu alone leaves cli.mjs, collectFiles and baselineBase - all of
     # which do real path work - unexercised on the one platform where a path
@@ -71,6 +75,28 @@ jobs:
       # npm test includes the metadata drift gate (generate-metadata --check):
       # ~2s since the extend-scan fix, so it no longer needs its own step
       - run: npm test
+
+  # The one check main's branch protection requires. A matrix job reports one
+  # check per entry, `test (ubuntu-latest, 22)` and so on, never a bare `test`:
+  # the protection waited for a check that never came, and every pull request
+  # sat at "blocked" with every test green. This job IS that check - green only
+  # when every matrix entry is, so an entry added to the matrix is required
+  # without touching the protection. `always()`, so a failed or cancelled entry
+  # turns it red instead of skipping it, and a skipped required check is not
+  # read as a pass.
+  test:
+    needs: test-matrix
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::test matrix: $RESULT"
+            exit 1
+          fi
+        env:
+          RESULT: ${{ needs.test-matrix.result }}
 
   # The composite action is the surface every external consumer runs, and it
   # was the only shipped surface with no test at all: no workflow used
