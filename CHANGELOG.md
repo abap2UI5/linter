@@ -534,7 +534,59 @@
   abap-cloud-gui both readers classify every statement the same, and the
   corpus snapshots before and after are byte-identical.
 
+- **The seeds of the derived model are read from `lib/abap-model.mjs`.**
+  `scalarSeeds( )` (the literal an attribute is rendered with) was a regular
+  expression over lines, and `unconditionalSeeds( )` (which start-path seeds
+  hold on every path, what `enum-bound-to-conditional-field` asks) split the
+  text with `splitStatements( )` and read IF / CASE / LOOP / TRY with
+  regular expressions of its own. Both read the statements of
+  `statementSpans( )` now, the target with `assignmentHead( )` and the
+  keyword from the first token; `splitStatements( )` is no longer imported
+  by the module. The seed maps and the unconditional seeds are the same on
+  1,138 files (3,492 start-path spans) of samples-controls, samples,
+  samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
+  and the corpus snapshots are byte-identical.
+
+- **`lib/reconstruct.mjs` is split along its exports.** The module (3,556
+  lines) is the entry point now - `prepareAbap( )` and the routing between
+  the linear scanner and the handle-aware replay, 208 lines - and re-exports
+  what `./reconstruct` exported before, name for name. Its parts:
+  `lib/reconstruct-resolve.mjs`, the value resolver (`makeResolver( )`,
+  `bindingOf( )`, and what every part shares: `assignmentHead( )`, `OWN`,
+  the unread notes); `lib/reconstruct-replay.mjs`, the replay
+  (`extractDocs( )`, `extractDocsWithHelpers( )`, `builderHelpersOf( )`);
+  `lib/reconstruct-model.mjs`, the model derivation (`declaredTypesOf( )`,
+  `declarationElements( )`, `deriveModel( )`); `lib/reconstruct-xml.mjs`, the
+  serializer (`toXml( )`). The resolver imports no other part; the rules and
+  readers inside `lib/` import the part they use. Every line moved
+  unchanged (an `export` added where another part uses a name); the corpus
+  snapshots are byte-identical.
+
 ### Fixed
+
+- **The seeds of the derived model are read per statement and per word.**
+  Three defects of the readers `lib/abap-model.mjs` replaced in
+  `scalarSeeds( )` and `unconditionalSeeds( )`: a literal seed was read only
+  where it stood alone on its line (`IF client IS BOUND. status =
+  \`Ready\`. ENDIF.` left `status` unseeded); a keyword was the part of a
+  word before a `-`, so `do-x = 1.` (a component of a structure named `do`)
+  opened a DO and the seeds behind it counted as conditional; and a SELECT
+  whose literal said `'SINGLE'` was taken for one that reads once, so a seed
+  in its loop counted as running on every path. The statement, the whole
+  first word and the SELECT's words are read now. No file of the five
+  corpora or the fixtures changes its seeds; the corpus snapshots are
+  byte-identical.
+
+- **A parameter or a condition that ends another statement is no seed.**
+  The literal seeds of the derived model (`scalarSeeds( )` in
+  `lib/reconstruct.mjs`, the value an attribute is rendered with) were read
+  line by line, so a line `name = <literal>.` that closes another statement
+  counted as a write of the attribute `name`: the last parameter of `CALL
+  METHOD … EXPORTING` or of `CALL FUNCTION … EXCEPTIONS`, the last condition
+  of `SELECT … WHERE`. A seed is only a line that starts a statement of
+  `lib/abap-model.mjs` now. In samples-stack and abap2UI5 three files had
+  such a line (`others = 3.`, `val = …`), on names no view binds; the corpus
+  snapshots are byte-identical.
 
 - **A component of a structure named like a keyword no longer splits an IF
   arm.** The regular expression the replay kept its IF / CASE arms by matched

@@ -1,6 +1,6 @@
 /*
  * The method signatures the shared model reads (lib/abap-model.mjs,
- * signaturesOf( )), which the value resolver in lib/reconstruct.mjs now takes
+ * signaturesOf( )), which the value resolver in lib/reconstruct-resolve.mjs now takes
  * its parameters and their DEFAULT values from instead of a regex of its own.
  *
  * Two defects surfaced when the resolver moved onto the model (2026-11):

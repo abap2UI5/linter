@@ -3,7 +3,7 @@
  * literal - from a review of 2026-11-27, every section failing on the code as
  * it was. See test/review/README.md for the harness.
  *
- * The value resolver (makeResolver in lib/reconstruct.mjs) took the last
+ * The value resolver (makeResolver in lib/reconstruct-resolve.mjs) took the last
  * LITERAL write of a name as its value and read every other write as
  * nothing: `DATA(lv_type) = \`Acc\`. lv_type &&= \`ept\`.` reconstructed
  * `type="Acc"`, and invalid-property-value reported a Button type the
