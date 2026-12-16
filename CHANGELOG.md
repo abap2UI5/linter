@@ -547,6 +547,21 @@
   samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
   and the corpus snapshots are byte-identical.
 
+- **`lib/reconstruct.mjs` is split along its exports.** The module (3,556
+  lines) is the entry point now - `prepareAbap( )` and the routing between
+  the linear scanner and the handle-aware replay, 208 lines - and re-exports
+  what `./reconstruct` exported before, name for name. Its parts:
+  `lib/reconstruct-resolve.mjs`, the value resolver (`makeResolver( )`,
+  `bindingOf( )`, and what every part shares: `assignmentHead( )`, `OWN`,
+  the unread notes); `lib/reconstruct-replay.mjs`, the replay
+  (`extractDocs( )`, `extractDocsWithHelpers( )`, `builderHelpersOf( )`);
+  `lib/reconstruct-model.mjs`, the model derivation (`declaredTypesOf( )`,
+  `declarationElements( )`, `deriveModel( )`); `lib/reconstruct-xml.mjs`, the
+  serializer (`toXml( )`). The resolver imports no other part; the rules and
+  readers inside `lib/` import the part they use. Every line moved
+  unchanged (an `export` added where another part uses a name); the corpus
+  snapshots are byte-identical.
+
 ### Fixed
 
 - **The seeds of the derived model are read per statement and per word.**

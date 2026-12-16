@@ -1,6 +1,6 @@
 /*
  * The IF / CASE keywords the replay keeps its arms by (`ARMS` and the handle
- * frames of runStatements( ) in lib/reconstruct.mjs), read from the first
+ * frames of runStatements( ) in lib/reconstruct-replay.mjs), read from the first
  * token of each statement of the shared model (branchKeyword( )) instead of
  * a regular expression over the statement's text. From abap2UI5's backlog
  * item linter-reconstructor-onto-abap-model (2026-12-16), the step "the
