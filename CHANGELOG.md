@@ -547,6 +547,17 @@
   samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
   and the corpus snapshots are byte-identical.
 
+- **The start path's writes are read from `lib/abap-model.mjs`.**
+  `scalarWrites( )` (which fields the start path writes with something other
+  than a literal) reads the statements and tokens of `statementSpans( )`
+  now: the assignment with `assignmentHead( )` (and `name ?=`), the value
+  with `seedOf( )`, the targets behind INTO, behind IMPORTING / CHANGING /
+  RECEIVING and behind the last TO of a MOVE, MOVE-CORRESPONDING or ASSIGN
+  from the tokens. It is the same set as the reader before it on all 931
+  start paths of samples-controls, samples, samples-stack, abap2UI5,
+  abap-cloud-gui and the fixtures, and the corpus snapshots are
+  byte-identical.
+
 - **`lib/reconstruct.mjs` is split along its exports.** The module (3,556
   lines) is the entry point now - `prepareAbap( )` and the routing between
   the linear scanner and the handle-aware replay, 208 lines - and re-exports

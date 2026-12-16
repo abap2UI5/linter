@@ -26,6 +26,11 @@ export default async function ({ section, assert, prepareAbap }) {
       ['INTO @', '      SELECT SINGLE name FROM ztab INTO @status.'],
       ['IMPORTING', '      CALL METHOD zcl_x=>read IMPORTING ev_status = status.'],
       ['MOVE … TO', '      MOVE lv_x TO status.'],
+      ['MOVE-CORRESPONDING … TO me->', '      MOVE-CORRESPONDING ls_x TO me->status.'],
+      ['?=, upper case', '      STATUS ?= LO_X.'],
+      ['CHANGING, among other actuals', '      zcl_x=>fill( EXPORTING iv_id = 1 CHANGING cv_status = status ).'],
+      ['RECEIVING', '      CALL METHOD zcl_x=>get RECEIVING rv_status = status.'],
+      ['INTO TABLE @', '      SELECT name FROM ztab INTO TABLE @status.'],
     ]) assert(!initial(body), `${label}: not initial`);
   });
 
