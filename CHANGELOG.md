@@ -547,7 +547,7 @@
   samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
   and the corpus snapshots are byte-identical.
 
-- **`lib/reconstruct.mjs` is split along its exports.** The module (3,620
+- **`lib/reconstruct.mjs` is split along its exports.** The module (3,556
   lines) is the entry point now - `prepareAbap( )` and the routing between
   the linear scanner and the handle-aware replay, 208 lines - and re-exports
   what `./reconstruct` exported before, name for name. Its parts:
