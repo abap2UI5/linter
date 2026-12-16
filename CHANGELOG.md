@@ -534,6 +534,19 @@
   abap-cloud-gui both readers classify every statement the same, and the
   corpus snapshots before and after are byte-identical.
 
+- **The seeds of the derived model are read from `lib/abap-model.mjs`.**
+  `scalarSeeds( )` (the literal an attribute is rendered with) was a regular
+  expression over lines, and `unconditionalSeeds( )` (which start-path seeds
+  hold on every path, what `enum-bound-to-conditional-field` asks) split the
+  text with `splitStatements( )` and read IF / CASE / LOOP / TRY with
+  regular expressions of its own. Both read the statements of
+  `statementSpans( )` now, the target with `assignmentHead( )` and the
+  keyword from the first token; `splitStatements( )` is no longer imported
+  by the module. The seed maps and the unconditional seeds are the same on
+  1,138 files (3,492 start-path spans) of samples-controls, samples,
+  samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
+  and the corpus snapshots are byte-identical.
+
 ### Fixed
 
 - **A parameter or a condition that ends another statement is no seed.**

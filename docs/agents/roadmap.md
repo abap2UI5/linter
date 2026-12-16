@@ -34,9 +34,7 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   through, a dispatch leaking across an `ENDMETHOD`. One reader per step and
   per pull request, each with the corpus snapshots byte-identical
   (`scripts/corpus-snapshot.mjs`, "Rules of the trade"); a step that changes
-  a document is a finding about the old reader and gets its own change. Left,
-  in this order: the seeds of `deriveModel( )` (`unconditionalSeeds( )` still
-  calls `splitStatements( )`). Done: `declarationElements( )`, the resolver's
+  a document is a finding about the old reader and gets its own change. Done: `declarationElements( )`, the resolver's
   signatures and locals, the assignment reader of `parseRootWrites( )` (which
   read `ME->` in upper case as no write - rule 2), the statement boundaries
   of the resolver, the replay and the helper readers, which read
@@ -47,8 +45,10 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   only the first), the routing count of `reconstructClass( )`
   (`handleCounts( )`, which counted a named argument as a capture), and the
   branch reader of the replay (`branchKeyword( )`, the first token of the
-  statement, for `ARMS` and the handle frames). Once the readers
-  are gone, the module splits along the exports it has: the value resolver
+  statement, for `ARMS` and the handle frames), and the seeds of
+  `deriveModel( )` (`scalarSeeds( )` and `unconditionalSeeds( )` on
+  `statementSpans( )`; a line that closes a CALL or a WHERE seeded the name
+  of its parameter). Left: the split - the module splits along the exports it has: the value resolver
   (`makeResolver( )`, `bindingOf( )`), the replay (`extractDocs( )`,
   `extractDocsWithHelpers( )`, `builderHelpersOf( )`), the model derivation
   (`declaredTypesOf( )`, `deriveModel( )`) and the serializer (`toXml( )`);
