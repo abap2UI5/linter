@@ -524,6 +524,16 @@
   reader: `ME->mv_x = …` in upper case was no write of `mv_x` (its `me->`
   was matched case-sensitively, AGENTS.md rule 2); it is one now.
 
+- **The replay reads the IF / CASE keywords from `lib/abap-model.mjs`.**
+  The arms a property write sits in (`ARMS`, what `duplicate-property`
+  reads) and the handle frames that drop a handle two arms leave at
+  different places were kept by regular expressions over each statement's
+  text (`/^(IF|CASE)\b/i` and the like); `runStatements( )` reads the
+  statement's first token now (`branchKeyword( )`). On 104,206 statements of
+  1,138 files of samples-controls, samples, samples-stack, abap2UI5 and
+  abap-cloud-gui both readers classify every statement the same, and the
+  corpus snapshots before and after are byte-identical.
+
 ### Fixed
 
 - **The choice of reconstruction counts handles per statement.** Whether a
