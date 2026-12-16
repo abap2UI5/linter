@@ -585,6 +585,13 @@
 
 ### Fixed
 
+- **A compound assignment on the start path is a write.** `status &&= …`,
+  `+=`, `-=`, `*=` and `/=` were not counted by `scalarWrites( )`, so a field
+  the start path only appends to or counts up was reported initial on the
+  first display (`enum-bound-to-initial-field`) and given the empty value
+  in the first-display model. No start path of the five corpora uses one;
+  the corpus snapshots are byte-identical.
+
 - **Table seeds are read where a statement assigns them.** The rows a
   bound table is rendered and judged with (`mt_rows = VALUE #( … )`) and
   the derived seeds (`mv_sel = mt_rows[ 1 ]-name.`) were read line by line:

@@ -72,4 +72,14 @@ export default async function ({ section, assert, prepareAbap }) {
       assert(got === 'A', `${label}: the first display shows the start path's A (got ${JSON.stringify(got)})`);
     }
   });
+
+  /* `&&=` and the arithmetic assignments write a runtime value; the reader
+   * counted neither (2026-12-16), so a field the start path only appends to
+   * or counts up was reported initial on the first display. */
+  section('scalar writes: a compound assignment is a write', () => {
+    for (const op of ['&&=', '+=', '-=', '*=', '/=']) {
+      assert(!initial(`      status ${op} lo_x->get( ).`), `status ${op} …: not initial`);
+    }
+    assert(!initial('      ME->STATUS &&= `x`.'), 'me-> and upper case: not initial');
+  });
 }
