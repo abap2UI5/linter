@@ -536,6 +536,15 @@
 
 ### Fixed
 
+- **A component of a structure named like a keyword no longer splits an IF
+  arm.** The regular expression the replay kept its IF / CASE arms by matched
+  `ELSE\b`, so `else-x = 1.` (a component of a structure named `else`) inside
+  an IF was read as an ELSE: a property written before and after it counted
+  as two writes in exclusive arms, and `duplicate-property` stayed silent on
+  a real second write. The keyword is the whole first token of the
+  statement now (`branchKeyword( )`). No statement of the five corpora
+  starts that way; the corpus snapshots are byte-identical.
+
 - **The choice of reconstruction counts handles per statement.** Whether a
   class takes the linear scanner or the handle-aware replay depends on how
   many handles it captures and how many statements start on one of them

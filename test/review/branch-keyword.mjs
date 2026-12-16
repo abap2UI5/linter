@@ -13,6 +13,9 @@
  * in every spelling of the keywords, two statements on one line, a CASE
  * nested in an IF, and a statement that only starts with the letters of a
  * keyword (`if_x`, `case_y`) is no branch.
+ *
+ * One section is a fix and fails on the reader before it: `else-x = 1.` was
+ * read as an ELSE (see the section).
  */
 const app = (body) => 'CLASS zcl_bk DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n    DATA mv_mode TYPE string.\nENDCLASS.\n\n'
   + 'CLASS zcl_bk IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n'
@@ -41,6 +44,14 @@ export default async function ({ section, assert, checkAbapSource, prepareAbap }
   section('branch keywords: a name that starts with the letters of a keyword opens no branch', () => {
     const got = dupes('    DATA if_mode TYPE string.\n    DATA case_x TYPE string.\n    if_mode = `a`.\n    page->a( n = `type` v = `Number` ).\n    case_x = `b`.\n    page->a( n = `type` v = `Text` ).');
     assert(got === 'type', `two writes that both run are reported (got "${got}")`);
+  });
+
+  /* A defect of the regular expression the first token replaced: `ELSE\b`
+   * matched `else-x = 1.`, so the write after it was taken for one in an
+   * ELSE arm and the second write of `type` went unreported. */
+  section('branch keywords: a component of a structure named like a keyword is no keyword', () => {
+    const got = dupes('    DATA: BEGIN OF else, x TYPE i, END OF else.\n    IF mv_mode = `N`.\n      page->a( n = `type` v = `Number` ).\n      else-x = 1.\n      page->a( n = `type` v = `Text` ).\n    ENDIF.');
+    assert(got === 'type', `two writes in one arm are reported (got "${got}")`);
   });
 
   section('branch keywords: a handle two arms leave at different places is dropped, in lower case too', () => {
