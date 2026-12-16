@@ -585,6 +585,14 @@
 
 ### Fixed
 
+- **The scan for a dynamic call is linear.** `DYNAMIC_CALL`
+  (`lib/lifecycle-rules.mjs`, run over every class by the lifecycle rules and
+  `lib/guide-rules.mjs`) read `->( name )( )` as `->\s*\(\s*[^()]*\)`: the
+  `\s*` and `[^()]*` both matched blanks, so `->(` before a long run of them
+  - a blanked comment or literal - cost the square of its length (80,000
+  blanks: 3.7 s). The `\s*` is gone; the regex matches the same strings.
+  CodeQL reported it as a polynomial regular expression.
+
 - **Table seeds are read where a statement assigns them.** The rows a
   bound table is rendered and judged with (`mt_rows = VALUE #( … )`) and
   the derived seeds (`mv_sel = mt_rows[ 1 ]-name.`) were read line by line:
