@@ -585,6 +585,15 @@
 
 ### Fixed
 
+- **An EXPORTING actual after IMPORTING is no write.** `scalarWrites( )`
+  took every `formal = name` behind an IMPORTING, CHANGING or RECEIVING up
+  to the end of the statement, so in `m( IMPORTING ev = a EXPORTING iv =
+  status )` the field `status` - only read - counted as written on the start
+  path and was never reported initial. Each section of the call is read on
+  its own now: IMPORTING, CHANGING, RECEIVING and TABLES write, EXPORTING and
+  EXCEPTIONS do not. No start path of the five corpora changes; the corpus
+  snapshots are byte-identical.
+
 - **A compound assignment on the start path is a write.** `status &&= …`,
   `+=`, `-=`, `*=` and `/=` were not counted by `scalarWrites( )`, so a field
   the start path only appends to or counts up was reported initial on the
