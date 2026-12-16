@@ -29,7 +29,7 @@ table below says, not here.
 
 | File | Read it when |
 | --- | --- |
-| `docs/agents/scope.md` | touching `lib/reconstruct.mjs`, file collection, the derived model or the start path — what the linter can and cannot see |
+| `docs/agents/scope.md` | touching `lib/reconstruct*.mjs`, file collection, the derived model or the start path — what the linter can and cannot see |
 | `docs/agents/rule-map.md` | you need to find a rule: every id with severity, category, fix, opt-in and the file it is defined in (**generated**) |
 | `docs/agents/rule-modules.md` | working inside a module of `lib/` — what each one is for, the hand-maintained knowledge files, fixes, `dedupe`, the test layout in full |
 | `docs/agents/roadmap.md` | adding a rule — the open candidates and the rules of the trade (measure on the corpora, check it can see anything) |

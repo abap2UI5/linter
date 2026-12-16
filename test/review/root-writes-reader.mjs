@@ -1,5 +1,5 @@
 /*
- * The assignment reader of parseRootWrites( ) (lib/reconstruct.mjs) on the
+ * The assignment reader of parseRootWrites( ) (lib/reconstruct-model.mjs) on the
  * shared model's statements - from abap2UI5's backlog item
  * linter-reconstructor-onto-abap-model (2026-12-10), its first reader step.
  * See test/review/README.md for the harness.

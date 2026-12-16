@@ -6,7 +6,7 @@
  *   page->ele( `Page` )->…
  *   client->view_display( zcl_views=>stringify( page ) ).
  *
- * One level deep and no further (builderHelpersOf in lib/reconstruct.mjs): a
+ * One level deep and no further (builderHelpersOf in lib/reconstruct-replay.mjs): a
  * factory helper whose body is `result = <builder>=>factory( )->literal
  * chain`, and a stringify helper that takes one handle. Found on an EWM app
  * suite (2026-11-25) where no view of 57 app classes was reconstructed.

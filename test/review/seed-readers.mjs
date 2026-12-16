@@ -1,6 +1,6 @@
 /*
  * The literal seeds of deriveModel( ) - `name = <literal>.`, the value an
- * attribute is rendered with (scalarSeeds( ) in lib/reconstruct.mjs) - and
+ * attribute is rendered with (scalarSeeds( ) in lib/reconstruct-model.mjs) - and
  * the ones the start path gives on every path through it
  * (unconditionalSeeds( ), which decides enum-bound-to-conditional-field).
  * From abap2UI5's backlog item linter-reconstructor-onto-abap-model

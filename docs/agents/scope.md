@@ -1,6 +1,6 @@
 # Scope — what the linter reads, and how
 
-What is collected, which builders are read, how a name is resolved to a value and which model a view is judged against. Read it before touching `lib/reconstruct.mjs`, `collectFiles( )` or anything that decides whether a class is looked at at all.
+What is collected, which builders are read, how a name is resolved to a value and which model a view is judged against. Read it before touching `lib/reconstruct*.mjs`, `collectFiles( )` or anything that decides whether a class is looked at at all.
 
 ## Scope — what the linter can and cannot see
 
@@ -80,7 +80,7 @@ What is collected, which builders are read, how a name is resolved to a value an
 - **Every arm of an IF / CASE is replayed.** What the arms add lands side by
   side (a container is marked `branched`); a property written in two arms
   that exclude each other is one write (`duplicate-property` reads the arms,
-  `ARMS` in `lib/reconstruct.mjs`). A handle two arms leave at different
+  `ARMS` in `lib/reconstruct-replay.mjs`). A handle two arms leave at different
   places of the tree is dropped after the branch, and what is built on it
   counts as an unplaced call - the render is skipped. `result =
   view->stringify( )` hands the document over like a display call does.
@@ -114,7 +114,7 @@ What is collected, which builders are read, how a name is resolved to a value an
   the two namespace rules stand down for that document.
 - **A name's value is read in its scope.** The reconstructor resolves an
   attribute value written as a name (`v = lv_type`) to the literal or the
-  template the class gives it (`makeResolver( )` in `lib/reconstruct.mjs`),
+  template the class gives it (`makeResolver( )` in `lib/reconstruct-resolve.mjs`),
   and reads that per method - a write spelled `me->x` is the attribute's
   write, whatever local `x` the method declares (`OWN`, the one `(?:me->)?`
   fragment every target and handle reader carries; `FINAL(x)` is an inline
@@ -196,7 +196,7 @@ only in the `_g<offset>` suffix of generated ids - and no finding of its own.
 ### The start path — what the first display shows
 
 The model a document is judged and rendered against is DERIVED from the
-class's literal seeds (`deriveModel( )` in `lib/reconstruct.mjs`). Class-wide,
+class's literal seeds (`deriveModel( )` in `lib/reconstruct-model.mjs`). Class-wide,
 the last literal assignment anywhere wins — including one in an event
 handler, which has not run when the view is first shown. That hid
 samples-stack app 013: a MessageStrip `type` seeded `Error` in a `CATCH`
