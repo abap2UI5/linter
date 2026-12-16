@@ -547,6 +547,17 @@
   samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
   and the corpus snapshots are byte-identical.
 
+- **The start path's writes are read from `lib/abap-model.mjs`.**
+  `scalarWrites( )` (which fields the start path writes with something other
+  than a literal) reads the statements and tokens of `statementSpans( )`
+  now: the assignment with `assignmentHead( )` (and `name ?=`), the value
+  with `seedOf( )`, the targets behind INTO, behind IMPORTING / CHANGING /
+  RECEIVING and behind the last TO of a MOVE, MOVE-CORRESPONDING or ASSIGN
+  from the tokens. It is the same set as the reader before it on all 931
+  start paths of samples-controls, samples, samples-stack, abap2UI5,
+  abap-cloud-gui and the fixtures, and the corpus snapshots are
+  byte-identical.
+
 - **`lib/reconstruct.mjs` is split along its exports.** The module (3,556
   lines) is the entry point now - `prepareAbap( )` and the routing between
   the linear scanner and the handle-aware replay, 208 lines - and re-exports
@@ -563,6 +574,28 @@
   snapshots are byte-identical.
 
 ### Fixed
+
+- **The start path's writes are read where a statement writes.** Which
+  fields the start path writes with something other than a literal (a
+  runtime value, so not initial on the first display - `scalarWrites( )`,
+  what `enum-bound-to-initial-field` asks) was read with regular expressions
+  over lines and the raw text. A line `name = …` inside another statement -
+  a component of a `VALUE #( )` row, a named argument on its own line, a
+  condition of a `WHERE` - counted as a write of the attribute `name`, and
+  so did `MOVE … TO name` or `INTO name` in a string literal, `cls=>attr =
+  …` (a write of `cls`) and `INTO TABLE <fs>` (a write of `table`); a field
+  bound on the first display and named like one of them was never reported
+  as initial. The other way round, `me->name = 'a'.` and a literal on the
+  line after `name =` counted as runtime writes, so the first display took
+  the class-wide value (a handler's) instead of the start path's literal,
+  and a write behind another statement on its line (`IF x. status =
+  lo->get( ). ENDIF.`) was not counted. An assignment is read per statement
+  of `lib/abap-model.mjs`, whether its value is a literal from the whole
+  statement (`seedOf( )`), and the keywords outside literals.
+  On 931 start paths of samples-controls, samples, samples-stack, abap2UI5,
+  abap-cloud-gui and the fixtures the old reader counted such names in 460
+  (none of them a field the model asks about); the corpus snapshots are
+  byte-identical.
 
 - **The seeds of the derived model are read per statement and per word.**
   Three defects of the readers `lib/abap-model.mjs` replaced in
