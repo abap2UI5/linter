@@ -34,9 +34,13 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   point (`prepareAbap( )`, and the exports of `./reconstruct`), its parts are
   the value resolver (`lib/reconstruct-resolve.mjs`), the replay
   (`-replay`), the model derivation (`-model`) and the serializer (`-xml`).
-  The start path's non-literal writes (`scalarWrites( )`) followed. Still
-  regular expressions over lines, in `lib/reconstruct-model.mjs`: the table
-  and derived seeds of `buildModel( )`. The trade stays: one reader per pull
+  The start path's non-literal writes (`scalarWrites( )`) and the table and
+  derived seeds (`tableSeeds( )`) followed, so no seed or write of the
+  derived model is read per line any more. Left: regular expressions over
+  a statement's text in the value readers of the replay and the resolver
+  and in the type readers (`parseTypes( )`, `parseData( )`), and one
+  line-anchored reader, the `INTERFACE` head in `declaredTypesOf( )`; none
+  has a known defect, so each waits for one. The trade stays: one reader per pull
   request, the corpus snapshots byte-identical (`scripts/corpus-snapshot.mjs`,
   "Rules of the trade"), a changed document is a finding about the old
   reader and gets its own change. Not a second reconstructor (rule 14), no

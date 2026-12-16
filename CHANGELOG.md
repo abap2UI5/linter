@@ -547,6 +547,16 @@
   samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
   and the corpus snapshots are byte-identical.
 
+- **The table and derived seeds are read from `lib/abap-model.mjs`.**
+  `tableSeeds( )` reads the statements and tokens of `statementSpans( )`:
+  the target with `assignmentHead( )`, `VALUE #(` / `VALUE ty(` and
+  `table[ n ]-field` from the tokens, the constructor's body still with
+  `parenRegion( )`. Same seeds as the reader before it in all 1,243 files of
+  samples-controls, samples, samples-stack, abap2UI5, abap-cloud-gui and
+  the fixtures (718 table seeds, 12 derived ones); the corpus snapshots are
+  byte-identical. `buildModel( )` holds no regular expression over the
+  source any more.
+
 - **The start path's writes are read from `lib/abap-model.mjs`.**
   `scalarWrites( )` (which fields the start path writes with something other
   than a literal) reads the statements and tokens of `statementSpans( )`
@@ -574,6 +584,20 @@
   snapshots are byte-identical.
 
 ### Fixed
+
+- **Table seeds are read where a statement assigns them.** The rows a
+  bound table is rendered and judged with (`mt_rows = VALUE #( … )`) and
+  the derived seeds (`mv_sel = mt_rows[ 1 ]-name.`) were read line by line:
+  a line `name = VALUE #( …` inside another statement - a named argument
+  (`t_arg = VALUE #( … )` in a `client->_event( )` call), a component of an
+  outer row - seeded a table `name`, the last one winning over the real
+  seed, and the last parameter line of a `CALL METHOD … EXPORTING` was a
+  derived seed; a seed behind another statement on its line was not read.
+  They are read per statement of `lib/abap-model.mjs` now (`tableSeeds( )`
+  in `lib/reconstruct-model.mjs`). The old reader took such lines in 457 of
+  1,243 files of samples-controls, samples, samples-stack, abap2UI5,
+  abap-cloud-gui and the fixtures, none on a table a view binds; the corpus
+  snapshots are byte-identical.
 
 - **The start path's writes are read where a statement writes.** Which
   fields the start path writes with something other than a literal (a
