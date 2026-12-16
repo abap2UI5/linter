@@ -585,6 +585,15 @@
 
 ### Fixed
 
+- **A SELECT into a whole table runs once; one with PACKAGE SIZE loops.**
+  Which start-path seeds hold on every path (`unconditionalSeeds( )`, what
+  `enum-bound-to-conditional-field` asks) took a SELECT for a loop unless it
+  said SINGLE or INTO TABLE: `INTO CORRESPONDING FIELDS OF TABLE` and
+  `APPENDING [CORRESPONDING FIELDS OF] TABLE` opened a loop that never
+  closed, so every seed behind them counted as conditional. A SELECT with
+  PACKAGE SIZE, a loop over packages, was taken to run once. No start path
+  of the five corpora changes; the corpus snapshots are byte-identical.
+
 - **An EXPORTING actual after IMPORTING is no write.** `scalarWrites( )`
   took every `formal = name` behind an IMPORTING, CHANGING or RECEIVING up
   to the end of the statement, so in `m( IMPORTING ev = a EXPORTING iv =
