@@ -549,6 +549,19 @@
 
 ### Fixed
 
+- **The seeds of the derived model are read per statement and per word.**
+  Three defects of the readers `lib/abap-model.mjs` replaced in
+  `scalarSeeds( )` and `unconditionalSeeds( )`: a literal seed was read only
+  where it stood alone on its line (`IF client IS BOUND. status =
+  \`Ready\`. ENDIF.` left `status` unseeded); a keyword was the part of a
+  word before a `-`, so `do-x = 1.` (a component of a structure named `do`)
+  opened a DO and the seeds behind it counted as conditional; and a SELECT
+  whose literal said `'SINGLE'` was taken for one that reads once, so a seed
+  in its loop counted as running on every path. The statement, the whole
+  first word and the SELECT's words are read now. No file of the five
+  corpora or the fixtures changes its seeds; the corpus snapshots are
+  byte-identical.
+
 - **A parameter or a condition that ends another statement is no seed.**
   The literal seeds of the derived model (`scalarSeeds( )` in
   `lib/reconstruct.mjs`, the value an attribute is rendered with) were read

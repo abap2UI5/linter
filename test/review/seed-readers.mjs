@@ -8,8 +8,8 @@
  * test/review/README.md for the harness.
  *
  * The move onto the model is meant to change nothing: the sections on the
- * start path pass before and after it. The first section is a fix and fails
- * on the line reader before it.
+ * start path pass before and after it. The first section and the last three
+ * are fixes and fail on the readers before them.
  */
 const app = (decl, main) => 'CLASS zcl_seed DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    INTERFACES z2ui5_if_app.\n' + decl + 'ENDCLASS.\n\n'
   + 'CLASS zcl_seed IMPLEMENTATION.\n  METHOD z2ui5_if_app~main.\n' + main
@@ -59,5 +59,25 @@ export default async function ({ section, assert, prepareAbap }) {
       ['a DO', '      DO 3 TIMES.\n        status = `A`.\n      ENDDO.'],
       ['a CATCH arm', '      TRY.\n          mode = `x`.\n        CATCH cx_root.\n          status = `A`.\n      ENDTRY.'],
     ]) assert(conditional(body), `${label}: conditional`);
+  });
+
+  /* Defects of the readers the model replaced, which read lines and text:
+   * a seed was one only alone on its line, a keyword was the part of a word
+   * before a `-`, and a SELECT read once when a literal said SINGLE. */
+  section('seeds: a seed that shares its line with another statement is a seed', () => {
+    let got = status('    IF client IS BOUND. status = `Ready`. ENDIF.');
+    assert(got === 'Ready', `behind an IF on its line (got ${JSON.stringify(got)})`);
+    got = status('    status = `Ready`. DATA(x) = 1.');
+    assert(got === 'Ready', `with a statement behind it on its line (got ${JSON.stringify(got)})`);
+  });
+
+  section('seeds: a component of a structure named like a keyword opens no block', () => {
+    assert(!conditional('      DATA: BEGIN OF do, x TYPE i, END OF do.\n      do-x = 1.\n      status = `A`.'),
+      'do-x = 1. is no DO: the seed behind it runs on every path');
+  });
+
+  section('seeds: SINGLE in a literal does not make a SELECT loop read once', () => {
+    assert(conditional("      SELECT * FROM ztab WHERE kind = 'SINGLE' INTO @DATA(ls_row).\n        status = `A`.\n      ENDSELECT."),
+      'a seed in the SELECT loop may not run');
   });
 }
