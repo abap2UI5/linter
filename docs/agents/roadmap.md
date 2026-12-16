@@ -26,38 +26,22 @@ case that happened is a wish; it goes into abap2UI5's `backlog/` first.
   and `missing-accessibility` (a text only the author has) lead; none is
   mechanical, which is why they have none. Rerun it before writing a fix.
 
-- **The reconstructor's own regex readers, onto `lib/abap-model.mjs`, then
-  the split of `lib/reconstruct.mjs`** (abap2UI5 backlog
-  `linter-reconstructor-onto-abap-model`). The text readers keep producing
-  defects at boundaries the model already knows - the overrun behind
-  `chain-unbalanced-parens`, the `me->` a class in that style seeded nothing
-  through, a dispatch leaking across an `ENDMETHOD`. One reader per step and
-  per pull request, each with the corpus snapshots byte-identical
-  (`scripts/corpus-snapshot.mjs`, "Rules of the trade"); a step that changes
-  a document is a finding about the old reader and gets its own change. The
-  order: the branch reader (`ARMS`), then the seeds of `deriveModel( )`
-  (`unconditionalSeeds( )` still calls `splitStatements( )`). Done:
-  (`unconditionalSeeds( )` still calls `splitStatements( )`), and the
-  routing count of captured handles in `reconstructClass( )` (`captured`,
-  `reuse`), which still spells the head with INLINE/OWN. Done:
-  `declarationElements( )`, the resolver's signatures and locals, the
-  assignment reader of `parseRootWrites( )` (which read `ME->` in upper case
-  as no write - rule 2), the statement boundaries of the resolver, the
-  replay and the helper readers, which read `statementSpans( )` of the model
-  (a `)` too many no longer runs the rest of the class into one statement),
-  and the assignment targets and handles: `assignmentHead( )` in the
-  resolver and the replay, `attributeHandles( )` and `handleEscapes( )` on
-  the model (a chained `DATA:` of two handles held only the first), and
-  the routing count of `reconstructClass( )` (`handleCounts( )`, which
-  counted a named argument as a capture). Once the readers
-  the model (a chained `DATA:` of two handles held only the first). Once the readers
-  are gone, the module splits along the exports it has: the value resolver
-  (`makeResolver( )`, `bindingOf( )`), the replay (`extractDocs( )`,
-  `extractDocsWithHelpers( )`, `builderHelpersOf( )`), the model derivation
-  (`declaredTypesOf( )`, `deriveModel( )`) and the serializer (`toXml( )`);
-  `prepareAbap( )` stays the one entry point. Not a second reconstructor
-  (rule 14), no builder vocabulary outside `lib/builders.mjs` (rule 3), no
-  recursion over a tree (rule 9).
+- **The reconstructor's last line readers, onto `lib/abap-model.mjs`.** The
+  abap2UI5 backlog item `linter-reconstructor-onto-abap-model` moved the
+  statement boundaries, the assignment targets and handles, the routing
+  count, the branch reader (`ARMS`) and the seeds of `deriveModel( )` onto
+  the model, and split the module: `lib/reconstruct.mjs` is the one entry
+  point (`prepareAbap( )`, and the exports of `./reconstruct`), its parts are
+  the value resolver (`lib/reconstruct-resolve.mjs`), the replay
+  (`-replay`), the model derivation (`-model`) and the serializer (`-xml`).
+  Still regular expressions over lines, in `lib/reconstruct-model.mjs`: the
+  start path's non-literal writes (`scalarWrites( )`) and the table and
+  derived seeds of `buildModel( )`. The trade stays: one reader per pull
+  request, the corpus snapshots byte-identical (`scripts/corpus-snapshot.mjs`,
+  "Rules of the trade"), a changed document is a finding about the old
+  reader and gets its own change. Not a second reconstructor (rule 14), no
+  builder vocabulary outside `lib/builders.mjs` (rule 3), no recursion over a
+  tree (rule 9).
 
 ## Rules of the trade
 

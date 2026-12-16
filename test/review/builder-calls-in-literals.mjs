@@ -1,6 +1,6 @@
 /*
  * A builder call inside a string literal is no builder call - for the
- * linear scanner (extractDocs( ) in lib/reconstruct.mjs) as for the
+ * linear scanner (extractDocs( ) in lib/reconstruct-replay.mjs) as for the
  * handle-aware replay. Found 2026-12-14 while moving the routing count of
  * reconstructClass( ) onto the shared model (abap2UI5's backlog item
  * linter-reconstructor-onto-abap-model): the "prose is not code" section
