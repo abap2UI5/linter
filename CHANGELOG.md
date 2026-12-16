@@ -536,6 +536,17 @@
 
 ### Fixed
 
+- **A parameter or a condition that ends another statement is no seed.**
+  The literal seeds of the derived model (`scalarSeeds( )` in
+  `lib/reconstruct.mjs`, the value an attribute is rendered with) were read
+  line by line, so a line `name = <literal>.` that closes another statement
+  counted as a write of the attribute `name`: the last parameter of `CALL
+  METHOD … EXPORTING` or of `CALL FUNCTION … EXCEPTIONS`, the last condition
+  of `SELECT … WHERE`. A seed is only a line that starts a statement of
+  `lib/abap-model.mjs` now. In samples-stack and abap2UI5 three files had
+  such a line (`others = 3.`, `val = …`), on names no view binds; the corpus
+  snapshots are byte-identical.
+
 - **A component of a structure named like a keyword no longer splits an IF
   arm.** The regular expression the replay kept its IF / CASE arms by matched
   `ELSE\b`, so `else-x = 1.` (a component of a structure named `else`) inside
