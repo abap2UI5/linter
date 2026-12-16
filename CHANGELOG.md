@@ -547,6 +547,16 @@
   samples-stack, abap2UI5 and abap-cloud-gui and on the 105 ABAP fixtures,
   and the corpus snapshots are byte-identical.
 
+- **The table and derived seeds are read from `lib/abap-model.mjs`.**
+  `tableSeeds( )` reads the statements and tokens of `statementSpans( )`:
+  the target with `assignmentHead( )`, `VALUE #(` / `VALUE ty(` and
+  `table[ n ]-field` from the tokens, the constructor's body still with
+  `parenRegion( )`. Same seeds as the reader before it in all 1,243 files of
+  samples-controls, samples, samples-stack, abap2UI5, abap-cloud-gui and
+  the fixtures (718 table seeds, 12 derived ones); the corpus snapshots are
+  byte-identical. `buildModel( )` holds no regular expression over the
+  source any more.
+
 - **The start path's writes are read from `lib/abap-model.mjs`.**
   `scalarWrites( )` (which fields the start path writes with something other
   than a literal) reads the statements and tokens of `statementSpans( )`
