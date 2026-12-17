@@ -72,4 +72,24 @@ export default async function ({ section, assert, prepareAbap }) {
       assert(got === 'A', `${label}: the first display shows the start path's A (got ${JSON.stringify(got)})`);
     }
   });
+
+  /* `&&=` and the arithmetic assignments write a runtime value; the reader
+   * counted neither (2026-12-16), so a field the start path only appends to
+   * or counts up was reported initial on the first display. */
+  section('scalar writes: a compound assignment is a write', () => {
+    for (const op of ['&&=', '+=', '-=', '*=', '/=']) {
+      assert(!initial(`      status ${op} lo_x->get( ).`), `status ${op} …: not initial`);
+    }
+    assert(!initial('      ME->STATUS &&= `x`.'), 'me-> and upper case: not initial');
+  });
+
+  /* An EXPORTING actual reads its value; after an IMPORTING in the same
+   * call the reader took it for one more IMPORTING actual (2026-12-16). */
+  section('scalar writes: an EXPORTING actual after IMPORTING is no write', () => {
+    for (const [label, body] of [
+      ['CALL METHOD', '      CALL METHOD zcl_x=>run\n        IMPORTING ev_id = lv_id\n        EXPORTING iv_status = status.'],
+      ['a functional call', '      zcl_x=>run( IMPORTING ev_id = lv_id EXPORTING iv_status = status ).'],
+    ]) assert(initial(body), `${label}: status stays initial`);
+    assert(!initial('      zcl_x=>run( EXPORTING iv_id = 1 IMPORTING ev_status = status EXPORTING iv_x = 2 ).'), 'an IMPORTING actual between two EXPORTING ones is a write');
+  });
 }
