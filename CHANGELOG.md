@@ -585,6 +585,13 @@
 
 ### Fixed
 
+- **The scan for a dynamic call is linear.** `DYNAMIC_CALL`
+  (`lib/lifecycle-rules.mjs`, run over every class by the lifecycle rules and
+  `lib/guide-rules.mjs`) read `->( name )( )` as `->\s*\(\s*[^()]*\)`: the
+  `\s*` and `[^()]*` both matched blanks, so `->(` before a long run of them
+  - a blanked comment or literal - cost the square of its length (80,000
+  blanks: 3.7 s). The `\s*` is gone; the regex matches the same strings.
+  CodeQL reported it as a polynomial regular expression.
 - **A SELECT into a whole table runs once; one with PACKAGE SIZE loops.**
   Which start-path seeds hold on every path (`unconditionalSeeds( )`, what
   `enum-bound-to-conditional-field` asks) took a SELECT for a loop unless it
