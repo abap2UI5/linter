@@ -80,4 +80,17 @@ export default async function ({ section, assert, prepareAbap }) {
     assert(conditional("      SELECT * FROM ztab WHERE kind = 'SINGLE' INTO @DATA(ls_row).\n        status = `A`.\n      ENDSELECT."),
       'a seed in the SELECT loop may not run');
   });
+
+  /* A SELECT reads a whole table at once also with CORRESPONDING FIELDS OF
+   * and with APPENDING, and loops again with PACKAGE SIZE; the reader knew
+   * only SINGLE and INTO TABLE (2026-12-16). */
+  section('seeds: a SELECT into a whole table runs once, one with PACKAGE SIZE loops', () => {
+    for (const [label, sel] of [
+      ['INTO CORRESPONDING FIELDS OF TABLE', 'SELECT * FROM ztab INTO CORRESPONDING FIELDS OF TABLE @DATA(lt_rows).'],
+      ['APPENDING TABLE', 'SELECT * FROM ztab APPENDING TABLE @lt_rows.'],
+      ['APPENDING CORRESPONDING FIELDS OF TABLE', 'SELECT * FROM ztab APPENDING CORRESPONDING FIELDS OF TABLE @lt_rows.'],
+    ]) assert(!conditional(`      ${sel}\n      status = \`A\`.`), `${label}: the seed behind it runs on every path`);
+    assert(conditional('      SELECT * FROM ztab INTO TABLE @DATA(lt_rows) PACKAGE SIZE 100.\n        status = `A`.\n      ENDSELECT.'),
+      'PACKAGE SIZE: a seed in its loop may not run');
+  });
 }

@@ -585,6 +585,31 @@
 
 ### Fixed
 
+- **A SELECT into a whole table runs once; one with PACKAGE SIZE loops.**
+  Which start-path seeds hold on every path (`unconditionalSeeds( )`, what
+  `enum-bound-to-conditional-field` asks) took a SELECT for a loop unless it
+  said SINGLE or INTO TABLE: `INTO CORRESPONDING FIELDS OF TABLE` and
+  `APPENDING [CORRESPONDING FIELDS OF] TABLE` opened a loop that never
+  closed, so every seed behind them counted as conditional. A SELECT with
+  PACKAGE SIZE, a loop over packages, was taken to run once. No start path
+  of the five corpora changes; the corpus snapshots are byte-identical.
+
+- **An EXPORTING actual after IMPORTING is no write.** `scalarWrites( )`
+  took every `formal = name` behind an IMPORTING, CHANGING or RECEIVING up
+  to the end of the statement, so in `m( IMPORTING ev = a EXPORTING iv =
+  status )` the field `status` - only read - counted as written on the start
+  path and was never reported initial. Each section of the call is read on
+  its own now: IMPORTING, CHANGING, RECEIVING and TABLES write, EXPORTING and
+  EXCEPTIONS do not. No start path of the five corpora changes; the corpus
+  snapshots are byte-identical.
+
+- **A compound assignment on the start path is a write.** `status &&= …`,
+  `+=`, `-=`, `*=` and `/=` were not counted by `scalarWrites( )`, so a field
+  the start path only appends to or counts up was reported initial on the
+  first display (`enum-bound-to-initial-field`) and given the empty value
+  in the first-display model. No start path of the five corpora uses one;
+  the corpus snapshots are byte-identical.
+
 - **Table seeds are read where a statement assigns them.** The rows a
   bound table is rendered and judged with (`mt_rows = VALUE #( … )`) and
   the derived seeds (`mv_sel = mt_rows[ 1 ]-name.`) were read line by line:
