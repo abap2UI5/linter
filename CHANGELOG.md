@@ -416,6 +416,20 @@
 
 ### Changed
 
+- **CONTROL_BY_ID and the shortcut aliases follow abap2UI5 main (52cea06).**
+  `check-upstream` reported three sets of the vendored manifest behind main
+  (most likely from abap2UI5/abap2UI5#3251); `npm run sync-manifest`
+  refreshed `data/abap2ui5-manifest.json` and `lib/abap2ui5-sets.mjs`. The
+  frontend's `CONTROL_METHOD_DENY_EXACT` now holds the lifecycle hooks
+  `init`, `onBeforeRendering` and `onAfterRendering`, so
+  `denied-control-method` reports a CONTROL_BY_ID wire calling one of them.
+  `toDetail` and `toMaster` take a transition name after the page id
+  (`["controlId","string"]`, as `to` does), so `control-call-arg-count` no
+  longer reports a second argument to them (a third still is). `plus` is an
+  alias of `+` in a `KEYBOARD_SHORTCUT` combo; no verdict moves, since
+  `plus` already counted as a non-modifier key. `test/review/control-method-sets.mjs`
+  pins all three.
+
 - **The portable profile follows abap2UI5/protocol 0bedae8** (protocol #39:
   the app state is KEEP routing). `data/portable-v1.json` is re-vendored: the
   wire's `navOptions` lose `setAppStateActive`, and `foldedIntoNav` now folds
