@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+## 0.14.0 - 2026-12-20
+
+### Read before upgrading
+
+- **A minor, not a patch: severities were raised, and 0.13.3 was never
+  published.** The obsolete-* rules (`obsolete-model-update`,
+  `obsolete-binder`, `obsolete-frontend-event`, `obsolete-bind-argument`)
+  report a name abap2UI5 has removed as an **error** on the configured
+  release (or with `abap2ui5` unset), and `enum-value-too-new` reports a
+  value below its `@since` on a property whose setter throws as an error - a
+  run that passed under `failOn: error` with such a call now fails.
+  Policy (`docs/agents/release.md`): a severity is raised only in a minor.
+  Measured with the downstream workflow on main 6a4d97b (2026-12-20): 0
+  errors in abap2UI5, samples, samples-stack, samples-controls, app-template
+  and the seven abap2UI5-addons it checks. An installation that stays on an
+  older framework release keeps the warning by configuring `abap2ui5`, or
+  overrides the rule in `rules`. The 0.13.3 section below was prepared but
+  never released; its changes ship with 0.14.0. A consumer on `^0.13.x`
+  has to move its range to `^0.14.0` (npm's caret does not cross a 0.x
+  minor).
+
 ### Added
 
 - **`z2ui5.cc.ExcelBridge` and `z2ui5.cc.NativeBridgeScan` are obsolete.**
