@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { checkContract } from '../../lib/cli/contract.mjs';
+import { checkContract } from '../observe.mjs';
 
 export default function ({ section, assert, f, FIX, tempDir }) {
   section('application contract checks type, action, output and local evidence', () => {

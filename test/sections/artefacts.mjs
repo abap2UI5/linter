@@ -404,7 +404,18 @@ section('rules page', async () => {
      * and one remedy (undeclared-namespace) fired the very rule it fixed.
      * UNWRAPPABLE names the cards the frame cannot carry, each with the
      * reason; a card that becomes wrappable has to leave the list. */
+    const contractOnly = 'requires an external application contract, exercised by test/review/contract.mjs';
     const UNWRAPPABLE = new Map([
+      ['contract-control-type', contractOnly],
+      ['contract-missing-action', contractOnly],
+      ['contract-missing-control', contractOnly],
+      ['contract-missing-output', contractOnly],
+      ['duplicate-cell-binding', contractOnly],
+      ['incomplete-undo', contractOnly],
+      ['missing-action-trigger', contractOnly],
+      ['non-interactive-click-target', contractOnly],
+      ['scaffold-residue', contractOnly],
+      ['stale-calculated-display', contractOnly],
       ['byte-order-mark', 'the frame joins lines into a class of its own: the BOM at offset 0 is gone'],
       ['crlf-line-ending', 'the frame splits on \\n and joins with \\n: a CR does not survive'],
       ['trailing-whitespace', 'the blanks the rule is about end a line the frame rewrites (the dot goes there)'],
