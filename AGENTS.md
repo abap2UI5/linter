@@ -39,6 +39,7 @@ table below says, not here.
 | `docs/agents/render-package.md` | `linter-render/`, a peer range, the `@openui5` pins |
 | `docs/agents/consumers.md` | changing a severity, a finding type, the reconstructor or an export — who depends on it, and the downstream contract |
 | `docs/agents/release.md` | versioning or publishing (procedure: `RELEASING.md`) |
+| `docs/agents/first-pass.md` | checking generated ABAP, verified edits, agent output and paired browser evaluations |
 | `docs/agents/experimental.md` | `experimental/` — the GitHub App spike and the evals |
 
 ## Build & verify
