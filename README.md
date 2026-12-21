@@ -41,6 +41,14 @@ installs, not a package name, and a bare `npx abap2ui5lint` run where the
 package is NOT installed would download whatever is published under that name
 on npm. Without an install, use the scoped `npx @abap2ui5/linter …`.
 
+## Working with coding agents
+
+Run `npx abap2ui5lint src --profile agent --format agent --max-findings 10`
+for grouped diagnostics. Install `@abaplint/core@^2.120.149` to use
+`--fix-safe` or add `--verify` to the general fix pass.
+See [the agent workflow](docs/agents/first-pass.md) for rule cards,
+verification limits and paired browser trials.
+
 ## Documentation
 
 **→ [The linter, in full](https://abap2ui5.github.io/docs/advanced/linter.html)**

@@ -980,7 +980,7 @@ declare module "@abap2ui5/linter/abap-rules" {
    *  by under `allClasses`: the abapGit round-trip family, the activation and
    *  hygiene rules, the released-API check, and the frozen builder's
    *  obsolete companion-control helpers. */
-  export function checkSourceRules(source: string, opts?: { ownObjects?: readonly string[] | null; abap2ui5?: string | null; timings?: Map<string, number> | null; sets?: Record<string, unknown> }): PropertyFinding[];
+  export function checkSourceRules(source: string, opts?: { rules?: Record<string, unknown> | null; ownObjects?: readonly string[] | null; abap2ui5?: string | null; timings?: Map<string, number> | null; sets?: Record<string, unknown> }): PropertyFinding[];
   /** The rule ids checkSourceRules( ) can emit. */
   export const SOURCE_RULES: ReadonlySet<string>;
 

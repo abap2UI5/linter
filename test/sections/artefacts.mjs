@@ -409,7 +409,6 @@ section('rules page', async () => {
       ['crlf-line-ending', 'the frame splits on \\n and joins with \\n: a CR does not survive'],
       ['trailing-whitespace', 'the blanks the rule is about end a line the frame rewrites (the dot goes there)'],
       ['missing-final-newline', 'the frame always ends its class with a newline'],
-      ['source-line-too-long', 'the shortest triggering source is a 256-column line, which the card does not print'],
       ['malformed-xml', 'the builder serializes a tree, so no class can write a document that is not well-formed - the card is raw XML'],
       ['deprecated-after-target', 'it fires only under a deprecation horizon (deprecatedAt), which the frame\'s default config never sets - test/review/deprecation-horizon.mjs judges it'],
       ['abap2ui5-api-too-new', 'it fires only when the abap2UI5 release is configured (abap2ui5), which the frame\'s default config never sets - test/review/abap2ui5-release.mjs judges it'],

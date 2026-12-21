@@ -65,6 +65,12 @@
  *                      view comes from another class do not count. Not under
  *                      --advisory / --fail-on never. Also settable as
  *                      "failOnUnresolved" in the config
+ *   --profile agent    add checks for generated ABAP and row actions
+ *   --format agent     compact JSON grouped by issue, errors first
+ *   --max-findings <n> limit displayed groups in agent format
+ *   --explain-json [<id>...]   machine-readable rule cards
+ *   --fix-safe         verified subset for agents, including line wrapping
+ *   --verify           with --fix, re-lint and parse before writing
  *   --format <f>       stylish (default), json, markdown, sarif, checkstyle
  *                      or junit. --json is a shorthand for --format json.
  *                      sarif is the shape github/codeql-action/upload-sarif
@@ -148,7 +154,7 @@
  *                      --no-progress switches it off
  *   --badge <file>     write a shields.io endpoint JSON for the verdict, so a
  *                      repo can show it in the README ("check-abap2UI5 |
- *                      210 rules passed" green, "7 errors" red)
+ *                      220 rules passed" green, "7 errors" red)
  *   --badge-corpus <file>
  *                      the same for what the corpus IS, blue and without a
  *                      verdict in it ("abap2UI5 | 148 apps · 172 views ·
@@ -296,11 +302,13 @@ import { parseManifest } from './lib/abap2ui5-manifest.mjs';
 import { closedSetsOf } from './lib/closed-sets.mjs';
 import { snapshotVersion, withinUi5Floor } from './lib/properties.mjs';
 import { SEVERITIES, severityRank, severityOf, OPT_IN, RENDER_RULE } from './lib/findings.mjs';
-import { applyFixes, MAX_FIX_PASSES } from './lib/fix.mjs';
+import { applyFixes, matchLineEndings, MAX_FIX_PASSES } from './lib/fix.mjs';
 import { missingRenderDeps, renderFallback, renderDepsError, openRenderer, runtimeSnapshotMismatch, renderRuntimeUi5Version } from './lib/render.mjs';
 import { loadBaseline, loadFalsePositives, applyBaseline, updateBaseline as mergeBaseline, writeBaseline, baselineBase } from './lib/baseline.mjs';
 import { falsePositiveIssue } from './lib/false-positive.mjs';
 import { DEFAULT_CACHE_FILE, cacheContext, loadCache, saveCache, hashOf, cacheable } from './lib/cache.mjs';
+import { agentRules } from './lib/cli/agent-rules.mjs';
+import { explainJson, formatAgent, safeRules } from './lib/cli/agent.mjs';
 import { FORMATS, summarize, contextLine, formatStylish, formatJson, formatMarkdown, formatSarif, formatCheckstyle, formatJunit, githubAnnotations, runStats, createProgress, badgeEndpoint, ruleIndex, formatExplain, formatRuleIndex, explainFooter, terminalSafe, unresolvedVerdict, emptyAppsHint } from './lib/report.mjs';
 import { RULES_PAGE } from './lib/rule-docs.mjs';
 import { caseMatch } from './lib/suggest.mjs';
@@ -387,7 +395,8 @@ const args = process.argv.slice(2);
  * else on the line is refused with exit 2, the way --watch refuses --stdin.
  */
 {
-  const at = args.indexOf('--explain');
+  const json = args.includes('--explain-json');
+  const at = args.indexOf(json ? '--explain-json' : '--explain');
   if (at >= 0) {
     let end = at + 1;
     while (end < args.length && !args[end].startsWith('-')) end++;
@@ -398,7 +407,7 @@ const args = process.argv.slice(2);
         + `${rest[0].startsWith('-') ? '' : ' (a path)'}`);
     }
     if (!ids.length) {
-      console.log(formatRuleIndex());
+      console.log(json ? explainJson(ruleIndex().flatMap(c => c.ids)) : formatRuleIndex());
       await exitFlushed(0);
     }
     const known = ruleIndex().flatMap((c) => c.ids);
@@ -420,7 +429,7 @@ const args = process.argv.slice(2);
         ? ` - did you mean ${meant}?`
         : ` - \`abap2ui5lint --explain\` lists every id, and so does ${RULES_PAGE}`}`);
     }
-    console.log(formatExplain(ids));
+    console.log(json ? explainJson(ids) : formatExplain(ids));
     await exitFlushed(0);
   }
 }
@@ -515,6 +524,7 @@ function resolveRun() {
    * where the config has none (a config that switched it off, or excludes a
    * path, keeps its word). The render gate is a rule of its own here
    * (`render-error`): not named, it does not run. */
+  if (o.agentProfile) o.rules = { ...Object.fromEntries(agentRules.map(id => [id, true])), ...o.rules };
   if (o.onlyRules) {
     for (const id of o.onlyRules) {
       if (OPT_IN.has(id) && !Object.hasOwn(o.rules ?? {}, id)) o.rules = { ...o.rules, [id]: true };
@@ -939,6 +949,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
      * entries are the one thing this run can report. */
     const jsonOpt = { ...opt, baseline: baselined?.stats ?? null };
     const machine = {
+      agent: () => formatAgent([], empty, jsonOpt),
       json: () => formatJson([], empty, jsonOpt), sarif: () => formatSarif([]),
       checkstyle: () => formatCheckstyle([]), junit: () => formatJunit([]),
     }[opt.format];
@@ -1003,6 +1014,8 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
     const current = new Map(original);
     let index = indexOf(current);
     let results = await checkFiles(files, { ...checkOpt, classIndex: index });
+    const previous = new Map(results.map(r => [r.file, r.findings]));
+    const select = findings => narrow(findings).filter(f => !opt.safe || safeRules.has(f.type));
     let fixed = 0;
     let deferred = 0;
     let passes = 0;
@@ -1018,7 +1031,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
       deferred = 0;
       for (const r of results) {
         const source = current.get(r.file);
-        const result = applyFixes(source, narrow(r.findings));
+        const result = applyFixes(source, matchLineEndings(select(r.findings), source));
         // PROBLEMS, not edits: one crlf-line-ending finding carries an edit per
         // line, and "would fix 216 problem(s)" stood over a list of six
         deferred += result.deferredFindings.length;
@@ -1048,6 +1061,25 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
         r.file = file;
         return r;
       });
+    }
+    if (opt.verify && fixed) {
+      if (!settled) die('verification rejected a non-converging fix batch');
+      const { verifyBatch } = await import('./lib/cli/verify.mjs').catch(error => {
+        if (error.code === 'ERR_MODULE_NOT_FOUND' && error.message.includes('@abaplint/core')) {
+          die('install the optional parser for verified fixes: npm i -D @abaplint/core@^2.120.149');
+        }
+        throw error;
+      });
+      const rejected = verifyBatch({
+        original, current, previous, select, xml: isXmlSource,
+        check: (file, src) => isXmlSource(file, src)
+          ? checkXmlSource(src, { ...checkOpt, file })
+          : checkAbapSource(src, { ...checkOpt, file, classIndex: index }),
+      });
+      if (rejected) die('verification rejected all edits before writing: ' + rejected);
+      for (const [file, text] of original) {
+        if (fs.readFileSync(file, 'utf8') !== text) die('source changed during verification: ' + file);
+      }
     }
     let files_ = 0;
     for (const [file, text] of current) {
@@ -1274,7 +1306,8 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
       ? { readInPart: stats.readInPart, unread: stats.unread, emptyViews: stats.emptyApps, fails: unresolvedFails }
       : null,
   };
-  if (opt.format === 'json') console.log(formatJson(results, summary, jsonOpt));
+  if (opt.format === 'agent') console.log(formatAgent(results, summary, jsonOpt));
+  else if (opt.format === 'json') console.log(formatJson(results, summary, jsonOpt));
   else if (opt.format === 'sarif') console.log(formatSarif(results));
   else if (opt.format === 'checkstyle') console.log(formatCheckstyle(results));
   else if (opt.format === 'junit') console.log(formatJunit(results));

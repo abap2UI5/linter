@@ -106,3 +106,29 @@ Same reason as `experimental/github-app/`: it is not part of any release, the
 npm `files` allowlist does not carry it, and it is not wired into `npm test` —
 a scoring run needs answers, which CI does not have. It is documentation that
 happens to execute.
+
+## Compare the same submission before and after verified fixes
+
+Use a saved abap2UI5 benchmark trial in `answers/<task-id>/1/src/*.clas.abap`.
+Run `npm ci` in this checkout first. The runner ignores later attempts and
+never sends prompts or calls a provider. Output directories must be new.
+
+```sh
+node experimental/evals/paired.mjs --input answers --out static-results
+node experimental/evals/paired.mjs --input answers --out browser-results --framework ../abap2UI5
+```
+
+The second command requires a trusted framework checkout with the standard
+and transfer suites and the runtime prepared as in its
+`docs/agents/first-pass.md`. Review all ABAP first and use an isolated
+environment. The framework transpiles and executes the submitted apps.
+
+Each case directory contains a source copy and `pair.json`. The lint
+reports come from this checkout with the agent profile, independent of the
+version installed by the framework. The optional framework harness supplies
+compilation, render and interaction results. The same browser checks run
+before and after the edit, including when a batch was rejected. The output
+counts `clean` (no lint errors), `browser` and `both` independently. Missing
+browser scores are null. A lost interaction pass or an increased error count
+fails the comparison. A rejected edit leaves the copy unchanged and appears
+in `rejected`. Inspect the case reports for residual errors and warnings.

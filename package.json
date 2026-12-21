@@ -151,17 +151,22 @@
   ],
   "devDependencies": {
     "@types/node": "^22.20.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "@abaplint/core": "2.120.149"
   },
   "peerDependencies": {
     "@abap2ui5/linter-render": ">=0.8.0 <0.15.0",
-    "@abap2ui5/render-runtime": ">=0.1.0 <0.8.0"
+    "@abap2ui5/render-runtime": ">=0.1.0 <0.8.0",
+    "@abaplint/core": "^2.120.149"
   },
   "peerDependenciesMeta": {
     "@abap2ui5/linter-render": {
       "optional": true
     },
     "@abap2ui5/render-runtime": {
+      "optional": true
+    },
+    "@abaplint/core": {
       "optional": true
     }
   },
