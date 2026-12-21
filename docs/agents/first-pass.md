@@ -70,3 +70,36 @@ The parser checks syntax, without DDIC, backend activation or semantic
 type checking. The render gate runs after writing. Use the paired workflow
 in [experimental/evals](../../experimental/evals/README.md) to keep input
 files untouched while testing actual app workflows on separate copies.
+
+## Compare with an application contract
+
+Run `node cli.mjs --contract app.json src` separately. This read-only command
+always prints JSON for a valid contract. It exits 1 on contract errors and
+2 on invalid input. No render package or optional parser is needed.
+
+```json
+{
+  "version": 1,
+  "classes": ["zcl_area"],
+  "controls": [{"id": "width", "type": "Input"}],
+  "actions": [{"trigger": "Apply", "event": "APPLY"}],
+  "outputs": ["caption"],
+  "forbiddenTexts": ["Demo"]
+}
+```
+
+Supply at least one static requirement. Use lowercase global class names and
+one `.clas.abap` file per class. The first class owns the required local IDs,
+backend handlers, literal triggers (ID or text) and output bindings. Use
+local sap.m control names. The remaining classes participate in file checks
+and advice about demo literals, repeated cells and formatted displays.
+Use one contract per entry point for multi-app flows.
+
+The contract scope is enabled only by this command. It uses reconstructed
+builder nodes and literal ABAP events. Dynamic control generation, custom
+namespaces, helper methods and indirect event names may need manual review.
+The stale-display and undo checks are hints. They cannot establish runtime
+control flow. Missing elements have no source location and point to line 1.
+The framework's `agent:verify` can run the optional `steps` in a real browser.
+Keep these checks separate from the verified source fixes. No business
+logic is automatically rewritten.

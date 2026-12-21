@@ -12,7 +12,7 @@ const { values: { input, out, framework } } = parseArgs({
 if (!input || !out) throw new Error('Supply --input <trial> and --out <new directory>');
 const cli = fileURLToPath(new URL('../../cli.mjs', import.meta.url));
 function lint(dir, fix = false) {
-  const args = [cli, 'src', '--profile', 'agent', '--no-config', '--format', 'agent', '--no-render', '--fail-on', 'never'];
+  const args = [cli, 'src', '--profile', 'agent', '--all-classes', '--no-config', '--format', 'agent', '--no-render', '--fail-on', 'never'];
   if (fix) args.push('--fix-safe');
   const child = spawnSync(process.execPath, args, { cwd: dir, encoding: 'utf8',
     env: { ...process.env, ABAP2UI5LINT_FIX_DRY_RUN: 'false' }, maxBuffer: 32 * 1024 * 1024 });
@@ -27,6 +27,9 @@ function lint(dir, fix = false) {
 const load = name => import(pathToFileURL(path.resolve(framework, 'tools/app-benchmark', name + '.mjs')));
 const harness = framework && await load('grade');
 const tasks = framework && [...(await load('cases')).tasks(), ...(await load('transfer')).transferTasks()];
+if (framework && fs.existsSync(path.resolve(framework, 'tools/app-benchmark/extension.mjs'))) {
+  tasks.push(...(await load('extension')).extensionTasks());
+}
 const entries = fs.readdirSync(input, { withFileTypes: true })
   .filter(e => e.isDirectory() && fs.existsSync(path.join(input, e.name, '1/src')));
 if (!entries.length) throw new Error('Expected <case>/1/src directories');

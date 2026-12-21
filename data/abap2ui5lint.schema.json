@@ -315,6 +315,22 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'commercial-ui5-host' — default severity: warning"
         },
+        "contract-control-type": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-control-type' — default severity: error"
+        },
+        "contract-missing-action": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-missing-action' — default severity: error"
+        },
+        "contract-missing-control": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-missing-control' — default severity: error"
+        },
+        "contract-missing-output": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-missing-output' — default severity: error"
+        },
         "control-call-arg-count": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'control-call-arg-count' — default severity: warning"
@@ -394,6 +410,10 @@
         "duplicate-aggregation": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'duplicate-aggregation' — default severity: error"
+        },
+        "duplicate-cell-binding": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'duplicate-cell-binding' — default severity: hint"
         },
         "duplicate-for-iterator": {
           "$ref": "#/definitions/rule",
@@ -583,6 +603,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'icon-too-new' — default severity: warning"
         },
+        "incomplete-undo": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'incomplete-undo' — default severity: hint"
+        },
         "insecure-asset-url": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'insecure-asset-url' — default severity: error"
@@ -683,6 +707,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'missing-accessibility' — default severity: hint"
         },
+        "missing-action-trigger": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'missing-action-trigger' — default severity: error"
+        },
         "missing-builder-argument": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'missing-builder-argument' — default severity: error"
@@ -730,6 +758,10 @@
         "nest-view-without-destroy": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'nest-view-without-destroy' — default severity: warning"
+        },
+        "non-interactive-click-target": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'non-interactive-click-target' — default severity: warning"
         },
         "non-released-api": {
           "$ref": "#/definitions/rule",
@@ -847,6 +879,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'sapui5-only-control' — default severity: error"
         },
+        "scaffold-residue": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'scaffold-residue' — default severity: warning"
+        },
         "second-root": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'second-root' — default severity: error"
@@ -874,6 +910,10 @@
         "source-line-too-long": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'source-line-too-long' — default severity: error"
+        },
+        "stale-calculated-display": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'stale-calculated-display' — default severity: hint"
         },
         "start-param-by-hand": {
           "$ref": "#/definitions/rule",

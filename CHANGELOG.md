@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
+
 - Guard namespace and duplicate attribute fixes in apps with several roots
   or standalone calls. Wrap long ABAP lines at statement and row boundaries
   when every part fits.

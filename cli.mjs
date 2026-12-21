@@ -65,6 +65,7 @@
  *                      view comes from another class do not count. Not under
  *                      --advisory / --fail-on never. Also settable as
  *                      "failOnUnresolved" in the config
+ *   --contract <json> <dir>  standalone checks against a declared application contract (JSON output)
  *   --profile agent    add checks for generated ABAP and row actions
  *   --format agent     compact JSON grouped by issue, errors first
  *   --max-findings <n> limit displayed groups in agent format
@@ -376,6 +377,15 @@ function helpText() {
 }
 
 const args = process.argv.slice(2);
+if (args[0] === '--contract') {
+  if (args.length !== 3) die('Usage: --contract <contract.json> <source directory>');
+  const { checkContract } = await import('./lib/cli/contract.mjs');
+  try {
+    const result = checkContract(JSON.parse(fs.readFileSync(args[1], 'utf8')), args[2]);
+    console.log(JSON.stringify(result));
+    await exitFlushed(result.passed ? 0 : 1);
+  } catch (e) { die(e.message); }
+}
 
 /*
  * --explain: the rule reference, in the terminal.

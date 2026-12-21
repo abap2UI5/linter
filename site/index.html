@@ -141,9 +141,9 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <p class="lede">Every rule the <a href="https://github.com/abap2UI5/linter">abap2UI5 view linter</a> can report — the id it prints,
       what it means, and what to do about it.</p>
     <div class="counts">
-      <span class="badge error">92 error</span>
-      <span class="badge warning">83 warning</span>
-      <span class="badge hint">46 hint</span>
+      <span class="badge error">97 error</span>
+      <span class="badge warning">85 warning</span>
+      <span class="badge hint">49 hint</span>
       <span class="badge fix">82 autofixable</span>
     </div>
     <p class="stamp">Generated from <strong>v0.14.0</strong>, against the OpenUI5 1.154.0 metadata
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 220 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 230 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -532,6 +532,62 @@ view-&gt;ele( `Page` )-&gt;a( n = `title` v = `Hi` )</code></pre></figure>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRhr5owFIb_ygmfJJk127IPmkjCxbqRKBplS5a5SMXCbVJaUoroXbbfvhTQK96F8YVy-j7nPYVz-PHLEiSj1sR6iflelZyimJMCkQPJrXdWIUsVm11v4W63cNXADM_9wA_9VQDrr08L34O5H7gL8DbYDXEbQzsB1-0t9oy6DgH4QYg3c9fDW3j5ULJPe5bsSZ63uzM3dCHmjAoN4fc1hg2eQ7h6lTZ7aCdwMKsLQzuxEw8l-sv1Ai9xELo34yUOv6xmHcs_GWGi9c3o0Gltp3DzuFY0UFJqG6YtHvO9uZ0YrfaHkvEjVVMnIbGW6jIA-x40GgOaBEOHcjoAAVOIvjFaRSAKs85OcdQg5rKHDmlF54yLIoKTWRckR1mPbGKyvEpLhmKpKOrPPTGat1QfwbtyTi6y1H1AcgckfcLyTPL75OaxR67JgT_U3oT6jkvUsYswoWmqiGZSoIodU6qL3gSPLyvLpOglyi5RCpYweuwjiowo_cYnR3X8v0esO7Sl6zWKezvgWWfXT_qsdT4ZjaqqQtVHJFU6ej8ej0fnWtJJUfdxtCYpjW7tbjp96GiSDiB6KrWW4t-2mp6vp_ssI7DBRgCws0AKCjZoKSEj4tKwzSQOnXrUjqzIObkMWqtCKyZSlpiRa6vAwayZ8-7_wfr98y8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/chain-unbalanced-parens.mjs#L51"><code>lib/rules/chain-unbalanced-parens.mjs</code></a></p>
       </article>
+      <article class="rule" id="contract-control-type" data-search="contract-control-type use the required ui5 control different control types can render the same inner html input. check the ui5 type. error">
+        <h3><a href="#contract-control-type">contract-control-type</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">Use the required UI5 control</p>
+        <p class="detail">Different control types can render the same inner HTML input. Check the UI5 type.</p>
+        <div class="ba" id="contract-control-type-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>page-&gt;tag( `DatePicker` ).</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>page-&gt;tag( `Input` ).</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/contract-control-type.mjs#L4"><code>lib/rules/contract-control-type.mjs</code></a></p>
+      </article>
+      <article class="rule" id="contract-missing-action" data-search="contract-missing-action implement the required event branch handle the named action on the server. dynamic dispatch needs manual verification. error">
+        <h3><a href="#contract-missing-action">contract-missing-action</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">Implement the required event branch</p>
+        <p class="detail">Handle the named action on the server. Dynamic dispatch needs manual verification.</p>
+        <div class="ba" id="contract-missing-action-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>WHEN `OLD`.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>WHEN `SAVE`.</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/contract-missing-action.mjs#L4"><code>lib/rules/contract-missing-action.mjs</code></a></p>
+      </article>
+      <article class="rule" id="contract-missing-control" data-search="contract-missing-control add the required local id the contract names an id absent from the reconstructed controls. check dynamic ids in the browser. error">
+        <h3><a href="#contract-missing-control">contract-missing-control</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">Add the required local ID</p>
+        <p class="detail">The contract names an ID absent from the reconstructed controls. Check dynamic IDs in the browser.</p>
+        <div class="ba" id="contract-missing-control-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>id = `demo`</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>id = `customer`</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/contract-missing-control.mjs#L4"><code>lib/rules/contract-missing-control.mjs</code></a></p>
+      </article>
+      <article class="rule" id="contract-missing-output" data-search="contract-missing-output expose the required output binding declare a public display field and bind the visible property to it. error">
+        <h3><a href="#contract-missing-output">contract-missing-output</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">Expose the required output binding</p>
+        <p class="detail">Declare a public display field and bind the visible property to it.</p>
+        <div class="ba" id="contract-missing-output-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>page-&gt;a( n = `text` v = `Area` ).</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>page-&gt;a( n = `text` v = client-&gt;_bind( caption ) ).</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/contract-missing-output.mjs#L4"><code>lib/rules/contract-missing-output.mjs</code></a></p>
+      </article>
       <article class="rule" id="crlf-line-ending" data-search="crlf-line-ending crlf line endings — abapgit writes lf only abapgit serializes every file with lf endings; a file committed with crlf comes back different on the next pull, for everyone. this is exactly what a .gitattributes used to normalize in abap2ui5 until it was deleted and a gate took over — and a consumer repository has neither. one finding per file, however many lines carry it: a file is crlf or it is not, and a finding per line would drown everything else the report has to say. warning">
         <h3><a href="#crlf-line-ending">crlf-line-ending</a>
           <span class="badge warning">warning</span>
@@ -623,6 +679,20 @@ client-&gt;view_display( view-&gt;stringify( ) ).</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2jZRhr5owFIb_ygmfMJk127IPmmjC1ZqRKBplS26ui1Qo2KS0pBTRu2y_fSmgV7wLG18o57zPew5w2pefliAptUbWa8j3quAUhZzkiBxIZn2wclmo0GSnC2e7hasGZnjueq7vrjxYf3tauFOYu56zgOkGOz5uYmgn4Jre4qlRVyEA1_PxZu5M8RZePxXsy57Fe5JlTXbm-A6EnFGhwX9eY9jgOfirN2mdQzuBvVnVGNqJnXho0V2uF3iJPd-5FV5i_-tq1ir5OyVMNHVT2p80Zcdwq3HtyFZS6h6MGzzke3M7MVruDwXjEVXjSUxCLdXFht49aDQGNAb9CeXUBgFjCL4zWgYgcrNOT2FQI-bq9SekEZ1TLvIATmadkwylHbKRcXmTFgyFUlHU7T0ymvdUF8Hbck4ustBdQHwHxF3C4kyye3Pz2CHX5MAfeq9DXa9LVNRGmNA0UUQzKVDJooTqvNPg8WOlqRSdRNEmCsFiRqMuIk-J0u_qZKiK__MVqwlt6GqNws4JOOr0-kuPWmejwaAsS1R-RlIlg4_D4XBwriQti2qOgzVJaHAbdzPprcxfiFAKTYUOTESTxIbgqdBaiipARWT_F-PTs3lEsLNAHynUHsBySKSgtUW9hfuTao9GLM84udhNj7lWTCQsNnu1aR97s_qAaB8s1q8ffwA" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/duplicate-aggregation.mjs#L21"><code>lib/rules/duplicate-aggregation.mjs</code></a></p>
+      </article>
+      <article class="rule" id="duplicate-cell-binding" data-search="duplicate-cell-binding check repeated table cells two text cells use the same path. verify that both columns are intentional. hint">
+        <h3><a href="#duplicate-cell-binding">duplicate-cell-binding</a>
+          <span class="badge hint">hint</span>
+        </h3>
+        <p class="summary">Check repeated table cells</p>
+        <p class="detail">Two text cells use the same path. Verify that both columns are intentional.</p>
+        <div class="ba" id="duplicate-cell-binding-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>Text {NAME}, Text {NAME}</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>Text {ID}, Text {NAME}</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/duplicate-cell-binding.mjs#L4"><code>lib/rules/duplicate-cell-binding.mjs</code></a></p>
       </article>
       <article class="rule" id="duplicate-id" data-search="duplicate-id the same id twice a duplicate-id error at runtime — ui5 ids are unique per view. error">
         <h3><a href="#duplicate-id">duplicate-id</a>
@@ -757,6 +827,20 @@ ENDTRY.</code></pre></figure>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRbr5pAEP4rE540qWvapg-aSEJ1zSFRNErbNLWRFRbcdNklyyLH07S_vVkuHvEklBeWme8yAzP8-G0JklJrar2E_KgKTlHISY7IiWTWOyuXhQpNdr5y9ntoMbDAS9dzfXfjwfbL55U7h6XrOSuY77Dj4yaGDgLa9B7PDboKAbiej3dLZ4738PKhYJ-OLD6SLGuyC8d3IOSMCg3-9y2GHV6Cv3mF1jl0ENhbVIWhgziIhxLd9XaF19jznZvxGvtPm0XH8m9KmGh8UzqyG9sZ3DzaigZKSj2EWUMP-dHcLoyWx1PBeETVzI5JqKW6DmB4TzQYQzQCI5tyOgABMwi-MloGIHJzTi9hUFPMNRzZpAE9p1zkAVzMOScZSntgU6PyCi0YCqWiqF97ajBvWX0M3oVzcpWF7iPEd4S4D1g8k-xe3Dz2wDU58Yfa61Bfu0RFXQoTmiaKaCYFKlmUUJ33Cjy-rDSVopdRdBmFYDGjUR8jT4nSb3wyVMX_22I1oQ27OqOwdwLOOm0_6VnrbDoel2WJyo9IqmT8fjKZjJ8rSEeimuNgSxIa3MbdTPrI1iRp5J_89aqd8HrM7rxDKTQVbZffKA9lSuFEwl9GEA4WKCoiqnIQUp-ZSGqPejFHdrV5EcszTq6DxjnXiomExWYDm6Kwt6jXvvu7sP78_Ac" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/html-content-not-markup.mjs#L26"><code>lib/rules/html-content-not-markup.mjs</code></a></p>
       </article>
+      <article class="rule" id="incomplete-undo" data-search="incomplete-undo check the restore operation and original position undo should restore the saved row once at its previous position. helper methods and other restore strategies need review. hint">
+        <h3><a href="#incomplete-undo">incomplete-undo</a>
+          <span class="badge hint">hint</span>
+        </h3>
+        <p class="summary">Check the restore operation and original position</p>
+        <p class="detail">Undo should restore the saved row once at its previous position. Helper methods and other restore strategies need review.</p>
+        <div class="ba" id="incomplete-undo-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>APPEND old TO rows.</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>INSERT old INTO rows INDEX saved_index.</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/incomplete-undo.mjs#L4"><code>lib/rules/incomplete-undo.mjs</code></a></p>
+      </article>
       <article class="rule" id="invalid-expression-binding" data-search="invalid-expression-binding unbalanced braces or parens in {= … } the expression binding cannot be parsed. ui5 reports a parse error and the attribute stays unbound. error">
         <h3><a href="#invalid-expression-binding">invalid-expression-binding</a>
           <span class="badge error">error</span>
@@ -828,6 +912,20 @@ ENDTRY.</code></pre></figure>
         </div>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/malformed-xml.mjs#L15"><code>lib/rules/malformed-xml.mjs</code></a></p>
       </article>
+      <article class="rule" id="missing-action-trigger" data-search="missing-action-trigger wire this event to the required control the trigger matches the visible text or local id. bind its event to the expected handler. error">
+        <h3><a href="#missing-action-trigger">missing-action-trigger</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">Wire this event to the required control</p>
+        <p class="detail">The trigger matches the visible text or local ID. Bind its event to the expected handler.</p>
+        <div class="ba" id="missing-action-trigger-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>page-&gt;tag( `Button` ).</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>page-&gt;tag( `Button` )-&gt;a( n = `press` v = client-&gt;_event( `SAVE` ) ).</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/missing-action-trigger.mjs#L4"><code>lib/rules/missing-action-trigger.mjs</code></a></p>
+      </article>
       <article class="rule" id="missing-builder-argument" data-search="missing-builder-argument supply the mandatory name parameter n on this builder call an empty argument list or a list of named values without n leaves the builder without an element or attribute name. a positional name is valid. error">
         <h3><a href="#missing-builder-argument">missing-builder-argument</a>
           <span class="badge error">error</span>
@@ -893,6 +991,20 @@ ENDCLASS.</code></pre></figure>
         </div>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/navigation-state-reset.mjs#L8"><code>lib/rules/navigation-state-reset.mjs</code></a></p>
       </article>
+      <article class="rule" id="non-interactive-click-target" data-search="non-interactive-click-target use a clickable target for the required action a text does not emit press. use a link or a button. warning">
+        <h3><a href="#non-interactive-click-target">non-interactive-click-target</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">Use a clickable target for the required action</p>
+        <p class="detail">A Text does not emit press. Use a Link or a Button.</p>
+        <div class="ba" id="non-interactive-click-target-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>cells-&gt;tag( `Text` ).</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>cells-&gt;tag( `Link` ).</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/non-interactive-click-target.mjs#L4"><code>lib/rules/non-interactive-click-target.mjs</code></a></p>
+      </article>
       <article class="rule" id="popup-state-not-cleared" data-search="popup-state-not-cleared check pending selection state when cancelling this popup a cancel branch that only destroys the popup can leave its pending key available to a later action. clear the key if no other code resets it. hint">
         <h3><a href="#popup-state-not-cleared">popup-state-not-cleared</a>
           <span class="badge hint">hint</span>
@@ -922,6 +1034,20 @@ ENDCLASS.</code></pre></figure>
 " to downgrade the gate itself instead: rules: { 'render-error': 'warning' }</code></pre></figure>
         </div>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/findings.mjs#L599"><code>lib/findings.mjs</code></a></p>
+      </article>
+      <article class="rule" id="scaffold-residue" data-search="scaffold-residue remove or confirm this demo value only literals explicitly excluded by the contract are flagged. warning">
+        <h3><a href="#scaffold-residue">scaffold-residue</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">Remove or confirm this demo value</p>
+        <p class="detail">Only literals explicitly excluded by the contract are flagged.</p>
+        <div class="ba" id="scaffold-residue-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>text = `Demo`</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>text = `Order`</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/scaffold-residue.mjs#L4"><code>lib/rules/scaffold-residue.mjs</code></a></p>
       </article>
       <article class="rule" id="second-root" data-search="second-root a second element beside the document root — the split chain after a standalone factory( ) the builder's chain is one statement. a view written as a statement per subtree keeps its cursor only when the variable holds the node the next statement builds into — data(view) = z2ui5_cl_ui5_view_builder=&gt;factory( )-&gt;ele( n = view ns = mvc … ). a standalone factory( ). leaves the variable holding the root, so the next view-&gt;tag( ) adds a sibling of the mvc:view instead of a child inside it, and the document ends up with two top-level elements. the render gate rejects that as native html content; the property gate now says why. reported on the second root, naming the first. a bare fragment of two controls is the same document and is reported too — a fragment with several roots needs a core:fragmentdefinition. error">
         <h3><a href="#second-root">second-root</a>
@@ -965,6 +1091,20 @@ view-&gt;tag( `Button` )-&gt;a( n = `text` v = `Go` ).</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#25ZRRr5owFMe_yglPmMyabdmDJpIwrRmJolHuTZa5QIWiTUpLShG9y_bZlyLcK96EfYDxQnvO_3fOaTmcH78sQTJqTayXmIeq5BTFnBSIHEhufbAKWarYeGdLd7eDVgNzvPB8L_DWPmyevi69GSw8313CbIvdADc2tBfQund4ZtS1CcDzA7xduDO8g5dPJfsSsjQked54527gQswZFRqC7xsMW7yAYP0mvfnQXmB_XheG9mIvHkr0VpslXmE_cF8Tr3DwbT3vpPyTESaavBkdOk3aKbzmaCuylZR6ANMGj3loXmdGq_BQMp5QNXVSEmuprjYM7kGjMaAJMHQopzYImEL0zGgVgSjMOjvH0Q0xz2DokEZ0ybgoIjibdUFylPXIJibKm7RkKJaKov7YE6N5T_URvCvn5CpL3Qekd0DaJywvJL8PbrY9ck0O_KH2m6nvuEQlXYQJTY-KaCYFqlhypLroDfB4WVkmRS9RdolSsJTRpI8oMqL0uzw5qu3_PGLdoQ1dr1Hc2wEnnbWf9KR1PhmNqqpC1Wck1XH0cTwejy61pBOi7uNoQ4406ra7klVh2v3ZXT5h0NfQGGywQdOL-bMiV0h9ogpyJZMy1hEM_htne1G36TJ06vGRsCLn5GqD2Q2dQismjiw1Y6QBsD-_za7uzLN-__wL" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/source-line-too-long.mjs#L65"><code>lib/rules/source-line-too-long.mjs</code></a></p>
+      </article>
+      <article class="rule" id="stale-calculated-display" data-search="stale-calculated-display bind the formatted result or rebuild the view a template evaluated when the view is created can retain the original value after an event. review explicit refresh paths. hint">
+        <h3><a href="#stale-calculated-display">stale-calculated-display</a>
+          <span class="badge hint">hint</span>
+        </h3>
+        <p class="summary">Bind the formatted result or rebuild the view</p>
+        <p class="detail">A template evaluated when the view is created can retain the original value after an event. Review explicit refresh paths.</p>
+        <div class="ba" id="stale-calculated-display-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>page-&gt;a( n = `text` v = |Area { area }| ).</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>page-&gt;a( n = `text` v = client-&gt;_bind( caption ) ).</code></pre></figure>
+        </div>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/stale-calculated-display.mjs#L4"><code>lib/rules/stale-calculated-display.mjs</code></a></p>
       </article>
       <article class="rule" id="trailing-whitespace" data-search="trailing-whitespace a line ending in blanks — stripped by the editor, diffs forever the abap editor strips a trailing blank when it saves, so a line that ends in one comes back different on the next pull. it is also the round-trip defect most likely to be written: reflowing a chain or a string template leaves blanks behind that no diff view shows. abaplint's whitespace_end owns this in repositories that enable it — and it is per repository and not everywhere, which is how seven app classes once shipped trailing blanks through four green ci workflows. warning">
         <h3><a href="#trailing-whitespace">trailing-whitespace</a>
@@ -4653,9 +4793,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    220 configurable rules, plus <code>render-error</code> — the render gate's
+    230 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “220 rules passed” while this page has 221 cards.
+    <code>--badge</code> says “230 rules passed” while this page has 231 cards.
   </footer>
 </div>
 <script>

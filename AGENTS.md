@@ -143,8 +143,8 @@ true` when it fixes, `message( finding )` and `check( context )`;
 plus one import line each in `lib/rules/index.mjs` and `lib/rules/cards.mjs`.
 The card is apart so that `./check` bundles none of its prose (#188).
 Severities, `describe( )`, `RULE_DOCS`, `FIXABLE`, `OPT_IN`, `SOURCE_RULES` and
-the rule page read them from there. The scope says where it runs. Three are
-**dispatched** - the rule is found in the registry, nothing else names it:
+the rule page read them from there. The scope says where it runs. Four are
+**dispatched** (including `contract` for explicit application contracts) - the rule is found in the registry, nothing else names it:
 `'class'` for every class (`context.model`, `lib/abap-model.mjs`: tokens,
 statements, sections, methods, attributes, `resolve( name, offset )` - rather
 than regular expressions of its own), `'app'` once per app class over the
