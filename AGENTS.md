@@ -39,6 +39,7 @@ table below says, not here.
 | `docs/agents/render-package.md` | `linter-render/`, a peer range, the `@openui5` pins |
 | `docs/agents/consumers.md` | changing a severity, a finding type, the reconstructor or an export — who depends on it, and the downstream contract |
 | `docs/agents/release.md` | versioning or publishing (procedure: `RELEASING.md`) |
+| `docs/agents/first-pass.md` | checking generated ABAP, verified edits, agent output and paired browser evaluations |
 | `docs/agents/experimental.md` | `experimental/` — the GitHub App spike and the evals |
 
 ## Build & verify
@@ -142,8 +143,8 @@ true` when it fixes, `message( finding )` and `check( context )`;
 plus one import line each in `lib/rules/index.mjs` and `lib/rules/cards.mjs`.
 The card is apart so that `./check` bundles none of its prose (#188).
 Severities, `describe( )`, `RULE_DOCS`, `FIXABLE`, `OPT_IN`, `SOURCE_RULES` and
-the rule page read them from there. The scope says where it runs. Three are
-**dispatched** - the rule is found in the registry, nothing else names it:
+the rule page read them from there. The scope says where it runs. Four are
+**dispatched** (including `contract` for explicit application contracts) - the rule is found in the registry, nothing else names it:
 `'class'` for every class (`context.model`, `lib/abap-model.mjs`: tokens,
 statements, sections, methods, attributes, `resolve( name, offset )` - rather
 than regular expressions of its own), `'app'` once per app class over the

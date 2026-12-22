@@ -404,12 +404,22 @@ section('rules page', async () => {
      * and one remedy (undeclared-namespace) fired the very rule it fixed.
      * UNWRAPPABLE names the cards the frame cannot carry, each with the
      * reason; a card that becomes wrappable has to leave the list. */
+    const contractOnly = 'requires an external application contract, exercised by test/review/contract.mjs';
     const UNWRAPPABLE = new Map([
+      ['contract-control-type', contractOnly],
+      ['contract-missing-action', contractOnly],
+      ['contract-missing-control', contractOnly],
+      ['contract-missing-output', contractOnly],
+      ['duplicate-cell-binding', contractOnly],
+      ['incomplete-undo', contractOnly],
+      ['missing-action-trigger', contractOnly],
+      ['non-interactive-click-target', contractOnly],
+      ['scaffold-residue', contractOnly],
+      ['stale-calculated-display', contractOnly],
       ['byte-order-mark', 'the frame joins lines into a class of its own: the BOM at offset 0 is gone'],
       ['crlf-line-ending', 'the frame splits on \\n and joins with \\n: a CR does not survive'],
       ['trailing-whitespace', 'the blanks the rule is about end a line the frame rewrites (the dot goes there)'],
       ['missing-final-newline', 'the frame always ends its class with a newline'],
-      ['source-line-too-long', 'the shortest triggering source is a 256-column line, which the card does not print'],
       ['malformed-xml', 'the builder serializes a tree, so no class can write a document that is not well-formed - the card is raw XML'],
       ['deprecated-after-target', 'it fires only under a deprecation horizon (deprecatedAt), which the frame\'s default config never sets - test/review/deprecation-horizon.mjs judges it'],
       ['abap2ui5-api-too-new', 'it fires only when the abap2UI5 release is configured (abap2ui5), which the frame\'s default config never sets - test/review/abap2ui5-release.mjs judges it'],

@@ -23,7 +23,8 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource }) 
     const src = fs.readFileSync(f('abaphygiene.clas.abap'), 'utf8');
     const plain = checkAbapSource(src, { render: false });
     assert(plain.timings === undefined, 'without timing there is nothing to carry');
-    const r = checkAbapSource(src, { render: false, timing: true });
+    const rules = Object.fromEntries(UNIT_RULES.filter(u => u.scope === 'class' && u.optIn).map(u => [u.id, true]));
+    const r = checkAbapSource(src, { render: false, timing: true, rules });
     const labels = Object.keys(r.timings);
     assert(labels.every((k) => /^(reconstruct|properties|portable|abap-model|rule:[a-z0-9-]+|pass:[a-z-]+( \(other\))?)$/.test(k)),
       `every label is one of the known kinds (${labels.filter((k) => !/^(reconstruct|properties|portable|abap-model|rule:|pass:)/.test(k)).join(', ') || 'all'})`);

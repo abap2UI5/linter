@@ -69,6 +69,7 @@ section('prose is not code', async () => {
       // A name that TRAVELS as data. The rule's subject is the string itself,
       // so there is nothing to distinguish a quoted example from the real
       // thing - the same design AGENTS states for the icon scan.
+      ['source-line-too-long', 'the 255-character import limit includes literal content'],
       ['unknown-icon', 'an icon name is data (a status column, a constant)'],
       ['icon-too-new', 'same scan'],
       ['icon-removed', 'same scan'],
@@ -102,6 +103,12 @@ section('prose is not code', async () => {
       // whatever the frame reports on its own is not the literal's doing
       const frame = new Set(judge(beside('')).map((f) => f.type));
       assert(frame.size === 0, `the frame this asks in is clean (${[...frame].join(', ')})`);
+
+      // A quoted over-length example still exceeds the physical limit.
+      // Its apparent row boundaries are prose and must never become edits.
+      const quotedRows = beside(RULE_DOCS['source-line-too-long'].example);
+      const width = judge(quotedRows).filter(f => f.type === 'source-line-too-long');
+      assert(width.length === 1 && !width[0].fixes, 'an overlong literal is diagnosed without splitting its text');
 
       let judged = 0;
       const loud = [];

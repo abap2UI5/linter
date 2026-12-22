@@ -84,4 +84,6 @@ const seconds = ((Date.now() - started) / 1000).toFixed(0);
 console.log(`\n# ── all ${jobs} shards ${'─'.repeat(50)}`);
 for (const f of failures) console.log(`not ok - ${f}`);
 console.log(`# tests ${total.tests}\n# pass ${total.pass}\n# fail ${total.fail + failures.length}\n# skipped ${total.skipped}\n# wall ${seconds}s on ${jobs} shards${filtered ? ' (filtered: suite-wide gates skipped)' : ''}`);
-process.exit(total.fail || failures.length || shards.some((s) => s.code !== 0) ? 1 : 0);
+// CI reads a pipe. Drain the buffered shard output, including late failures,
+// before Node exits. An immediate exit can truncate the log mid-assertion.
+process.exitCode = total.fail || failures.length || shards.some((s) => s.code !== 0) ? 1 : 0;

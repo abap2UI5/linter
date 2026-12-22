@@ -152,7 +152,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 210 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 230 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -186,6 +186,10 @@
         "aggregation-too-new": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'aggregation-too-new' — default severity: error"
+        },
+        "ambiguous-row-delete": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'ambiguous-row-delete' — default severity: hint"
         },
         "app-constructor-mandatory-parameter": {
           "$ref": "#/definitions/rule",
@@ -311,6 +315,22 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'commercial-ui5-host' — default severity: warning"
         },
+        "contract-control-type": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-control-type' — default severity: error"
+        },
+        "contract-missing-action": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-missing-action' — default severity: error"
+        },
+        "contract-missing-control": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-missing-control' — default severity: error"
+        },
+        "contract-missing-output": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'contract-missing-output' — default severity: error"
+        },
         "control-call-arg-count": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'control-call-arg-count' — default severity: warning"
@@ -391,6 +411,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'duplicate-aggregation' — default severity: error"
         },
+        "duplicate-cell-binding": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'duplicate-cell-binding' — default severity: hint"
+        },
         "duplicate-for-iterator": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'duplicate-for-iterator' — default severity: warning"
@@ -410,6 +434,10 @@
         "editable-control-without-binding": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'editable-control-without-binding' — default severity: hint"
+        },
+        "embedded-filename": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'embedded-filename' — default severity: error"
         },
         "empty-catch-block": {
           "$ref": "#/definitions/rule",
@@ -519,6 +547,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'filter-groups-not-arrays' — default severity: error"
         },
+        "foreign-source": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'foreign-source' — default severity: error"
+        },
         "framework-table-access": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'framework-table-access' — default severity: warning"
@@ -571,6 +603,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'icon-too-new' — default severity: warning"
         },
+        "incomplete-undo": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'incomplete-undo' — default severity: hint"
+        },
         "insecure-asset-url": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'insecure-asset-url' — default severity: error"
@@ -606,6 +642,10 @@
         "invalid-id": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'invalid-id' — default severity: error"
+        },
+        "invalid-inline-declaration": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'invalid-inline-declaration' — default severity: error"
         },
         "invalid-keyboard-shortcut": {
           "$ref": "#/definitions/rule",
@@ -667,6 +707,14 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'missing-accessibility' — default severity: hint"
         },
+        "missing-action-trigger": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'missing-action-trigger' — default severity: error"
+        },
+        "missing-builder-argument": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'missing-builder-argument' — default severity: error"
+        },
         "missing-final-newline": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'missing-final-newline' — default severity: warning"
@@ -682,6 +730,10 @@
         "missing-view-display-on-navigated": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'missing-view-display-on-navigated' — default severity: error"
+        },
+        "multiple-global-classes": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'multiple-global-classes' — default severity: error"
         },
         "namespaced-row-binding": {
           "$ref": "#/definitions/rule",
@@ -699,9 +751,17 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'navigation-lost-on-rebuild' — default severity: hint"
         },
+        "navigation-state-reset": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'navigation-state-reset' — default severity: hint"
+        },
         "nest-view-without-destroy": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'nest-view-without-destroy' — default severity: warning"
+        },
+        "non-interactive-click-target": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'non-interactive-click-target' — default severity: warning"
         },
         "non-released-api": {
           "$ref": "#/definitions/rule",
@@ -754,6 +814,10 @@
         "popup-display-xml": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'popup-display-xml' — default severity: error"
+        },
+        "popup-state-not-cleared": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'popup-state-not-cleared' — default severity: hint"
         },
         "popup-without-close-wire": {
           "$ref": "#/definitions/rule",
@@ -815,6 +879,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'sapui5-only-control' — default severity: error"
         },
+        "scaffold-residue": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'scaffold-residue' — default severity: warning"
+        },
         "second-root": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'second-root' — default severity: error"
@@ -842,6 +910,10 @@
         "source-line-too-long": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'source-line-too-long' — default severity: error"
+        },
+        "stale-calculated-display": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'stale-calculated-display' — default severity: hint"
         },
         "start-param-by-hand": {
           "$ref": "#/definitions/rule",
@@ -874,6 +946,10 @@
         "trailing-whitespace": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'trailing-whitespace' — default severity: warning"
+        },
+        "transpiler-identifier-case": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'transpiler-identifier-case' — default severity: hint"
         },
         "ui5-internal-access": {
           "$ref": "#/definitions/rule",
@@ -970,6 +1046,10 @@
         "unresolved-attribute-value": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unresolved-attribute-value' — default severity: hint"
+        },
+        "unstable-row-action": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'unstable-row-action' — default severity: hint"
         },
         "unused-directive": {
           "$ref": "#/definitions/rule",

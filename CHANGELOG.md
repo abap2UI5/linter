@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
+
+- Guard namespace and duplicate attribute fixes in apps with several roots
+  or standalone calls. Wrap long ABAP lines at statement and row boundaries
+  when every part fits.
+- Add ten opt-in checks for generated apps, grouped agent output,
+  a finding budget and machine-readable rule explanations.
+- Add `--fix-safe` and `--fix --verify`. Both check staged edits before
+  writing and use the optional `@abaplint/core` parser for changed ABAP.
+  The paired evaluation runner compares saved submissions on copies.
+
 ## 0.14.0 - 2026-12-20
 
 ### Read before upgrading

@@ -20,6 +20,7 @@
  * tests. Everything else those modules export is re-exported untouched.
  */
 import fs from 'node:fs';
+import { checkContract as compareContract } from '../lib/cli/contract.mjs';
 import * as index from '../lib/index.mjs';
 import * as abapRules from '../lib/abap-rules.mjs';
 
@@ -44,6 +45,12 @@ const note = (findings) => {
     const message = finding.message ?? '';
     if (message.length > (longestMessage.get(finding.type)?.length ?? -1)) longestMessage.set(finding.type, message);
   }
+};
+
+export const checkContract = (...args) => {
+  const result = compareContract(...args);
+  note(result.findings.map(f => ({ type: f.rule, message: f.problem })));
+  return result;
 };
 
 export const checkAbapRules = (...args) => {
