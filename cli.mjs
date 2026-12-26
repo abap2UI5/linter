@@ -1076,7 +1076,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
       if (!settled) die('verification rejected a non-converging fix batch');
       const { verifyBatch } = await import('./lib/cli/verify.mjs').catch(error => {
         if (error.code === 'ERR_MODULE_NOT_FOUND' && error.message.includes('@abaplint/core')) {
-          die('install the optional parser for verified fixes: npm i -D @abaplint/core@^2.120.149');
+          die('install the optional parser for verified fixes: npm i -D @abaplint/core@^2.120.154');
         }
         throw error;
       });

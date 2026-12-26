@@ -6,7 +6,7 @@ The CLI reads the standard project configuration. Explicit rule settings,
 including exclusions, take precedence over the agent profile.
 
 ```sh
-npm install --save-dev @abap2ui5/linter @abaplint/core@^2.120.149
+npm install --save-dev @abap2ui5/linter @abaplint/core@^2.120.154
 npx abap2ui5lint src --profile agent --format agent --max-findings 10 --no-render
 npx abap2ui5lint --explain-json embedded-filename invalid-inline-declaration
 npx abap2ui5lint src --profile agent --fix-safe --fix-dry-run --no-render
