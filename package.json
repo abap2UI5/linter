@@ -150,9 +150,9 @@
     "linter-render"
   ],
   "devDependencies": {
-    "@types/node": "^22.20.5",
-    "typescript": "^7.0.2",
-    "@abaplint/core": "2.120.149"
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2",
+    "@abaplint/core": "2.120.154"
   },
   "peerDependencies": {
     "@abap2ui5/linter-render": ">=0.8.0 <0.15.0",
