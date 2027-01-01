@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `invalid-aggregation-child` judges ten more controls. The harvest flagged
+  every class that overrides `addAggregation( )` as widening its
+  aggregations, and such an owner was not judged - but ten of the sixteen
+  overrides in OpenUI5 only do their bookkeeping and pass the call on, so
+  UI5 refuses a wrong child there like anywhere else: `sap.m.Select`,
+  `sap.ui.table.Table` (with `TreeTable`, `AnalyticalTable`), `Popover`,
+  `TabContainer`, `TabStrip`, `ViewSettingsDialog`, `ViewSettingsFilterItem`,
+  `UploadSet`, `XMLComposite`, `WebComponent`. A `sap.m.Column` in a
+  `sap.ui.table.Table` and a `StandardListItem` in a `Select` were reported
+  by the render gate alone. The flag stays for an override that decides
+  (`ObjectPageSubSection`, `HeaderContainer`, `SplitContainer`, the semantic
+  controls). Held against the runtime on 142 generated views; `data/
+  properties.json` changes in that flag only.
 - New rule `non-table-bound-to-aggregation` (error): `items =
   client->_bind( name )` with `name TYPE string`, or an aggregation bound to
   the structure rather than the table in it. The view loads and nothing is

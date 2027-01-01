@@ -166,11 +166,13 @@ export default async function ({ section, assert, f, tempDir, checkAbapSource, c
     const button = only(checkAbapSource(cls(`        )->ele( \`Table\` )->ele( \`columns\` )->tag( \`Button\` ).`), o), 'invalid-aggregation-child');
     assert(button.length === 1 && button[0].expected === 'sap.m.Column' && button[0].parentControl === 'sap.m.Table',
       `a Button in sap.m.Table columns is still reported (got ${button.map((x) => `${x.control} in ${x.parentControl}`).join(',') || 'nothing'})`);
-    // the flag is read along the chain: sap.ui.table.Table writes the override, a TreeTable inherits it
-    assert(real['sap.ui.table.Table'].widensAggregation === true && !real['sap.ui.table.TreeTable'].widensAggregation
-      && real['sap.ui.table.TreeTable'].parent === 'sap.ui.table.Table', 'premise: the flag sits on Table, not on its subclass TreeTable');
-    const tree = checkXmlSource(xmlView('  <table:TreeTable>\n    <table:columns>\n      <Button text="x"/>\n    </table:columns>\n  </table:TreeTable>'), o);
-    assert(!only(tree, 'invalid-aggregation-child').length, 'a subclass of a widening control inherits the override');
+    /* the flag is read along the chain: a subclass inherits the override.
+     * (sap.ui.table.Table was the example here until its override turned out
+     * to hand every call on - see test/review/add-aggregation-override.mjs.) */
+    const inherited = { ...o, snapshot: syntheticSnapshot((c) => { c['sap.m.ListBase'].widensAggregation = true; }) };
+    assert(real['sap.m.Table'].parent === 'sap.m.ListBase'
+      && !only(checkAbapSource(cls(`        )->ele( \`Table\` )->ele( \`columns\` )->tag( \`Button\` ).`), inherited), 'invalid-aggregation-child').length,
+    'a subclass of a widening control inherits the override');
     // the flag, not the control, decides
     const widened = { ...o, snapshot: syntheticSnapshot((c) => { c['sap.m.Table'].widensAggregation = true; }) };
     assert(!only(checkAbapSource(cls(`        )->ele( \`Table\` )->ele( \`columns\` )->tag( \`Button\` ).`), widened), 'invalid-aggregation-child').length,
