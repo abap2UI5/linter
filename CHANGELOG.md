@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- A declaration that borrows its type is read: `DATA ms_row LIKE LINE OF
+  mt_rows`, `TYPE LINE OF ty_rows`, `LIKE ms_screen-title`, `LIKE
+  [STANDARD|SORTED|HASHED] TABLE OF ms_row`. Each was a bound variable "with
+  no DATA declaration", mocked as a string - so a work area declared the
+  ordinary way had every field bound to an Input reported as
+  `unknown-binding-path` on code that is right, and a table declared `LIKE
+  TABLE OF` had no rows a template could be judged against. The lender is
+  followed now; a field the borrowed type does not have is reported, and a
+  lender the source does not show leaves a declared variable of unknown
+  shape, with no path below it judged.
 - A binding UI5 cannot parse is reported without a browser. The property
   gate now follows UI5's own binding parser (`lib/binding-syntax.mjs`:
   `BindingParser.complexParser`, `ExpressionParser`, `JSTokenizer.parseJS`),
