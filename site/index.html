@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">99 error</span>
-      <span class="badge warning">85 warning</span>
+      <span class="badge warning">86 warning</span>
       <span class="badge hint">49 hint</span>
       <span class="badge fix">82 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 232 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 233 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -4645,6 +4645,21 @@ view-&gt;tag( `Input` )-&gt;a( n = `placeholder` v = `type here` )-&gt;a( n = `v
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRdi9pAFIb_yiFXCnWkLb1QUEh1pAGNsqaFUksyJhN3YD7CZGJ0l_a3l8mHa1xIc5PJnPc575nknPx6dSQR1Jk6LzEPdcEpijnJETmSzPng5KrQsY0u1u5-D60Glnjl-V7gbX3Yff-69haw8nx3DYsn7Aa42UMHCW14jxdWXW0BeH6An1buAu_h5VPBvoQsDUmWNdGlG7gQc0algeDnDsMTXkGwfZPWMXSQ2F9WhaGDPMiHEr3Nbo032A_cm_EGB9-2y47lX0GYbHwFHc0b2xncPNqKBlopM4RZg8c8tLczo2V4LBhPqJ7NUxIbpa8DGN6DVmNBm2A0p5wOQMIMoh-MlhHI3K7FOY5qxF7D0Zw0oovgMo_gbNc5yZDokU1tljdpwVCsNEX9uadW857qI3hXzslVFaYPSO-AtE9YXEh2n9w-9sgNOfKH2uutvuMSnXQRJg09aWKYkqhkyYmavDfB48sSQsleougShWQpo0kfkQuizTufDFX7_z1i1aENXa1R3NsBz0a0n_TZmGw6HpdlicrPSOnT-ONkMhlfKkknRdXH0Y6caHRrd9vpbSSov82dGTNUNK1cT9doHh6ZTAZgQq3KHIYwRHBwQCqIFS-EzKegqUyozoGKzFxrlxauZi9hecbJddB450YzeWKpncGmLOwv68Hv_jCcP7__AQ" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/missing-required-aggregation.mjs#L21"><code>lib/rules/missing-required-aggregation.mjs</code></a></p>
       </article>
+      <article class="rule" id="misspelt-spacing-class" data-search="misspelt-spacing-class a ui5 margin or padding class with a typo a class token that is not one of ui5's margin and padding utilities but is one of them up to letter case or a typo: sapuismalmargin, sapuicontentpading, sapuitinymargin - or is named the way they are and does not exist (sapuismallmarginleft: the sides are begin and end). css has no unknown class - the control renders, just without the spacing, and nothing is logged. ui5's other class families are known by prefix only, which is why the token passed as ui5's own; the spacing utilities are a closed set (52 selectors in the openui5 stylesheets plus the sapuiresponsivepadding--&lt;area&gt; tokens), so a near miss can be told. a class that is neither a spacing class nor close to one is not judged here (undefined-css-class asks whether anything defines it), and neither is one the document's own &lt;style&gt; block defines. warning">
+        <h3><a href="#misspelt-spacing-class">misspelt-spacing-class</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">a UI5 margin or padding class with a typo</p>
+        <p class="detail">A <code>class</code> token that is not one of UI5's margin and padding utilities but is one of them up to letter case or a typo: <code>sapUiSmalMargin</code>, <code>sapUiContentPading</code>, <code>sapuitinymargin</code> - or is named the way they are and does not exist (<code>sapUiSmallMarginLeft</code>: the sides are <code>Begin</code> and <code>End</code>). CSS has no unknown class - the control renders, just without the spacing, and nothing is logged. UI5's other class families are known by prefix only, which is why the token passed as UI5's own; the spacing utilities are a closed set (52 selectors in the OpenUI5 stylesheets plus the <code>sapUiResponsivePadding--&lt;area&gt;</code> tokens), so a near miss can be told. A class that is neither a spacing class nor close to one is not judged here (<code>undefined-css-class</code> asks whether anything defines it), and neither is one the document's own <code>&lt;style&gt;</code> block defines.</p>
+        <div class="ba" id="misspelt-spacing-class-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>view-&gt;ele( `VBox` )-&gt;a( n = `class` v = `sapUiSmalMargin` )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>view-&gt;ele( `VBox` )-&gt;a( n = `class` v = `sapUiSmallMargin` )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRfi-IwEP8qQ58UzsjecQ8KCl2NXEGraHfhOBcba9oNJGlJU6t73H32I7VV60KuL01mfn8m7Ux-_XYkEdQZOh8R36mCUxRxkiOyJ5nzxcnTQkUmO5m7mw00GJjimed7gbf0YfXyPPcmMPN8dw6TNXYDXMfQVkKT3uCJQVchAM8P8HrmTvAGPr4W7PuOxTuSZXV26gYuRJxRqSH4ucKwxjMIljfoJYe2EvvTqjC0lVv5UKK3WM3xAvuBezVe4ODHctqy_CsIk7WvoL1xbTuCq0dTUUelqe7CqKZHfGdeR0bL3b5g_EDVaByTSKfq3IHuPdFgDNEI9MaU0w5IGEH4ymgZgszNWhyj8EIxT7c3JjXoJLjMQziadU4yJCywoVG5QQuGolRRZNceGsxnlo3B23BOzmmhbYT4jhDbgMWJZPfiZmuBa7LnD7VfQrbjEnVoU5jUNFFEs1Sikh0SqnOrwOPHEiKVVkbRZhSSxYwebIxcEKU_-WSoiv_3iFWH1uxqjSJrB7xr0fzSd62zYb9fliUqv6FUJf2nwWDQP1WQlkTVx-GKJDS8trvp9Cbz-pyewnsvc6_cdfIL2wjCF0QlTN4ULmPXG1dzdWB5xsm5U-vmWjGZsNjMV03A_vQy1O3LwPnz9g8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/misspelt-spacing-class.mjs#L24"><code>lib/rules/misspelt-spacing-class.mjs</code></a></p>
+      </article>
       <article class="rule" id="non-table-bound-to-aggregation" data-search="non-table-bound-to-aggregation a single value or a flat structure bound to an aggregation a list binding needs a table. bound to a number or a flag, the aggregation stays empty; bound to a string, ui5 creates one child per character, and bound to a structure one child per field — each of them without data, since the template's paths resolve against a single value. nothing throws and nothing is logged. the mirror of collection-bound-to-property, and as careful: judged only when the declaration says so — a field declared with a built-in type, or a structure whose every field is one. a structure with a table or a structure in it (the root of a tree binding, a map of rows), a type the sources do not show, an undeclared variable and a named model are not judged. only an aggregation that takes many children is a list binding; a tooltip="{name}" is a property binding. error">
         <h3><a href="#non-table-bound-to-aggregation">non-table-bound-to-aggregation</a>
           <span class="badge error">error</span>
@@ -4748,7 +4763,7 @@ view-&gt;tag( `DatePicker` )-&gt;a( n = `valueFormat` v = `yyyyMMdd`
             <pre><code>view-&gt;tag( n = `HTML` ns = `core` )-&gt;a( n = `content` v = `&lt;style&gt;.demoBox \{ padding: 1rem \}&lt;/style&gt;` )-&gt;tag( `Panel` )-&gt;a( n = `class` v = `sapUiSmallMargin demoBox` )</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRtq9owFP4rh35SmJFt7IMyC70aWUGrXHsHYw4b27QG8lLS1Ood228fqdVrvdD1S5NznpeT9uT8_O1IIqgzdl5jvtMlpyjmpEBkT3Lng1OoUsc2O114mw1cMTDDcz_wQ38VwPrlaeFPYe4H3gKmz9gLcRNDWwnX9AZPLboOAfhBiJ_n3hRv4PVTyb7sWLojed5kZ17oQcwZlQbCH2sMz3gO4eoNesmhrcTBrC4MbeVWPpToL9cLvMRB6N2Mlzj8tpq1LP8KwmTjK-jAbWwncPO4VtTTSpk-TBp6zHf2dWS02u1LxhOqJ25KYqP0uQf9e6LFWKIVGLiU0x5ImED0ndEqAlnYtTjG0YVin_7AJQ3oJLgsIjjadUFyJDpgY6vyBi0ZipWmqFt7bDHvWV0M3oZzclal6SKkd4S0C1ieSH4vbrcdcEP2_KH2S6jruEQnbQqThmaaGKYkqliSUVN0Cjx-LCGU7GSUbUYpWcpo0sUoBNHmnU-O6vh_j1h3aMOu1yju7ICDEddfejAmHw-HVVWh6jNSOht-HI1Gw1MNaUnUfRytSUajW7vbTh-4hmR1RlIe3ZvZwXLXyi9sIwjnS6IzJiGhQj2pk9WCrQNSwdfCnDl1gUkwB1prQ0JTJmkBqIFfbC93deDWlzFhRc7JudcUUxjNZMZSeymbOnEwu0yC9gRx_vz6Bw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
-        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/undefined-css-class.mjs#L24"><code>lib/rules/undefined-css-class.mjs</code></a></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/undefined-css-class.mjs#L26"><code>lib/rules/undefined-css-class.mjs</code></a></p>
       </article>
       <article class="rule" id="validating-setter-out-of-range" data-search="validating-setter-out-of-range a property whose setter refuses low values, bound to a field that arrives as 0 the declared type is not the whole domain. ui5 lets a control write its own setxxx, and a few of them refuse a value the type allows — sap.ui.unified.recurringcalendarappointment declares recurrencepattern as int and throws for anything below 1. an unfilled abap type i serializes as exactly that 0, and managedobject.updateproperty rethrows anything that is not a formatexception, so the whole render dies rather than this one property being dropped. reported by a user on ui5 1.150. what keeps the rule quiet is that the snapshot carries the setter's lower bound rather than the bare fact that it throws: 23 properties throw somewhere in their setter, and for most of them the initial 0 is perfectly legal (monthpicker.month 0 is january, timesrow.intervalminutes guards &gt;= 720). only a guard of the shape if (v &lt; n) throw is harvested — exactly what makes an unfilled abap field illegal — which is two properties in the whole snapshot. a field the seed fills with an accepted number is never reported, and an opaque row resolves to nothing at all. error">
         <h3><a href="#validating-setter-out-of-range">validating-setter-out-of-range</a>
@@ -4829,9 +4844,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    232 configurable rules, plus <code>render-error</code> — the render gate's
+    233 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “232 rules passed” while this page has 233 cards.
+    <code>--badge</code> says “233 rules passed” while this page has 234 cards.
   </footer>
 </div>
 <script>

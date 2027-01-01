@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- New rule `misspelt-spacing-class` (warning): a `class` token that is no UI5
+  margin or padding class but one of them up to a typo or letter case -
+  `sapUiSmalMargin`, `sapUiContentPading`, `sapuitinymargin` - or named the
+  way they are and not there (`sapUiSmallMarginLeft`). The control renders
+  without the spacing and nothing is logged; `undefined-css-class` did not
+  report it, because UI5's class families are known by prefix and the token
+  starts with `sapUi`. The spacing utilities are a closed set, harvested from
+  the OpenUI5 stylesheets (58 classes, `lib/css-classes.mjs`); a test repeats
+  the harvest. samples-controls names them some 2,400 times: no finding.
 - `invalid-aggregation-child` judges ten more controls. The harvest flagged
   every class that overrides `addAggregation( )` as widening its
   aggregations, and such an owner was not judged - but ten of the sixteen

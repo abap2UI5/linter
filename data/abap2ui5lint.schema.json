@@ -152,7 +152,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 232 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 233 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -734,6 +734,10 @@
         "missing-view-display-on-navigated": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'missing-view-display-on-navigated' — default severity: error"
+        },
+        "misspelt-spacing-class": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'misspelt-spacing-class' — default severity: warning"
         },
         "multiple-global-classes": {
           "$ref": "#/definitions/rule",
