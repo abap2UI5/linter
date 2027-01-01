@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New rule `non-table-bound-to-aggregation` (error): `items =
+  client->_bind( name )` with `name TYPE string`, or an aggregation bound to
+  the structure rather than the table in it. The view loads and nothing is
+  logged; the list is empty - for a string UI5 makes one empty child per
+  character, for a structure one per field. The mirror of
+  `collection-bound-to-property`, judged on the declaration: a field declared
+  with a built-in type, or a structure whose every field is one. A structure
+  with a table in it, a type the sources do not show, a `json = abap_true`
+  bind and a named model are not judged. `DATA … TYPE RANGE OF` is read as a
+  table on the way (it was "no DATA declaration").
 - A declaration that borrows its type is read: `DATA ms_row LIKE LINE OF
   mt_rows`, `TYPE LINE OF ty_rows`, `LIKE ms_screen-title`, `LIKE
   [STANDARD|SORTED|HASHED] TABLE OF ms_row`. Each was a bound variable "with

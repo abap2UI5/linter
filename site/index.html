@@ -141,7 +141,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <p class="lede">Every rule the <a href="https://github.com/abap2UI5/linter">abap2UI5 view linter</a> can report — the id it prints,
       what it means, and what to do about it.</p>
     <div class="counts">
-      <span class="badge error">98 error</span>
+      <span class="badge error">99 error</span>
       <span class="badge warning">85 warning</span>
       <span class="badge hint">49 hint</span>
       <span class="badge fix">82 autofixable</span>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 231 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 232 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -4645,6 +4645,27 @@ view-&gt;tag( `Input` )-&gt;a( n = `placeholder` v = `type here` )-&gt;a( n = `v
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRdi9pAFIb_yiFXCnWkLb1QUEh1pAGNsqaFUksyJhN3YD7CZGJ0l_a3l8mHa1xIc5PJnPc575nknPx6dSQR1Jk6LzEPdcEpijnJETmSzPng5KrQsY0u1u5-D60Glnjl-V7gbX3Yff-69haw8nx3DYsn7Aa42UMHCW14jxdWXW0BeH6An1buAu_h5VPBvoQsDUmWNdGlG7gQc0algeDnDsMTXkGwfZPWMXSQ2F9WhaGDPMiHEr3Nbo032A_cm_EGB9-2y47lX0GYbHwFHc0b2xncPNqKBlopM4RZg8c8tLczo2V4LBhPqJ7NUxIbpa8DGN6DVmNBm2A0p5wOQMIMoh-MlhHI3K7FOY5qxF7D0Zw0oovgMo_gbNc5yZDokU1tljdpwVCsNEX9uadW857qI3hXzslVFaYPSO-AtE9YXEh2n9w-9sgNOfKH2uutvuMSnXQRJg09aWKYkqhkyYmavDfB48sSQsleougShWQpo0kfkQuizTufDFX7_z1i1aENXa1R3NsBz0a0n_TZmGw6HpdlicrPSOnT-ONkMhlfKkknRdXH0Y6caHRrd9vpbSSov82dGTNUNK1cT9doHh6ZTAZgQq3KHIYwRHBwQCqIFS-EzKegqUyozoGKzFxrlxauZi9hecbJddB450YzeWKpncGmLOwv68Hv_jCcP7__AQ" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/missing-required-aggregation.mjs#L21"><code>lib/rules/missing-required-aggregation.mjs</code></a></p>
       </article>
+      <article class="rule" id="non-table-bound-to-aggregation" data-search="non-table-bound-to-aggregation a single value or a flat structure bound to an aggregation a list binding needs a table. bound to a number or a flag, the aggregation stays empty; bound to a string, ui5 creates one child per character, and bound to a structure one child per field — each of them without data, since the template's paths resolve against a single value. nothing throws and nothing is logged. the mirror of collection-bound-to-property, and as careful: judged only when the declaration says so — a field declared with a built-in type, or a structure whose every field is one. a structure with a table or a structure in it (the root of a tree binding, a map of rows), a type the sources do not show, an undeclared variable and a named model are not judged. only an aggregation that takes many children is a list binding; a tooltip="{name}" is a property binding. error">
+        <h3><a href="#non-table-bound-to-aggregation">non-table-bound-to-aggregation</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">a single value or a flat structure bound to an aggregation</p>
+        <p class="detail">A list binding needs a table. Bound to a number or a flag, the aggregation stays empty; bound to a string, UI5 creates one child per CHARACTER, and bound to a structure one child per FIELD — each of them without data, since the template's paths resolve against a single value. Nothing throws and nothing is logged. The mirror of <code>collection-bound-to-property</code>, and as careful: judged only when the declaration says so — a field declared with a built-in type, or a structure whose every field is one. A structure with a table or a structure in it (the root of a tree binding, a map of rows), a type the sources do not show, an undeclared variable and a named model are not judged. Only an aggregation that takes many children is a list binding; a <code>tooltip="{NAME}"</code> is a property binding.</p>
+        <div class="ba" id="non-table-bound-to-aggregation-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>DATA name   TYPE string.
+DATA t_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.
+…
+view-&gt;ele( `List` )-&gt;a( n = `items` v = client-&gt;_bind( name ) )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>DATA name   TYPE string.
+DATA t_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.
+…
+view-&gt;ele( `List` )-&gt;a( n = `items` v = client-&gt;_bind( t_rows ) )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRtr5owFP4rJ3zSZNZsyz5ooglXai4ZotFui5kLVCjeJlBIKXK9y_bblwJ6QRPGF8p5XsoD5_Tnb0PQhBlT4y2IPVnEDAUxzRE90sz4YORpIQONLhxzt4MrByy8tF2b2GsXNt-eHHsBS9s1HVhssUlwU0MHAVd4hxeaXZUAbJfg7dJc4B28fSr4F49HHs2yBrVMYkIQcyYUkP0GwxYvgazfqTXWZusMADU7V5KLUxtVnkzLvEZ3xHQtc2sBMZ8cDOslqIuG4YdNngGvNmQPX_EeHQR2rSo1OoiDuMtvrzYOXmGXmLdUK0ye11Ynz9-EctG8SMJG8ybTDB4CDGSaqiHMGnkQe_p25qz0jgWPQyZn84gGKpWXAQzbQs3RQm0wmrOYDUDADPzvnJU-iFyvk3Pg1xJ9DUdz2pBek1jkPpz1OqcZSnpoU-3yTi04ClLJUL_3VHMeVX2KuEuP6SUtVJ8gagmiPmLxSrO2uX7soSt6jO_evS71xaUy7Eq4UOwkqeKpQCUPT0zlvQb3HytJUtGrKLqKQvCIs7BPkSdUqod9MlTV_xux6tBGXa1R0NsBLyq5_tIXpbLpeFyWJSo_o1Sexh8nk8n4taJ0LKo-9jf0xPxbu-tOvyIOz5Xf3osrljSdXA_XaO4duQgH9dEwvLlc0Wq2Qp5nMb0MGu_65OCRnrFGgF2rHuzugWD8-fUP" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/non-table-bound-to-aggregation.mjs#L54"><code>lib/rules/non-table-bound-to-aggregation.mjs</code></a></p>
+      </article>
       <article class="rule" id="picker-value-without-format" data-search="picker-value-without-format a date/time picker binding value with neither a binding type nor a valueformat a picker parses and formats its value with valueformat, and when neither that nor a binding type says otherwise it falls back to the browser locale for the string it writes back. client-&gt;_bind( ) is two-way and the write-back is a bare abap assignment, so the locale string lands in the field. measured on openui5 (en-us, seeded "2018-07-09t09:00:00"): a sap.m.datetimepicker still reads the iso string — dateformat falls back to iso — but writes back "jul 12, 2018, 2:30:00 pm"; a sap.m.datepicker does not read it at all (datevalue stays null, the raw text is shown) and writes back "7/12/18". nothing raises, and en-us hides most of it — in de-de the field comes back as "04.03.2025, 10:15:00", which new date( ) parses month-first, so an appointment picked for 4 march is drawn on 3 april. declare valueformat with the pattern the abap field carries (yyyy-mm-dd't'hh:mm:ss), or bind with a sap.ui.model.type.date/datetime and its formatoptions.source — a typed binding owns the pattern and is never reported. the picker family is read off the metadata (a control declaring both value and valueformat), and the rule needs the abap class: it only fires where the class also writes the field, because a field only the picker ever writes is self-consistent whatever the locale does, and one the class writes as digit-free text (n/a) is not a date at all. warning">
         <h3><a href="#picker-value-without-format">picker-value-without-format</a>
           <span class="badge warning">warning</span>
@@ -4808,9 +4829,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    231 configurable rules, plus <code>render-error</code> — the render gate's
+    232 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “231 rules passed” while this page has 232 cards.
+    <code>--badge</code> says “232 rules passed” while this page has 233 cards.
   </footer>
 </div>
 <script>
