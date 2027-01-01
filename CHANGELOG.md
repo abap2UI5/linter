@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- `unknown-control` tells a wrong namespace from a typo. A name another
+  library spells exactly (`tag( \`ObjectPageLayout\` )` without `ns`, a
+  `form:Title` inside a SimpleForm) said "typo?" with nothing to offer, since
+  the nearest name was looked for in the same library only. The finding now
+  names the control it is and the prefix the view declares for its library,
+  or says that none is declared (`elsewhere`, `prefix`); several libraries
+  are listed. Such a name is no longer also fixed as a case slip of a name
+  here: `form:Title` was rewritten to the form's `title` aggregation.
+- `unescaped-text-in-attribute` no longer reports a numeric, date or time
+  system field (`|Row { sy-tabix }|`, `v = sy-index`), nor a braceless value
+  written with a format option (`|{ sy-datum DATE = ISO }|`,
+  `|{ mv_count WIDTH = 5 }|`). `sy-uname` and the message variables stay data.
+
 - Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
 
 - Guard namespace and duplicate attribute fixes in apps with several roots

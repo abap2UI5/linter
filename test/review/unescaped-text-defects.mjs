@@ -370,6 +370,32 @@ export default async function ({ section, assert, FIX, tempDir, checkAbapSource,
     assert(of(inline, 'unescaped-text-in-attribute').length === 1, 'an inline declaration names no type, and is judged as before');
   });
 
+  /* 2027-01: the system fields. `BRACELESS_TYPE` knew `sy-tabix` as a TYPE,
+   * and the value itself (`|Row { sy-tabix }|`) is not a plain name, so the
+   * type lookup never ran for it; a format option (`{ sy-datum DATE = ISO }`)
+   * made the piece "an expression", which is data. */
+  section('unescaped-text-in-attribute: a numeric or date system field is no text either, with or without a format option', () => {
+    const quiet = frame({
+      defs: '    DATA mv_count TYPE i.\n',
+      chain: '          )->tag( `Text`\n'
+        + '            )->a( n = `text`    v = |Row { sy-tabix }|\n'
+        + '            )->a( n = `tooltip` v = |{ sy-datum DATE = ISO } { sy-uzeit TIME = ISO }|\n'
+        + '          )->tag( `Text`\n'
+        + '            )->a( n = `text`    v = sy-index\n'
+        + '            )->a( n = `tooltip` v = `rc ` && SY-SUBRC\n'
+        + '          )->tag( `Text`\n'
+        + '            )->a( n = `text`    v = |{ mv_count WIDTH = 5 ALIGN = RIGHT }|\n',
+    });
+    const found = of(quiet, 'unescaped-text-in-attribute');
+    assert(found.length === 0, `sy-tabix, sy-datum, sy-uzeit, sy-index and sy-subrc carry no brace (${found.map((x) => x.value).join(' | ') || 'none'})`);
+    // the character fields are data: a message variable holds what the user typed
+    const text = frame({ chain: '          )->tag( `Text`\n            )->a( n = `text`    v = |By { sy-uname }|\n            )->a( n = `tooltip` v = sy-msgv1\n' });
+    assert(of(text, 'unescaped-text-in-attribute').length === 2, 'sy-uname and sy-msgv1 are still reported');
+    // a format option does not turn a string into a number
+    const formatted = frame({ chain: '          )->tag( `Text`\n            )->a( n = `text` v = |{ lv_name WIDTH = 20 } { sy-tabix }|\n' });
+    assert(of(formatted, 'unescaped-text-in-attribute').length === 1, 'a string name with a format option, beside a system field, is still reported');
+  });
+
   section('unescaped-text-in-attribute: a value cut short in the message ends in an ellipsis', () => {
     const long = '|Results for { lv_search } in every category there is|';
     const src = frame({ chain: `          )->tag( \`Text\`\n            )->a( n = \`text\` v = ${long}\n` });
