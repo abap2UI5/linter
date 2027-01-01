@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- A binding UI5 cannot parse is reported without a browser. The property
+  gate now follows UI5's own binding parser (`lib/binding-syntax.mjs`:
+  `BindingParser.complexParser`, `ExpressionParser`, `JSTokenizer.parseJS`),
+  syntax only. `invalid-expression-binding` counted braces and parentheses;
+  it now reports every expression the parser rejects, with its reason — an
+  operator without an operand (`{= ${/N} === }`), a `?` without its `:`,
+  `==` for `===`, a string that is never closed. The new
+  `invalid-binding-syntax` (error) reports a `{` that is never closed
+  (`Use { to open`) and a binding-info object that is none
+  (`{path: '/A', type: }`). Each of these made the view fail to load, and
+  only the render gate said so. A value the reconstructor read in part is
+  not judged. Held against the real UI5 modules on 445,000 generated values
+  without a disagreement; on samples-controls (690 views that load) it
+  judged about 6,000 values with a brace and reported nothing.
 - `unknown-control` tells a wrong namespace from a typo. A name another
   library spells exactly (`tag( \`ObjectPageLayout\` )` without `ns`, a
   `form:Title` inside a SimpleForm) said "typo?" with nothing to offer, since

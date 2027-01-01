@@ -141,7 +141,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
     <p class="lede">Every rule the <a href="https://github.com/abap2UI5/linter">abap2UI5 view linter</a> can report — the id it prints,
       what it means, and what to do about it.</p>
     <div class="counts">
-      <span class="badge error">97 error</span>
+      <span class="badge error">98 error</span>
       <span class="badge warning">85 warning</span>
       <span class="badge hint">49 hint</span>
       <span class="badge fix">82 autofixable</span>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 230 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 231 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -841,12 +841,12 @@ ENDTRY.</code></pre></figure>
         </div>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/incomplete-undo.mjs#L4"><code>lib/rules/incomplete-undo.mjs</code></a></p>
       </article>
-      <article class="rule" id="invalid-expression-binding" data-search="invalid-expression-binding unbalanced braces or parens in {= … } the expression binding cannot be parsed. ui5 reports a parse error and the attribute stays unbound. error">
+      <article class="rule" id="invalid-expression-binding" data-search="invalid-expression-binding an expression binding {= … } that ui5 cannot parse the expression binding cannot be parsed, and the view fails to load: the binding parser throws on an operator without its operand ({= ${/n} === }), a ? without its :, == or != (the expression binding knows === and !== only), a string or a parenthesis that is never closed. judged by the grammar ui5 itself uses (expressionparser), on properties and aggregations; the finding carries the parser's reason. syntax only — a name the expression may not use or a path nobody set is not judged here. a brace too many behind the expression ({= … }}), which ui5 reads as text, is reported as unbalanced. the render gate reports the same defect as a render-error; this rule needs no browser. error">
         <h3><a href="#invalid-expression-binding">invalid-expression-binding</a>
           <span class="badge error">error</span>
         </h3>
-        <p class="summary">unbalanced braces or parens in <code>{= … }</code></p>
-        <p class="detail">The expression binding cannot be parsed. UI5 reports a parse error and the attribute stays unbound.</p>
+        <p class="summary">an expression binding <code>{= … }</code> that UI5 cannot parse</p>
+        <p class="detail">The expression binding cannot be parsed, and the view fails to load: the binding parser throws on an operator without its operand (<code>{= ${/N} === }</code>), a <code>?</code> without its <code>:</code>, <code>==</code> or <code>!=</code> (the expression binding knows <code>===</code> and <code>!==</code> only), a string or a parenthesis that is never closed. Judged by the grammar UI5 itself uses (<code>ExpressionParser</code>), on properties and aggregations; the finding carries the parser's reason. Syntax only — a name the expression may not use or a path nobody set is not judged here. A brace too many behind the expression (<code>{= … }}</code>), which UI5 reads as text, is reported as unbalanced. The render gate reports the same defect as a <code>render-error</code>; this rule needs no browser.</p>
         <div class="ba" id="invalid-expression-binding-example">
           <figure class="before"><figcaption>reported</figcaption>
             <pre><code>view-&gt;tag( `Text` )-&gt;a( n = `text` v = `{= ${/N} &gt; 1 ? 'many' : 'one' }}` )   " one } too many</code></pre></figure>
@@ -854,7 +854,7 @@ ENDTRY.</code></pre></figure>
             <pre><code>view-&gt;tag( `Text` )-&gt;a( n = `text` v = `{= ${/N} &gt; 1 ? 'many' : 'one' }` )</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRti9pAEP4rQyioUFeupR9OMCXVlQY0iqaFUotZ4ya3sNkNm43RE_vbyybRMx6k-ZLJzPMym8zk99kSJKHW0HoN-VblnKKQkwyRHUmtj1YmcxWa6njmrNdwxcAET13P9d2FB8sf32buGKau58xgvMKOj-sc2gi4ltd4bNBlCsD1fLyaOmO8htdPOfuyZdGWpGldnTi-AyFnVGjwfy0xrPAU_MUbtKqhjcDepGwMbcRGPLTozpczPMee79yM59j_vpg0LP8mhInaN6F9u7Ydwc3j2lFXSal7MKrpId-a24HRYrvLGd9TNbIjEmqpTl3o3RMNxhCNQN-mnHZBwAiCn4wWAYjMxMkhDCqKuXp9m9SgY8JFFsDBxBlJUdICGxqVN2jOUCgVRe3aQ4N5z2pj8Cack5PMdRshuiNEbcD8SNJ7cfPYAtdkxx96r1JtxyVq36QwoWmsiGZSoILtY6qzVoHHl5UkUrQy8iYjFyxidN_GyBKi9DufFJX5_x6xnNCaXcYobJ2AF51cP-mL1ulwMCiKAhWfkVTx4On5-XlwLCENiXKOgyWJaXAbdzPpfVuTuAuBT486uPfSZaJ0OY_gw3ngXcCGJ_gKnYSIUweG0JGCduByMYqwsUAKChfQUoJBVB7VYvbtcvP2LEs5OXVr50wrJmIWmQ2sm8LepFr75u_Cuvz5Bw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
-        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/invalid-expression-binding.mjs#L11"><code>lib/rules/invalid-expression-binding.mjs</code></a></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/invalid-expression-binding.mjs#L26"><code>lib/rules/invalid-expression-binding.mjs</code></a></p>
       </article>
       <article class="rule" id="invalid-id" data-search="invalid-id a literal id with a character ui5 refuses - id = my text - or an empty one ui5 creates no control whose id holds a character outside [-a-za-z0-9_.:] (sap.ui.core.id): xmlview.create throws "__xmlview0--my text" is not a valid id. and the app shows nothing. a blank is enough. without this rule only the render gate found it - as a render-error without a position, and only where the render runtime is installed. inside a view every id is prefixed with the id of the view, so a leading digit, -, . or : is valid there and not reported. not judged: a bound id, one the reconstructor could not resolve or had to guess (a loop index), and an association target such as labelfor. error">
         <h3><a href="#invalid-id">invalid-id</a>
@@ -3982,6 +3982,21 @@ view-&gt;ele( n = `CalendarRow` ns = `u` )-&gt;a( n = `appointments` v = client-
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRtr5owFP4rJ3zSZNZsyz5oIgnDmpEoGmVLbq6LVCzcZqWQUkTvzd1vXwr4gjfp-EI553k5pef0-c0SJKXW2HqN-E6WnKKIkwKRPcmtT1aRlTLSWXfubDZwwcAUzzzfC7ylD6uf3-eeCzPPd-bgrrET4DaGtgIu6Q12NboOAXh-gNczx8UbeP1Ssm87Fu9InrfZqRM4EHFGhYLgaYVhjWcQLG_QJoe2AvvTujC0FVvxUKK3WM3xAvuBczVe4ODHctqx_JsSJlrflA7s1nYCV49LRT2ZZaoPk5Ye8Z1-HRmtdvuS8QOVEzsmkcrkuQf9e6LGaKIWGNiU0x4ImED4i9EqBFHodXqMwoain_7AJi3olHJRhHDU64LkKDXAxlrlBi0ZijJJkVl7rDEfWSYG78I5OWelMhHiO0JsApYnkt-L608DXJE9f6i9CZm2S-ShS2FC0UQSxTKBKnZIqCqMAo8_K00zYWSUXUYpWMzowcQoUiLVB58c1fH_brHu0JZdr1Fk7IAXlV6O9EWpfDwcVlWFqq8ok8nw82g0Gp5qSEei7uNwRRIaXttdd_rAViS5ZW5eiqnrYb0NAy-Y43dNha0Fe0nJnwIyAZLq-6iRa2ZwYNdDdmBFzsm515oUSjKRsFgPW-uP_Wkz4d2bwXr__Q8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/hardcoded-binding-path.mjs#L89"><code>lib/rules/hardcoded-binding-path.mjs</code></a></p>
       </article>
+      <article class="rule" id="invalid-binding-syntax" data-search="invalid-binding-syntax a { that starts a binding ui5 cannot parse every property and aggregation attribute goes through ui5's binding parser, which reads an unescaped { as the start of a binding. a brace that is never closed (use { to open, {/name) or a binding-info object that is none ({path: '/a', type: }, a value without quotes, a comma too many) makes the parser throw, and the whole view fails to load — the attribute is not merely left unbound. the finding carries the parser's reason. judged by the same grammar ui5 uses (bindingparser.complexparser, jstokenizer.parsejs), syntax only: a path nobody set or a formatter that does not exist is another rule's. the render gate reports the same defect as a render-error; this rule needs no browser. error">
+        <h3><a href="#invalid-binding-syntax">invalid-binding-syntax</a>
+          <span class="badge error">error</span>
+        </h3>
+        <p class="summary">a <code>{</code> that starts a binding UI5 cannot parse</p>
+        <p class="detail">Every property and aggregation attribute goes through UI5's binding parser, which reads an unescaped <code>{</code> as the start of a binding. A brace that is never closed (<code>Use { to open</code>, <code>{/NAME</code>) or a binding-info object that is none (<code>{path: '/A', type: }</code>, a value without quotes, a comma too many) makes the parser throw, and the whole view fails to load — the attribute is not merely left unbound. The finding carries the parser's reason. Judged by the same grammar UI5 uses (<code>BindingParser.complexParser</code>, <code>JSTokenizer.parseJS</code>), syntax only: a path nobody set or a formatter that does not exist is another rule's. The render gate reports the same defect as a <code>render-error</code>; this rule needs no browser.</p>
+        <div class="ba" id="invalid-binding-syntax-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>view-&gt;tag( `Text` )-&gt;a( n = `text` v = `{path: '/AMOUNT', formatOptions: {decimals: 2}` )   " the outer } is missing</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>view-&gt;tag( `Text` )-&gt;a( n = `text` v = `{path: '/AMOUNT', formatOptions: {decimals: 2}}` )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRfi-IwEP8qQ19WYY3cHvdgQaGnkStolbV7cJyHjTWtgSQtSWp1xfvsR2p11YVeX5rO_P5Mmpn8PjqSCOq4znvMV6rgFMWcaETWJHeeHZ0VKrbZ4cRbLOCCgREe-4Ef-rMA5m_fJ_4Qxn7gTWD4ir0Q1zG0lHBJL_DQoqsQgB-E-HXsDfEC3l8K9m3FkhXJ8zo78kIPYs6oNBD-mmN4xWMIZx_Qcw4tJQ5GVWFoKZfyoUR_Op_gKQ5C72o8xeGP2ejO8q8gTNa-gnYGtW0frh6Xiloqy0wb-jU95iv72jFartYF4xuq-oOExCZThxa0b4kWY4lWoDOgnLZAQh-in4yWEUht12IXR2eKfdqdAalBe8GljmBn15rkSDTAXKvyAS0YijNFUbO2azGfWU0Mfg_n5JAVpomQ3BCSJmCxJ_mtuP1sgBuy5g-1n0NN2yVqc09h0tBUEcMyiUq2SanRjQKPP0uITDYyintGIVnC6KaJoQVR5pNPjqr4f7dYdWjNrtYobuyArRGXI90ak7vdblmWqPyKMpV2v_R6ve6-gtxJVH0czUlKo2u7207vDAxJWxCFdG-iWy9TBSqXY07M1oWnrjedvQXh0zMkmRLEzHJ7CNqF44bGTBCuXXg5WX1YOmC2FLLCUAUnYBoE05rJ9Ox8HtfOoJrHDdM5J4dWXY82ismUJXYu61JxMDpfBveXiHP68w8" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/invalid-binding-syntax.mjs#L24"><code>lib/rules/invalid-binding-syntax.mjs</code></a></p>
+      </article>
       <article class="rule" id="json-bind-on-scalar-property" data-search="json-bind-on-scalar-property a json = abap_true bind on a scalar-typed property _bind( json = abap_true ) splices the bound string into the model as a json node — built for properties typed object/any (an integration card's manifest), which no typed abap value can be. on a string/int/float/boolean property the spliced node arrives as the wrong json type — strict mode and ui5 2.x reject it — and the splice is outbound-only: the return path skips json attributes, so an edit made through a two-way binding is silently discarded on the next roundtrip. bind the plain attribute instead; json is for objects. warning">
         <h3><a href="#json-bind-on-scalar-property">json-bind-on-scalar-property</a>
           <span class="badge warning">warning</span>
@@ -4793,9 +4808,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    230 configurable rules, plus <code>render-error</code> — the render gate's
+    231 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “230 rules passed” while this page has 231 cards.
+    <code>--badge</code> says “231 rules passed” while this page has 232 cards.
   </footer>
 </div>
 <script>
