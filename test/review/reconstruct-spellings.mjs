@@ -331,4 +331,16 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
     assert(errors('mv_ns') === '', `a prefix only the runtime knows is no sap.m.View (${errors('mv_ns')})`);
     assert(prepareAbap(src('``')).docs[0]?.startsWith('<View '), 'an empty ns is the default namespace');
   });
+
+  // -------------------------- reconstruct: a brace in a literal of a template
+
+  section('reconstruct: a brace inside a literal of an embedded expression does not end it', () => {
+    const src = (v) => cls('    DATA mv_text TYPE string.\n',
+      '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`\n'
+      + `      )->tag( \`Text\` )->a( n = \`text\` v = ${v} ).\n    client->view_display( view->stringify( ) ).\n`);
+    const text = (v) => prepareAbap(src(v)).docs[0]?.match(/ text="([^"]*)"/)?.[1];
+    for (const v of ['|{ `{` }/MV_TEXT{ `}` }|', "|{ '{' }/MV_TEXT{ '}' }|", '|\\{/MV_TEXT\\}|']) {
+      assert(text(v) === '{/MV_TEXT}', `${v} is the binding (${text(v)})`);
+    }
+  });
 }

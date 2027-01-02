@@ -13,6 +13,8 @@
   read `ns` as a literal only, so a view root written with a constant was an
   unknown `sap.m.View` (two errors on a view that runs). A prefix that does
   not resolve leaves the element unjudged, as an unresolved name does.
+- **A brace in a literal inside a string template does not end the embedded
+  expression**: `|{ `{` }/MV_TEXT{ `}` }|` is the binding `{/MV_TEXT}`.
 
 - **`z2ui5.cc.ExcelBridge` and `z2ui5.cc.NativeBridgeScan` are reported as
   removed after 1.153.0.** abap2UI5 removes both with its next release
