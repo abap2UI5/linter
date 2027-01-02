@@ -71,7 +71,7 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource }) 
    * and with it destroyed each umlaut of a class saved in Latin-1. */
   section('--fix leaves a file that is not UTF-8 alone, and says so', () => {
     const dir = tempDir('a2l-latin1-');
-    const src = fs.readFileSync(f('obsolete.clas.abap'), 'utf8').replace(/[^\x00-\x7f]/g, '-').replace(/\n/, '\n" \u00dcbergr\u00f6\u00dfe\n');
+    const src = '" \u00dcbergr\u00f6\u00dfe\n' + fs.readFileSync(f('obsolete.clas.abap'), 'utf8').replace(/[^\x00-\x7f]/g, '-');
     fs.writeFileSync(path.join(dir, 'latin.clas.abap'), Buffer.from(src, 'latin1'));
     fs.writeFileSync(path.join(dir, 'utf.clas.abap'), src);
     const r = run(['.', '--no-render', '--no-config', '--no-progress', '--fix'], dir);
