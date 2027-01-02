@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+- New rule `argument-type-not-compatible` (error, fixable): a number, date,
+  NUMC, `c` field or text symbol passed to a `string` or `clike` parameter of
+  the view builder or `client` - the class does not activate. `--fix` writes
+  `|{ x }|`. The `with-abaplint` preset turns it off: abaplint's
+  `check_syntax` reports the same lines. samples-controls: no finding.
+- New rule `enum-field-invalid-value` (error): a literal the class writes into
+  a field the view binds to an enum-typed property, and which is no value of
+  that enum - `type = 'E'` in a message row, a typo, a colour name. A bound
+  value goes to the setter as it is, which throws, and the view does not
+  render. Silent where the class reads the field and may map it first.
+  samples-controls: no finding.
+- New rule `setting-without-enabling-property` (hint): a setting UI5 reads
+  only while another property is on, which is off - `suggestionItems` without
+  `showSuggestion`, `growingThreshold` without `growing`, `demandPopin`
+  without `minScreenWidth`. samples-controls: two findings (app 283, demo
+  005).
+- **`event-without-enabling-property`** knows 25 more events (`press` of an
+  ObjectStatus without `active`, `expand` of a Panel without `expandable`) and
+  `press` of a row that a click selects. It no longer reports a MultiInput's
+  `suggest`, an ActionListItem's `press` or a FacetFilterList's
+  `selectionChange`.
+- `invalid-property-value` also reports the literals one property alone
+  refuses, taking the whole view down: a `minScreenWidth` without a unit, a
+  blank after the comma in `sticky` / `hiddenInPopin`, and a date written as
+  text into `dateValue` or `startDate`. Found by setting 13,000 literals in
+  UI5 1.154 and comparing the verdicts. samples-controls: no finding.
+- **Fewer false `unknown-binding-path` and `non-table-bound-to-aggregation`**:
+  declarations are read from their tokens, not from a list of spellings. A
+  structure with an `INCLUDE TYPE` in its chain, `RENAMING WITH SUFFIX`, a
+  component `LIKE` another, a constant behind `LENGTH` or `VALUE`, a pragma
+  or `TYPE ty_s-field` lost those fields, and every binding to one was "no
+  such field". A method's local no longer replaces the attribute of the same
+  name, and an attribute of the superclass or behind an `ALIASES` is unknown,
+  not a string. samples-controls: unchanged.
+- **`unescaped-text-in-attribute`** no longer reports a number behind a
+  component, a loop row, an inline declaration or `lines( )`.
 - New rule `nest-view-target` (error): a `nest_view_display( )` whose anchor
   is not there or cannot take the view - an `id` no view declares,
   `addContent` on a `VBox` (its aggregation is `items`), `addItem` on a

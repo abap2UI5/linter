@@ -152,7 +152,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 241 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 244 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -194,6 +194,10 @@
         "app-constructor-mandatory-parameter": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'app-constructor-mandatory-parameter' — default severity: warning"
+        },
+        "argument-type-not-compatible": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'argument-type-not-compatible' — default severity: error"
         },
         "association-unknown-id": {
           "$ref": "#/definitions/rule",
@@ -458,6 +462,10 @@
         "enum-cond-without-else": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'enum-cond-without-else' — default severity: warning"
+        },
+        "enum-field-invalid-value": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'enum-field-invalid-value' — default severity: error"
         },
         "enum-field-unset-on-insert": {
           "$ref": "#/definitions/rule",
@@ -934,6 +942,10 @@
         "settable-property-via-action": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'settable-property-via-action' — default severity: hint"
+        },
+        "setting-without-enabling-property": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'setting-without-enabling-property' — default severity: hint"
         },
         "smart-variant-without-init": {
           "$ref": "#/definitions/rule",
