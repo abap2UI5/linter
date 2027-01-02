@@ -1607,8 +1607,8 @@ section('non-released-api', async () => {
     assert(apiVerdict('z2ui5_cl_pop_table').replacement === 'z2ui5_cl_popup_* from the popups addon (abap2UI5-addons/popups)'
       && apiVerdict('z2ui5_cl_pop_table').formerly === 'src/99/02',
       'non-released-api: a moved popup still points at the popups addon');
-    assert(apiVerdict('z2ui5_cl_ui5_test') === null,
-      'non-released-api: the test harness z2ui5_cl_ui5_test (src/02, 1.151.0) is released');
+    assert(!RELEASED_OBJECTS.includes('z2ui5_cl_ui5_test') && apiVerdict('z2ui5_cl_ui5_test') === null,
+      'non-released-api: the removed test harness z2ui5_cl_ui5_test is not released any more, and left to removed-api - it was never the internal core engine its prefix reads as');
     assert(apiVerdict('z2ui5_cl_ui5_headless') === null,
       'non-released-api: the roundtrip without HTTP z2ui5_cl_ui5_headless (src/02) is released');
     // an app\'s own z2ui5_-prefixed class matches no framework family

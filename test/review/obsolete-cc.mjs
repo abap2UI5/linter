@@ -122,16 +122,18 @@ export default async function ({ section, assert, f, tempDir, checkAbapSource, c
       === 'favicon>Favicon,focus>Focus,history>History,info_frontend>Info,lp_title>LPTitle,scrolling>Scrolling,timer>Timer,title>Title',
       'the frozen builder helper per control, as z2ui5_cl_xml_view_cc names them');
     const removed = Object.keys(OBSOLETE_CC_CONTROLS).filter((n) => OBSOLETE_CC_CONTROLS[n].removedAfter);
-    assert(removed.sort().join() === 'Favicon,Focus,History,Info,LPTitle,Scrolling,Timer,Title'
-      && removed.every((n) => OBSOLETE_CC_CONTROLS[n].removedAfter === '1.148.0'),
+    assert(removed.filter((n) => OBSOLETE_CC_CONTROLS[n].removedAfter === '1.148.0').sort().join()
+      === 'Favicon,Focus,History,Info,LPTitle,Scrolling,Timer,Title',
       'the eight with a helper are recorded as removed after 1.148.0 (abap2UI5/abap2UI5#2935)');
+    assert(removed.filter((n) => OBSOLETE_CC_CONTROLS[n].removedAfter === '1.153.0').sort().join()
+      === 'ExcelBridge,NativeBridgeScan' && removed.length === 10,
+      'the two bridges are recorded as removed after 1.153.0 (abap2UI5/abap2UI5#3201)');
     assert(/removed after 1\.148\.0/.test(of(checkAbapSource(viewWith('Timer'), opts).findings)[0]?.message ?? ''),
       'the finding says so');
-    // ExcelBridge and NativeBridgeScan still ship (abap2UI5/abap2UI5#3205): no helper, no removedAfter
+    // ExcelBridge and NativeBridgeScan moved to custom-controls: no helper, the replacement is the same control there
     const bridge = of(checkAbapSource(viewWith('ExcelBridge'), opts).findings)[0]?.message ?? '';
-    assert(/kept only so existing apps keep running/.test(bridge) && /z2ui5_cci\.cc\.ExcelBridge/.test(bridge)
-      && !/removed after/.test(bridge),
-      `a control that still ships is reported as kept, with its replacement (${bridge})`);
+    assert(/removed after 1\.153\.0/.test(bridge) && /z2ui5_cci\.cc\.ExcelBridge/.test(bridge),
+      `a control that moved to an add-on is reported as removed, with its replacement (${bridge})`);
     /* every cs_event constant a replacement names is one the client interface
      * releases - the fixture is the mirrored cs_event block */
     const csEvent = fs.readFileSync(f('cs_event.intf.abap'), 'utf8').toLowerCase();
