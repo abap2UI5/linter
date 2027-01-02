@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">99 error</span>
-      <span class="badge warning">86 warning</span>
+      <span class="badge warning">87 warning</span>
       <span class="badge hint">49 hint</span>
       <span class="badge fix">82 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 233 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 234 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -4306,6 +4306,29 @@ view-&gt;tag( `Text` )-&gt;a( n = `text` v = client-&gt;_bind( name ) )</code></
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRvq5swFMa_ysFXLawpd2OwFiq4mjKhtaV1g7GOmmr0BmKUGGt7L_d-9hFr_9gLmW-MJ8_vPCd6jn9eLUEyao2tl4jvZMUpijgpEdmTwvpklXklI707nTubDVw04OKZ53uBt_Rh9fP73JvCzPOdOUzX2AlwG0NbAZftDZ5qdRMC8PwAr2fOFG_g5XPFvu5YsiNF0e66TuBAxBkVCoLfKwxrPINgeZOe99BWYN9tCkNbsRUPJXqL1RwvsB84V-MFDn4s3Y7le0aYaH0zOrBb2wlcPS4V9WSeqz5MWjziO307MFrv9hXjMZUTOyGRyuWpB_17UGs0qBMMbMppDwRMIPzFaB2CKPU6O0ThGdFXf2CTVnTMuChDOOh1SQqUGWRjneUmrRiKckmROfdYaz5SJoJ35Zyc8kqZgOQOSEzC6kiK--T60SBXZM8faj-HTMclMu4iTCiaSqJYLlDN4pSq0pjg8WVlWS6MRNUlKsESRmMTUWZEqg8-BWri_z1i06Et3axRZOyAZ5VdPumzUsV4OKzrGtVfUC7T4dNoNBoeG0knRdPH4YqkNLy2u-70ga1I2oMwoEcV3nupJtC4vLKnb8JWTHH6dqPPIzewm5mKWVlwcuq1OUslmUhZomerBbDvnge6-yOw3v7-Aw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/unknown-model.mjs#L50"><code>lib/rules/unknown-model.mjs</code></a></p>
       </article>
+      <article class="rule" id="unknown-sorter-or-filter-path" data-search="unknown-sorter-or-filter-path a sorter or filter path the rows do not have the binding info of an aggregation names a field in its sorter or filters that the row type does not declare: sorter: { path: 'name' } over rows whose field is name - the usual trace of a port, where the original's camelcase path was copied and the abap model ships upper case. ui5 reads undefined there and says nothing: the list stays in model order, no group header appears, and a filter lets no row through, whatever its operator (ne included). unknown-binding-path judges the binding's own path and the template's fields and deliberately stops there; this is the same question for the two places it left out. judged only against a row the class declares, and only a plain field name: an absolute path, a named model and a row of unknown shape are not judged. warning">
+        <h3><a href="#unknown-sorter-or-filter-path">unknown-sorter-or-filter-path</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">a sorter or filter path the rows do not have</p>
+        <p class="detail">The binding info of an aggregation names a field in its <code>sorter</code> or <code>filters</code> that the row type does not declare: <code>sorter: { path: 'Name' }</code> over rows whose field is <code>NAME</code> - the usual trace of a port, where the original's camelCase path was copied and the ABAP model ships upper case. UI5 reads <code>undefined</code> there and says nothing: the list stays in model order, no group header appears, and a filter lets no row through, whatever its operator (<code>NE</code> included). <code>unknown-binding-path</code> judges the binding's own path and the template's fields and deliberately stops there; this is the same question for the two places it left out. Judged only against a row the class declares, and only a plain field name: an absolute path, a named model and a row of unknown shape are not judged.</p>
+        <div class="ba" id="unknown-sorter-or-filter-path-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>TYPES: BEGIN OF ty_row, name TYPE string, END OF ty_row.
+DATA t_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.
+…
+view-&gt;ele( `List` )-&gt;a( n = `items` v = |\{ path: '{ client-&gt;_bind_path( t_rows ) }', sorter: \{ path: 'Name' \} \}|
+    )-&gt;tag( `StandardListItem` )-&gt;a( n = `title` v = `{NAME}` )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>TYPES: BEGIN OF ty_row, name TYPE string, END OF ty_row.
+DATA t_rows TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY.
+…
+view-&gt;ele( `List` )-&gt;a( n = `items` v = |\{ path: '{ client-&gt;_bind_path( t_rows ) }', sorter: \{ path: 'NAME' \} \}|
+    )-&gt;tag( `StandardListItem` )-&gt;a( n = `title` v = `{NAME}` )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZRhb9owEIb_yokvBQmMtmkfGgmklJg1GgREsk3VMiUmMdRS7ESO05RS9tsnJ6GQVsqQIpy75z3fOef7fewJwmnP6L1ESSCLhKIoITkiW5L1hr08LWSkvbOF6bpwZsDCc9uxPXvlwPrH3cKewdx2zAXMNtj0cGNDvoCz28UzTVcmANvx8GZuzrALL58L9jVgu4BkWeO1TM-EKGFUKPAe1hg2eA7e6oLWvobWhGvAHf5mO7CagzoEMi2HoMuq5bmSTOyHgB3rAlzvpbQhr2HXMx3L3FjgmXcLfOHhl-3dA16uvQf4jh-QL7BjVaeCfOGLd-djL9cLvMSOZ75VvcTe_cpq1fuXEyaaRDgdTZuaJ9AqUKfYl2mqBjBp5FES6L8nRstgW7AkpnIy3ZFIpfLQh8G1UDNaqAOMpjShfRAwgfAno2UIItdr_hSFtUT_BqMpaaBnnog8hCe9zkmGeAdm6CgXtGAoSiVF3bENzXxUdSmSNp6QQ1qoLsHuSrDrAotnkl0H168duCLb5F3utamrXCLjtoQJRfeSKJYKVLJ4T1XeGeD9YXGeik5F0VYUgu0YjbsUOSdSfdgnQ5X9vyVWHdqoqzWKOjvgUfHzJ31UKjPG47IsUfkFpXI__nR7ezt-rpBWiKqPwzXZ0_Ct3XWnnz0Llqvwei-mKG86-dX3j5AR9WjAzbG5aqNpsGUiDrS5f54HAzjdDCFPpaLSgCuVQzi9Ad8_6ee1lZgi-z6EriIiJjLWadiK8lYqiqm3vjk65hKfLjWcs6ludszyLCGHflNZPcbYTt_wRoAdqx4r7XHUO_35Bw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/unknown-sorter-or-filter-path.mjs#L37"><code>lib/rules/unknown-sorter-or-filter-path.mjs</code></a></p>
+      </article>
     </section>
     <section class="cat" id="cat-layout">
       <h2>abap2UI5 — chain layout</h2>
@@ -4844,9 +4867,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    233 configurable rules, plus <code>render-error</code> — the render gate's
+    234 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “233 rules passed” while this page has 234 cards.
+    <code>--badge</code> says “234 rules passed” while this page has 235 cards.
   </footer>
 </div>
 <script>

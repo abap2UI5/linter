@@ -4,7 +4,8 @@
  * nothing - CSS has no unknown class. undefined-css-class did not report it
  * either: UI5's class families are known by prefix, and the token starts
  * with `sapUi`. The spacing utilities are the classes a view writes most
- * (some 2,400 uses in samples-controls, none reported by this rule) and,
+ * (some 2,400 uses in samples-controls; the rule reports one, app 085's
+ * `sapUiTinyMarginStart`, which no UI5 source contains) and,
  * unlike the families, a closed set: lib/css-classes.mjs lists them and says
  * how the list was derived.
  *

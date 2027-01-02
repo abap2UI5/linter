@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- New rule `unknown-sorter-or-filter-path` (warning): the `sorter` or
+  `filters` of an aggregation's binding info names a field the row type does
+  not declare - `sorter: { path: 'Name' }` over rows whose field is `NAME`.
+  `unknown-binding-path` judges the binding's own path and the template's
+  fields, and stopped there. Run in UI5 1.154: the list stays in model order,
+  no group header appears, and a filter lets no row through whatever its
+  operator; nothing is logged. Nested `filters` are read too; only a row the
+  class declares is judged. samples-controls: two findings (apps 106 and
+  107 sort on `Name`, the rows have `TYPE` only).
 - New rule `misspelt-spacing-class` (warning): a `class` token that is no UI5
   margin or padding class but one of them up to a typo or letter case -
   `sapUiSmalMargin`, `sapUiContentPading`, `sapuitinymargin` - or named the
@@ -10,7 +19,8 @@
   report it, because UI5's class families are known by prefix and the token
   starts with `sapUi`. The spacing utilities are a closed set, harvested from
   the OpenUI5 stylesheets (58 classes, `lib/css-classes.mjs`); a test repeats
-  the harvest. samples-controls names them some 2,400 times: no finding.
+  the harvest. samples-controls names them some 2,400 times: one finding,
+  app 085's `sapUiTinyMarginStart`, which no UI5 source contains.
 - `invalid-aggregation-child` judges ten more controls. The harvest flagged
   every class that overrides `addAggregation( )` as widening its
   aggregations, and such an owner was not judged - but ten of the sixteen
