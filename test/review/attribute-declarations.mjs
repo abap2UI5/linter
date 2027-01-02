@@ -16,6 +16,11 @@
  * A `ty_` type was taken for a scalar whenever the class does not declare it
  * (a subclass using its superclass's types) - unknown is not missing.
  *
+ * An attribute the SUPERCLASS declares, or an interface under an alias, was
+ * mocked as a string too: a warning on every `ms_head-title` of a subclass,
+ * and `"" is not a ValueState` in the render gate. It is declared, only not
+ * here: unknown, and not judged.
+ *
  * Fixture: test/fixtures/attributedeclarations.clas.abap. See
  * test/review/README.md for the harness.
  */
@@ -63,5 +68,48 @@ export default async function ({ section, assert, f, checkAbapSource, prepareAba
     ];
     const wrong = cases.filter(([body, want]) => decl(body) !== want).map(([body, want]) => `${body} -> ${decl(body)}, expected ${want}`);
     assert(wrong.length === 0, wrong.join('\n') || 'all');
+  });
+
+  section('attribute declarations: one the superclass or an interface declares', () => {
+    const app = (head, body) => `CLASS zcl_sub DEFINITION PUBLIC${head}.
+
+  PUBLIC SECTION.
+${body}
+
+  PROTECTED SECTION.
+  PRIVATE SECTION.
+ENDCLASS.
+
+
+CLASS zcl_sub IMPLEMENTATION.
+
+  METHOD z2ui5_if_app~main.
+
+    IF client->check_on_navigated( ).
+      DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+          )->ele( n = \`View\` ns = \`mvc\`
+              )->a( n = \`xmlns\`      v = \`sap.m\`
+              )->a( n = \`xmlns:mvc\`  v = \`sap.ui.core.mvc\`
+
+              )->tag( \`ObjectStatus\`
+                  )->a( n = \`text\`   v = client->_bind( head-title )
+                  )->a( n = \`state\`  v = client->_bind( state ) ).
+      client->view_display( view->stringify( ) ).
+    ENDIF.
+
+  ENDMETHOD.
+
+ENDCLASS.
+`;
+    const read = (src) => ({
+      paths: checkAbapSource(src, { render: false }).findings.filter((x) => x.type === 'unknown-binding-path').map((x) => x.value).join(),
+      model: JSON.stringify(prepareAbap(src).model),
+    });
+    const sub = read(app(' INHERITING FROM zcl_base', '    METHODS z2ui5_if_app~main REDEFINITION.'));
+    assert(sub.paths === '' && sub.model === '{}', `inherited: not judged, and nothing invented for the render (${sub.paths} ${sub.model})`);
+    const alias = read(app('', '    INTERFACES z2ui5_if_app.\n    INTERFACES zif_data.\n    ALIASES: head FOR zif_data~head,\n             state FOR zif_data~state.'));
+    assert(alias.paths === '' && alias.model === '{}', `an alias (${alias.paths} ${alias.model})`);
+    const none = read(app('', '    INTERFACES z2ui5_if_app.'));
+    assert(none.paths === '/HEAD/TITLE', `declared nowhere: still reported (${none.paths})`);
   });
 }
