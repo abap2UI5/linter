@@ -26,6 +26,11 @@
   row stands between filled ones, and `--fix` deleted it, which moved `lv_id`
   into the slot in front of it; the same with `arg =` behind the rows. An empty
   row behind a variable, which was missed, is reported.
+- **`event-without-handler` stands down for a dispatcher that does not spell
+  the event out.** `WHEN cs_ev-go.`, `IF client->get_event( ) = c_go.` and a
+  `CP` pattern were read as no handler, so the event they handle was called
+  dead; only `check_on_event( c_go )` was known. The guard `IF
+  client->get_event( ) <> `GO`. RETURN. ENDIF.` counts as the handler of GO.
 - Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
 
 - Guard namespace and duplicate attribute fixes in apps with several roots
