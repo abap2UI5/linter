@@ -152,7 +152,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 239 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 241 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -487,6 +487,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'event-arg-default-index' — default severity: hint"
         },
+        "event-arg-invalid-expression": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'event-arg-invalid-expression' — default severity: error"
+        },
         "event-arg-js-callback": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'event-arg-js-callback' — default severity: error"
@@ -767,9 +771,13 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'navigation-state-reset' — default severity: hint"
         },
+        "nest-view-target": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'nest-view-target' — default severity: error"
+        },
         "nest-view-without-destroy": {
           "$ref": "#/definitions/rule",
-          "description": "abap2UI5 linter rule 'nest-view-without-destroy' — default severity: hint"
+          "description": "abap2UI5 linter rule 'nest-view-without-destroy' — default severity: warning"
         },
         "non-interactive-click-target": {
           "$ref": "#/definitions/rule",

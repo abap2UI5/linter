@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- New rule `nest-view-target` (error): a `nest_view_display( )` whose anchor
+  is not there or cannot take the view - an `id` no view declares,
+  `addContent` on a `VBox` (its aggregation is `items`), `addItem` on a
+  `List`. The frontend logs it and discards the nested view.
+  samples-controls: no finding.
+- New rule `event-arg-invalid-expression` (error): an event argument UI5
+  cannot evaluate - `?.`, `??`, `==`, `$source.getValue()`, `$source>/value`
+  without its `${ }`, `Math.…`. The event never reaches the app, and only the
+  browser console says so; `$event>sId` is a comparison and arrives as
+  false. `--fix` repairs the `$source`, `$parameters` and `$event` forms.
+  samples-controls: no finding.
+- **`event-arg-unresolved` says what happens.** A bare `{COL}` does not arrive
+  empty, it loses the event. A real object (`{ID: ${ID}}`) is no longer
+  reported, and `{= … }` is fixed by taking the wrapper off.
+- **`undeclared-namespace` reads the prefix of an attribute too.**
+  `core:require` without an `xmlns:core` is refused by the browser as a whole.
+- **`malformed-xml` judges the characters between the tags**: an attribute
+  without a value, a `--` in a comment, an open quote, a late `<?xml`, text
+  outside the root. A processing instruction holding a `<`, an entity the
+  DOCTYPE declares and a hyphenated tag name are no longer reported.
 - New rule `unknown-filter-operator` (warning): a filter in a binding info
   whose operator `sap.ui.model.FilterOperator` does not have - `CP`, `=`,
   `eq` - or that names none. UI5 logs a line and lets every row through.
