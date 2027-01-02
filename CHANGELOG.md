@@ -21,6 +21,11 @@
   `abap2ui5` configures a release that lacked it (1.144.1 to 1.150.0). A
   configured release older than 1.144.1 still has all the other parameters,
   and the rule is silent there.
+- **`trailing-empty-event-arg` judges the last row, not the last literal.**
+  `t_arg = VALUE #( ( `A` ) ( `` ) ( lv_id ) )` was reported although the empty
+  row stands between filled ones, and `--fix` deleted it, which moved `lv_id`
+  into the slot in front of it; the same with `arg =` behind the rows. An empty
+  row behind a variable, which was missed, is reported.
 - Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
 
 - Guard namespace and duplicate attribute fixes in apps with several roots
