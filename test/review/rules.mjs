@@ -82,6 +82,18 @@ export default async function ({ section, assert, checkAbapSource }) {
     assert(/DATA\(li_client\) = client\./.test(out), 'the statement before is untouched');
   });
 
+  section('trailing-empty-event-arg: the last ROW decides, a variable row and arg = included', () => {
+    const wire = (args) => frame({ attrs: `            )->a( n = \`press\` v = client->_event( val = \`GO\` ${args} )\n` });
+    const hits = (args) => of(wire(args), 'trailing-empty-event-arg');
+    assert(hits('t_arg = VALUE #( ( `A` ) ( `` ) ( mv_text ) )').length === 0, 'an empty row in front of a variable keeps its slot');
+    assert(hits('t_arg = VALUE #( ( `A` ) ( `` ) ( |{ mv_text }| ) )').length === 0, 'and in front of a template');
+    assert(hits('t_arg = VALUE #( ( `A` ) ( `` ) ) arg = `B`').length === 0, 'arg = is appended behind the rows, so the empty one is not the last');
+    const behind = hits('t_arg = VALUE #( ( mv_text ) ( `` ) )');
+    assert(behind.length === 1 && behind[0].value === '2', `an empty row behind a variable is the last of two (${behind.map((h) => h.value).join(',')})`);
+    const src = wire('t_arg = VALUE #( ( mv_text ) ( `` ) )');
+    assert(applyFixes(src, behind).output === src.replace(' ( `` )', ''), 'and the fix deletes that row only');
+  });
+
   section('review rules: event-argument findings sit on the argument they name', () => {
     const attrs = '            )->a( n = `press` v = client->_event( val = `GO`\n'
       + '              t_arg = VALUE #( ( `{COL}` ) ( `` ) ) ) )\n';

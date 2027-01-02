@@ -67,6 +67,21 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource }) 
     `the dry run lists the second pass's fix and leaves the file alone (${/would fix .*/.exec(r.out)?.[0]})`);
   });
 
+  /* Every byte that is no UTF-8 is read as U+FFFD; --fix wrote that text back
+   * and with it destroyed each umlaut of a class saved in Latin-1. */
+  section('--fix leaves a file that is not UTF-8 alone, and says so', () => {
+    const dir = tempDir('a2l-latin1-');
+    const src = '" \u00dcbergr\u00f6\u00dfe\n' + fs.readFileSync(f('obsolete.clas.abap'), 'utf8').replace(/[^\x00-\x7f]/g, '-');
+    fs.writeFileSync(path.join(dir, 'latin.clas.abap'), Buffer.from(src, 'latin1'));
+    fs.writeFileSync(path.join(dir, 'utf.clas.abap'), src);
+    const r = run(['.', '--no-render', '--no-config', '--no-progress', '--fix'], dir);
+    assert(fs.readFileSync(path.join(dir, 'latin.clas.abap')).equals(Buffer.from(src, 'latin1')), 'the Latin-1 file is byte for byte what it was');
+    const utf = fs.readFileSync(path.join(dir, 'utf.clas.abap'), 'utf8');
+    assert(utf !== src && utf.includes('\u00dcbergr\u00f6\u00dfe'), 'the same class in UTF-8 is fixed, its umlauts kept');
+    assert(/1 file\(s\) not fixed - not UTF-8/.test(r.err) && /latin\.clas\.abap/.test(r.err), `stderr names the file (${r.err.slice(0, 200)})`);
+    assert(/in 1 file\(s\)/.test(r.out) && r.code === 1, `only the other file is counted, the findings still fail the run (${r.code})`);
+  });
+
   section('--fix keeps a CRLF file CRLF', () => {
     const lf = fs.readFileSync(f('nested.clas.abap'), 'utf8');
     const crlf = lf.replace(/\n/g, '\r\n');
