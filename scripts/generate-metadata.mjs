@@ -666,7 +666,16 @@ function parseClass(src, region, meta, name, parent) {
     const min = Number(guard[2]) + (guard[1] === '=' ? 1 : 0);
     if (properties[prop]) properties[prop].setterMin = min;
   }
-  const widensAggregation = /\bprototype\.addAggregation\s*=\s*function\b/.test(region);
+  /* An override of the generic addAggregation( ) - but only one that DECIDES
+   * something. Ten of the sixteen in OpenUI5 1.154 do their bookkeeping
+   * and hand the call on to the class they inherit from, where
+   * validateAggregation( ) throws as it always did: sap.m.Select invalidates,
+   * sap.ui.table.Table suppresses an invalidation, sap.m.Popover sets a flag.
+   * Flagged all the same, a sap.m.Column in a sap.ui.table.Table and a
+   * StandardListItem in a Select were "not judged", and only the render gate
+   * said that UI5 refuses them. See passesAddAggregationOn( ). */
+  const widensAggregation = /\bprototype\.addAggregation\s*=\s*function\b/.test(region)
+    && !passesAddAggregationOn(region);
 
   /* What the class actually passes to `fire<Event>({ … })`, added to the
    * event's declared parameters. The metadata block is the documentation and
@@ -749,6 +758,54 @@ function parseClass(src, region, meta, name, parent) {
 }
 
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
+/** Whether a class's `prototype.addAggregation = function (name, object, …)`
+ *  hands EVERY call on to an inherited addAggregation( ) with the same name
+ *  and object - so that the inherited validation still decides what the
+ *  aggregation takes. True when
+ *    - a statement at the top level of the body is such a call
+ *      (`X.prototype.addAggregation.apply(this, arguments)`, `.call(this,
+ *      name, object, …)` or `.apply(this, [name, object, …])`), and
+ *    - every `return` before it is one too (sap.ui.table.Table returns early
+ *      for one aggregation - through the same call).
+ *  Anything else stays an override that decides for itself: a forward to an
+ *  inner control (`this._getControl().addAggregation(…)`, `_callSuperMethod`),
+ *  a branch on what the object IS (ObjectPageSubSection), a body that never
+ *  calls up (ShareMenu). A wrong "passes on" would bring a false
+ *  invalid-aggregation-child, so the shape has to be exactly this. */
+function passesAddAggregationOn(region) {
+  const src = stripComments(region);
+  const head = /\bprototype\.addAggregation\s*=\s*function\s*\(([^)]*)\)\s*\{/.exec(src);
+  if (!head) return false;
+  const [name, object] = head[1].split(',').map((x) => x.trim());
+  if (!name || !object) return false;
+  // strings blanked first: a brace or a `return` inside one is text
+  const code = src.slice(head.index + head[0].length)
+    .replace(/(["'`])(?:\\[\s\S]|(?!\1)[^\\\n])*\1/g, (str) => str[0] + ' '.repeat(str.length - 2) + str[0]);
+  // the body: up to the brace that closes the function
+  let depth = 1;
+  let end = 0;
+  for (; end < code.length && depth > 0; end++) depth += code[end] === '{' ? 1 : code[end] === '}' ? -1 : 0;
+  const body = code.slice(0, end - 1);
+  const args = `${rxEscape(name)}\\s*,\\s*${rxEscape(object)}\\b[^()\\[\\]]*`;
+  const up = new RegExp(String.raw`[\w.$]+\.prototype\.addAggregation\.(?:apply\s*\(\s*this\s*,\s*(?:arguments|\[\s*${args}(?:\([^()]*\)[^()\[\]]*)*\])|call\s*\(\s*this\s*,\s*${args})\s*\)`, 'g');
+  // the first such call at the top level of the body
+  let first = -1;
+  for (let m; (m = up.exec(body)) && first < 0;) {
+    let d = 0;
+    for (let i = 0; i < m.index; i++) d += body[i] === '{' ? 1 : body[i] === '}' ? -1 : 0;
+    if (d === 0) first = m.index;
+  }
+  if (first < 0) return false;
+  // every return before it goes through the same call
+  for (const r of body.matchAll(/\breturn\b\s*([^;]*);?/g)) {
+    if (r.index > first) break;
+    up.lastIndex = 0;
+    const call = up.exec(r[1]);
+    if (!call || call.index !== 0) return false;
+  }
+  return true;
+}
 
 /** The top-level keys of an object literal body: `a: 1, "b": x, c, ...rest`
  *  gives a, b, c - a shorthand property is a key too, a spread and a computed

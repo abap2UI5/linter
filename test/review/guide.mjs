@@ -82,17 +82,16 @@ export default async function ({ section, assert, f, checkAbapSource, checkFiles
     const loud = good.flatMap((r) => r.findings).filter((x) => GUIDE_RULES.includes(x.type)).map((x) => x.type);
     assert(loud.length === 0, `the good fixtures raise none of the five (${loud.join(', ') || 'none'})`);
 
-    // the fixes, applied to the fixture: four of the six findings carry one,
-    // and a second pass finds only the two that cannot be fixed mechanically
+    // the fixes, applied to the fixture: three of the six findings carry one,
+    // and a second pass finds only the three that cannot be fixed mechanically
     const out = applyFixes(src, result.findings).output;
     assert(out.includes('client->follow_up_action( val = client->cs_event-popup_close )'), 'the backend event becomes a follow_up_action with a named val');
     assert(out.includes('client->popup_display( val = popup->stringify( ) )'), 'xml = becomes val =');
-    assert(out.includes('method_insert = `addContent` method_destroy = `removeAllContent` )'), 'addContent gets removeAllContent');
-    assert(out.includes('method_insert = `addMidColumnPage` )'), 'an insert the ABAP Doc does not pair is left alone');
+    assert(out.includes('method_insert = `addPage` )'), 'whether the page in the container goes is the author\'s decision, never a fix');
     assert(out.includes('s_ctrl = VALUE #( check_queue_last = abap_true check_no_busy = abap_true )'), 'check_no_busy joins check_queue_last');
     const again = judge(out).filter((x) => GUIDE_RULES.includes(x.type)).map((x) => `${x.type}:${x.member}`).sort();
-    assert(again.join() === 'nest-view-without-destroy:nest2_view_display,omit-initial-drops-false:FLAG'.replace('FLAG', 'ENABLED'),
-      `after --fix only the unfixable two remain (${again.join(', ')})`);
+    assert(again.join() === 'nest-view-without-destroy:nest2_view_display,nest-view-without-destroy:nest_view_display,omit-initial-drops-false:FLAG'.replace('FLAG', 'ENABLED'),
+      `after --fix only the unfixable three remain (${again.join(', ')})`);
   });
 
   section('frontend-action-as-backend-event: every spelling of the constant, positional or named', () => {
@@ -197,34 +196,6 @@ export default async function ({ section, assert, f, checkAbapSource, checkFiles
     // the wire it stands beside: live-event-roundtrip is silenced by the same
     // flag, so the two never report one wire together
     assert(of(queued, 'live-event-roundtrip').length === 0, 'live-event-roundtrip stands down on a queued wire');
-  });
-
-  section('nest-view-without-destroy: the documented pairs get a fix, everything else the finding', () => {
-    const nest = (args) => frame({ tail: `    client->nest_view_display( ${args} ).\n` });
-    for (const [insert, destroy] of [['addContent', 'removeAllContent'], ['addItem', 'removeAllItems'], ['addPage', 'removeAllPages'], ['ADDITEM', 'removeAllItems']]) {
-      const src = nest(`val = view->stringify( ) id = \`mainPage\` method_insert = \`${insert}\``);
-      const found = of(src, 'nest-view-without-destroy');
-      assert(found.length === 1 && found[0].member === 'nest_view_display' && found[0].value === insert, `reported once: ${insert}`);
-      assert(fixed(src).includes(`method_insert = \`${insert}\` method_destroy = \`${destroy}\` )`), `${insert} pairs with ${destroy}`);
-      assert(of(fixed(src), 'nest-view-without-destroy').length === 0, `the fixed call is silent: ${insert}`);
-    }
-    const quoted = nest("val = view->stringify( ) id = 'mainPage' method_insert = 'addItem'");
-    assert(fixed(quoted).includes("method_insert = 'addItem' method_destroy = 'removeAllItems' )"), 'the fix keeps the quote style of the insert');
-    for (const args of [
-      'val = view->stringify( ) id = `mainPage` method_insert = `addMidColumnPage`',
-      'val = view->stringify( ) id = `mainPage` method_insert = lv_insert',
-    ]) {
-      const found = of(nest(args), 'nest-view-without-destroy');
-      assert(found.length === 1 && !found[0].fixes, `reported without a fix: ${args}`);
-    }
-    assert(of(nest('val = view->stringify( ) id = `mainPage` method_insert = `addContent` method_destroy = `removeAllContent`'), 'nest-view-without-destroy').length === 0,
-      'a call naming method_destroy is silent');
-    assert(of(nest('val = view->stringify( ) id = `mainPage` method_destroy = `destroyContent` method_insert = `addContent`'), 'nest-view-without-destroy').length === 0,
-      'in either order');
-    const second = frame({ tail: '    client->nest2_view_display( val = view->stringify( ) id = `mainPage` method_insert = `addItem` ).\n' });
-    const found = of(second, 'nest-view-without-destroy');
-    assert(found.length === 1 && found[0].member === 'nest2_view_display', 'the second slot is judged by the same contract');
-    assert(fixed(second).includes('method_insert = `addItem` method_destroy = `removeAllItems` )'), 'and fixed the same way');
   });
 
   section('omit-initial-drops-false: a bound boolean the control defaults to true, declared as one', () => {

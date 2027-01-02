@@ -152,7 +152,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 230 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 244 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -194,6 +194,10 @@
         "app-constructor-mandatory-parameter": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'app-constructor-mandatory-parameter' — default severity: warning"
+        },
+        "argument-type-not-compatible": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'argument-type-not-compatible' — default severity: error"
         },
         "association-unknown-id": {
           "$ref": "#/definitions/rule",
@@ -459,6 +463,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'enum-cond-without-else' — default severity: warning"
         },
+        "enum-field-invalid-value": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'enum-field-invalid-value' — default severity: error"
+        },
         "enum-field-unset-on-insert": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'enum-field-unset-on-insert' — default severity: error"
@@ -486,6 +494,10 @@
         "event-arg-default-index": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'event-arg-default-index' — default severity: hint"
+        },
+        "event-arg-invalid-expression": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'event-arg-invalid-expression' — default severity: error"
         },
         "event-arg-js-callback": {
           "$ref": "#/definitions/rule",
@@ -603,6 +615,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'icon-too-new' — default severity: warning"
         },
+        "ignored-binding-option": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'ignored-binding-option' — default severity: warning"
+        },
         "incomplete-undo": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'incomplete-undo' — default severity: hint"
@@ -626,6 +642,10 @@
         "invalid-aggregation-item": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'invalid-aggregation-item' — default severity: error"
+        },
+        "invalid-binding-syntax": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'invalid-binding-syntax' — default severity: error"
         },
         "invalid-css-value": {
           "$ref": "#/definitions/rule",
@@ -731,6 +751,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'missing-view-display-on-navigated' — default severity: error"
         },
+        "misspelt-spacing-class": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'misspelt-spacing-class' — default severity: warning"
+        },
         "multiple-global-classes": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'multiple-global-classes' — default severity: error"
@@ -755,6 +779,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'navigation-state-reset' — default severity: hint"
         },
+        "nest-view-target": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'nest-view-target' — default severity: error"
+        },
         "nest-view-without-destroy": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'nest-view-without-destroy' — default severity: warning"
@@ -766,6 +794,10 @@
         "non-released-api": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'non-released-api' — default severity: warning"
+        },
+        "non-table-bound-to-aggregation": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'non-table-bound-to-aggregation' — default severity: error"
         },
         "nonpublic-data-reference": {
           "$ref": "#/definitions/rule",
@@ -798,6 +830,10 @@
         "omit-initial-drops-false": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'omit-initial-drops-false' — default severity: warning"
+        },
+        "one-way-binding-on-input": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'one-way-binding-on-input' — default severity: warning"
         },
         "picker-value-without-format": {
           "$ref": "#/definitions/rule",
@@ -899,9 +935,17 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'server-action-wired-in-view' — default severity: error"
         },
+        "session-state-lost": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'session-state-lost' — default severity: warning"
+        },
         "settable-property-via-action": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'settable-property-via-action' — default severity: hint"
+        },
+        "setting-without-enabling-property": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'setting-without-enabling-property' — default severity: hint"
         },
         "smart-variant-without-init": {
           "$ref": "#/definitions/rule",
@@ -1015,6 +1059,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-event-parameter' — default severity: hint"
         },
+        "unknown-filter-operator": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'unknown-filter-operator' — default severity: warning"
+        },
         "unknown-frontend-action": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-frontend-action' — default severity: error"
@@ -1035,6 +1083,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-property' — default severity: error"
         },
+        "unknown-sorter-or-filter-path": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'unknown-sorter-or-filter-path' — default severity: warning"
+        },
         "unknown-source-property": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-source-property' — default severity: hint"
@@ -1042,6 +1094,10 @@
         "unknown-view-slot": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-view-slot' — default severity: error"
+        },
+        "unreachable-lifecycle-branch": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'unreachable-lifecycle-branch' — default severity: warning"
         },
         "unresolved-attribute-value": {
           "$ref": "#/definitions/rule",

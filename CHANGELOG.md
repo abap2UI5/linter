@@ -2,6 +2,199 @@
 
 ## Unreleased
 
+- **`--fix` keeps what stands around a finding.** `separate-lifecycle-ifs`
+  deleted a comment between the two blocks it folds; it now stays above the
+  `ELSEIF`. `chain-house-layout` pushed the arguments of a call written
+  mid-line to column 0; they now go one step inside the call, and a chain
+  whose parentheses do not close is reported without a fix.
+- `handler-without-event` sees that `CLIENT` is handed to another object in
+  upper case too, where it reported the handler as dead.
+- New rule `argument-type-not-compatible` (error, fixable): a number, date,
+  NUMC, `c` field or text symbol passed to a `string` or `clike` parameter of
+  the view builder or `client` - the class does not activate. `--fix` writes
+  `|{ x }|`. The `with-abaplint` preset turns it off: abaplint's
+  `check_syntax` reports the same lines. samples-controls: no finding.
+- New rule `enum-field-invalid-value` (error): a literal the class writes into
+  a field the view binds to an enum-typed property, and which is no value of
+  that enum - `type = 'E'` in a message row, a typo, a colour name. A bound
+  value goes to the setter as it is, which throws, and the view does not
+  render. Silent where the class reads the field and may map it first.
+  samples-controls: no finding.
+- New rule `setting-without-enabling-property` (hint): a setting UI5 reads
+  only while another property is on, which is off - `suggestionItems` without
+  `showSuggestion`, `growingThreshold` without `growing`, `demandPopin`
+  without `minScreenWidth`. samples-controls: two findings (app 283, demo
+  005).
+- **`event-without-enabling-property`** knows 25 more events (`press` of an
+  ObjectStatus without `active`, `expand` of a Panel without `expandable`) and
+  `press` of a row that a click selects. It no longer reports a MultiInput's
+  `suggest`, an ActionListItem's `press` or a FacetFilterList's
+  `selectionChange`.
+- `invalid-property-value` also reports the literals one property alone
+  refuses, taking the whole view down: a `minScreenWidth` without a unit, a
+  blank after the comma in `sticky` / `hiddenInPopin`, and a date written as
+  text into `dateValue` or `startDate`. Found by setting 13,000 literals in
+  UI5 1.154 and comparing the verdicts. samples-controls: no finding.
+- **Fewer false `unknown-binding-path` and `non-table-bound-to-aggregation`**:
+  declarations are read from their tokens, not from a list of spellings. A
+  structure with an `INCLUDE TYPE` in its chain, `RENAMING WITH SUFFIX`, a
+  component `LIKE` another, a constant behind `LENGTH` or `VALUE`, a pragma
+  or `TYPE ty_s-field` lost those fields, and every binding to one was "no
+  such field". A method's local no longer replaces the attribute of the same
+  name, and an attribute of the superclass or behind an `ALIASES` is unknown,
+  not a string. samples-controls: unchanged.
+- **`unescaped-text-in-attribute`** no longer reports a number behind a
+  component, a loop row, an inline declaration or `lines( )`.
+- New rule `nest-view-target` (error): a `nest_view_display( )` whose anchor
+  is not there or cannot take the view - an `id` no view declares,
+  `addContent` on a `VBox` (its aggregation is `items`), `addItem` on a
+  `List`. The frontend logs it and discards the nested view.
+  samples-controls: no finding.
+- New rule `event-arg-invalid-expression` (error): an event argument UI5
+  cannot evaluate - `?.`, `??`, `==`, `$source.getValue()`, `$source>/value`
+  without its `${ }`, `Math.…`. The event never reaches the app, and only the
+  browser console says so; `$event>sId` is a comparison and arrives as
+  false. `--fix` repairs the `$source`, `$parameters` and `$event` forms.
+  samples-controls: no finding.
+- **`event-arg-unresolved` says what happens.** A bare `{COL}` does not arrive
+  empty, it loses the event. A real object (`{ID: ${ID}}`) is no longer
+  reported, and `{= … }` is fixed by taking the wrapper off.
+- **`undeclared-namespace` reads the prefix of an attribute too.**
+  `core:require` without an `xmlns:core` is refused by the browser as a whole.
+- **`malformed-xml` judges the characters between the tags**: an attribute
+  without a value, a `--` in a comment, an open quote, a late `<?xml`, text
+  outside the root. A processing instruction holding a `<`, an entity the
+  DOCTYPE declares and a hyphenated tag name are no longer reported.
+- New rule `unknown-filter-operator` (warning): a filter in a binding info
+  whose operator `sap.ui.model.FilterOperator` does not have - `CP`, `=`,
+  `eq` - or that names none. UI5 logs a line and lets every row through.
+  `--fix` corrects the letter case. samples-controls: no finding.
+- New rule `ignored-binding-option` (warning): a key of a binding info UI5
+  never reads - `formatOptions` or `constraints` without a `type`, `max` for
+  `maximum`, `desc` in a sorter, `value` for `value1` in a filter, `filter`
+  for `filters`. Run in UI5 1.154. `--fix` corrects the letter case.
+  samples-controls: four findings (apps 507 and 613, `ascending: false`).
+- `invalid-property-value` judges the types with a grammar of their own: a
+  Grid's `defaultSpan = S12 M6 L4` or `L4, M6, S12` takes the whole view
+  down - the sizes go in the order XL L M S, one blank between them - and
+  only the render gate said so. Also GridIndent, BoxesPerRowConfig, the lines
+  of a CSS grid (`1/3` for `1 / 3`), `areaShrinkRatio` and the column counts
+  of a ColumnLayout. Order, commas and blanks are fixable.
+  `invalid-css-value` takes `gap` / `gridGap`. samples-controls: no finding.
+- `unknown-sorter-or-filter-path` judges `sortProperty` and `filterProperty`
+  of a `sap.ui.table.Column`. Run in UI5 1.154: sorting by a field the rows
+  do not have changes nothing, filtering leaves no row, nothing is logged.
+  Not judged where the table wires `sort` / `filter`. samples-controls: no
+  finding.
+- **An element's name and namespace are read like any other value.**
+  `ele( n = `SimpleForm` ns = c_form )` was read as an element without a
+  namespace and reported as sap.m.SimpleForm, a control that does not exist;
+  `tag( c_text )` was missing from the view. Constants, locals, templates,
+  concatenations and helper parameters resolve now, and where one does not,
+  nothing is judged against the element above it and the render is skipped.
+- New rule `unreachable-lifecycle-branch` (warning): a `check_on_init( )`
+  or `check_on_nav_back( )` branch behind `check_on_navigated( )`. Both imply
+  it, so the branch never runs and its setup is silently missing.
+  samples-controls: no finding.
+- **`nest-view-without-destroy` no longer claims that nested views stack**:
+  the frontend destroys the previous one itself. It now reports only a
+  container that shows one page at a time and already holds one, where the
+  nested view never appears. Its fix, which removed the anchor's own content,
+  is gone.
+- New rule `session-state-lost` (warning): a `CLASS-DATA` attribute filled on
+  init or by one event and read by another event, or an `ENQUEUE_*` lock one
+  roundtrip takes and a later event releases. Every roundtrip of a stateless
+  app is a session of its own and the draft keeps the app instance only, so
+  the value and the lock are gone. A buffer filled where it is read, a class
+  that calls `set_session_stateful( )` and one that inherits are not
+  reported. samples-controls: no finding.
+- New rule `one-way-binding-on-input` (warning): an input control whose value
+  is bound in a form UI5 never writes back - an expression (`selected =
+  {= ${/STATUS} === 'X' }`), text around a binding (`EUR {/PRICE}`), a
+  `formatter`. The value shows, the user changes it, the ABAP attribute keeps
+  the old one. Which forms those are was asked of UI5 1.154 itself; a `parts`
+  list without a formatter is two-way and not reported. Nor is a control
+  switched off by a literal, one with an event to the backend, or one whose
+  other value property is bound plainly, or an expression that writes a
+  binding for XML templating. samples-controls: no finding.
+- New rule `unknown-sorter-or-filter-path` (warning): the `sorter` or
+  `filters` of an aggregation's binding info names a field the row type does
+  not declare - `sorter: { path: 'Name' }` over rows whose field is `NAME`.
+  `unknown-binding-path` judges the binding's own path and the template's
+  fields, and stopped there. Run in UI5 1.154: the list stays in model order,
+  no group header appears, and a filter lets no row through whatever its
+  operator; nothing is logged. Nested `filters` are read too; only a row the
+  class declares is judged. samples-controls: two findings (apps 106 and
+  107 sort on `Name`, the rows have `TYPE` only).
+- New rule `misspelt-spacing-class` (warning): a `class` token that is no UI5
+  margin or padding class but one of them up to a typo or letter case -
+  `sapUiSmalMargin`, `sapUiContentPading`, `sapuitinymargin` - or named the
+  way they are and not there (`sapUiSmallMarginLeft`). The control renders
+  without the spacing and nothing is logged; `undefined-css-class` did not
+  report it, because UI5's class families are known by prefix and the token
+  starts with `sapUi`. The spacing utilities are a closed set, harvested from
+  the OpenUI5 stylesheets (58 classes, `lib/css-classes.mjs`); a test repeats
+  the harvest. samples-controls names them some 2,400 times: one finding,
+  app 085's `sapUiTinyMarginStart`, which no UI5 source contains.
+- `invalid-aggregation-child` judges ten more controls. The harvest flagged
+  every class that overrides `addAggregation( )` as widening its
+  aggregations, and such an owner was not judged - but ten of the sixteen
+  overrides in OpenUI5 only do their bookkeeping and pass the call on, so
+  UI5 refuses a wrong child there like anywhere else: `sap.m.Select`,
+  `sap.ui.table.Table` (with `TreeTable`, `AnalyticalTable`), `Popover`,
+  `TabContainer`, `TabStrip`, `ViewSettingsDialog`, `ViewSettingsFilterItem`,
+  `UploadSet`, `XMLComposite`, `WebComponent`. A `sap.m.Column` in a
+  `sap.ui.table.Table` and a `StandardListItem` in a `Select` were reported
+  by the render gate alone. The flag stays for an override that decides
+  (`ObjectPageSubSection`, `HeaderContainer`, `SplitContainer`, the semantic
+  controls). Held against the runtime on 142 generated views; `data/
+  properties.json` changes in that flag only.
+- New rule `non-table-bound-to-aggregation` (error): `items =
+  client->_bind( name )` with `name TYPE string`, or an aggregation bound to
+  the structure rather than the table in it. The view loads and nothing is
+  logged; the list is empty - for a string UI5 makes one empty child per
+  character, for a structure one per field. The mirror of
+  `collection-bound-to-property`, judged on the declaration: a field declared
+  with a built-in type, or a structure whose every field is one. A structure
+  with a table in it, a type the sources do not show, a `json = abap_true`
+  bind and a named model are not judged. `DATA … TYPE RANGE OF` is read as a
+  table on the way (it was "no DATA declaration").
+- A declaration that borrows its type is read: `DATA ms_row LIKE LINE OF
+  mt_rows`, `TYPE LINE OF ty_rows`, `LIKE ms_screen-title`, `LIKE
+  [STANDARD|SORTED|HASHED] TABLE OF ms_row`. Each was a bound variable "with
+  no DATA declaration", mocked as a string - so a work area declared the
+  ordinary way had every field bound to an Input reported as
+  `unknown-binding-path` on code that is right, and a table declared `LIKE
+  TABLE OF` had no rows a template could be judged against. The lender is
+  followed now; a field the borrowed type does not have is reported, and a
+  lender the source does not show leaves a declared variable of unknown
+  shape, with no path below it judged.
+- A binding UI5 cannot parse is reported without a browser. The property
+  gate now follows UI5's own binding parser (`lib/binding-syntax.mjs`:
+  `BindingParser.complexParser`, `ExpressionParser`, `JSTokenizer.parseJS`),
+  syntax only. `invalid-expression-binding` counted braces and parentheses;
+  it now reports every expression the parser rejects, with its reason — an
+  operator without an operand (`{= ${/N} === }`), a `?` without its `:`,
+  `==` for `===`, a string that is never closed. The new
+  `invalid-binding-syntax` (error) reports a `{` that is never closed
+  (`Use { to open`) and a binding-info object that is none
+  (`{path: '/A', type: }`). Each of these made the view fail to load, and
+  only the render gate said so. A value the reconstructor read in part is
+  not judged. Held against the real UI5 modules on 445,000 generated values
+  without a disagreement; on samples-controls (690 views that load) it
+  judged about 6,000 values with a brace and reported nothing.
+- `unknown-control` tells a wrong namespace from a typo. A name another
+  library spells exactly (`tag( \`ObjectPageLayout\` )` without `ns`, a
+  `form:Title` inside a SimpleForm) said "typo?" with nothing to offer, since
+  the nearest name was looked for in the same library only. The finding now
+  names the control it is and the prefix the view declares for its library,
+  or says that none is declared (`elsewhere`, `prefix`); several libraries
+  are listed. Such a name is no longer also fixed as a case slip of a name
+  here: `form:Title` was rewritten to the form's `title` aggregation.
+- `unescaped-text-in-attribute` no longer reports a numeric, date or time
+  system field (`|Row { sy-tabix }|`, `v = sy-index`), nor a braceless value
+  written with a format option (`|{ sy-datum DATE = ISO }|`,
+  `|{ mv_count WIDTH = 5 }|`). `sy-uname` and the message variables stay data.
 - **A chain that ends in `stringify( )` is a document in every class.** In a
   class that holds builder handles,
   `client->popup_display( z2ui5_cl_ui5_view_builder=>factory( )->…->stringify( ) )`,

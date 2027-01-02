@@ -20,7 +20,7 @@ const app = (chain) => 'CLASS zcl_ev DEFINITION PUBLIC.\n  PUBLIC SECTION.\n    
 const EV = (n) => `client->_event( \`${n}\` )`;
 const list = (attrs, item = '') => `        )->ele( \`List\` ${attrs}\n            )->tag( \`StandardListItem\` )->a( n = \`title\` v = \`x\` ${item}`;
 
-export default async function ({ section, assert, checkAbapSource }) {
+export default async function ({ section, assert, checkAbapSource, checkXmlSource }) {
   const opts = { render: false };
   const of = (chain) => checkAbapSource(app(chain), opts).findings.filter((x) => x.type === RULE);
   const show = (fs) => fs.map((x) => `${x.control}.${x.member}:${x.value}`).join() || 'none';
@@ -63,5 +63,53 @@ export default async function ({ section, assert, checkAbapSource }) {
     none(list(`)->a( n = \`mode\` v = client->_bind( mv_mode ) )->a( n = \`selectionChange\` v = ${EV('SEL')} )->a( n = \`delete\` v = ${EV('DEL')}`), 'a bound mode');
     none(list(`)->a( n = \`mode\` v = \`Delete\` )->a( n = \`delete\` v = ${EV('DEL')}`), 'delete with mode Delete');
     none(`        )->tag( \`Select\` )->a( n = \`change\` v = ${EV('C')} )->tag( \`ComboBox\` )->a( n = \`selectionChange\` v = ${EV('SC')}`, 'selectionChange of a control that is no ListBase');
+  });
+
+  const view = (body) => checkXmlSource('<mvc:View xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:u="sap.ui.unified" xmlns:x="sap.uxap">\n' + body + '\n</mvc:View>\n', { render: false, file: 'x.view.xml' })
+    .findings.filter((x) => x.type === RULE).map((x) => `${x.member}:${x.value}`).join();
+
+  section('event-without-enabling-property: the same switch on the other controls', () => {
+    // [ control, event, switch, the value that turns it on ]
+    for (const [control, event, prop, on = 'true'] of [
+      ['ObjectStatus', 'press', 'active'], ['ObjectNumber', 'press', 'active'], ['Toolbar', 'press', 'active'], ['OverflowToolbar', 'press', 'active'],
+      ['ObjectIdentifier', 'titlePress', 'titleActive'], ['ObjectHeader', 'titlePress', 'titleActive'], ['ObjectHeader', 'introPress', 'introActive'], ['ObjectHeader', 'iconPress', 'iconActive'],
+      ['SearchField', 'suggest', 'enableSuggestions'], ['MessageStrip', 'close', 'showCloseButton'], ['Panel', 'expand', 'expandable'], ['TabContainer', 'addNewButtonPress', 'showAddNewButton'],
+      ['StandardListItem', 'detailPress', 'type', 'DetailAndActive'],
+      ['PlanningCalendarRow', 'appointmentDrop', 'enableAppointmentsDragAndDrop'], ['SinglePlanningCalendar', 'appointmentResize', 'enableAppointmentsResize'], ['SinglePlanningCalendar', 'appointmentCreate', 'enableAppointmentsCreate'],
+      ['u:FileUploader', 'typeMissmatch', 'fileType', 'csv'], ['u:FileUploader', 'fileSizeExceed', 'maximumFileSize', '5'], ['u:FileUploader', 'filenameLengthExceed', 'maximumFilenameLength', '20'],
+      ['x:ObjectPageLayout', 'editHeaderButtonPress', 'showEditHeaderButton'], ['x:ObjectPageHeader', 'titleSelectorPress', 'showTitleSelector'],
+      ['x:ObjectPageHeader', 'markLockedPress', 'markLocked'], ['x:ObjectPageHeader', 'markChangesPress', 'markChanges'],
+    ]) {
+      const off = view(`<${control} ${event}=".on"/>`);
+      assert(off === `${event}:${prop}`, `${control}.${event} without ${prop} (${off || 'none'})`);
+      const lit = view(`<${control} ${event}=".on" ${prop}="${on}"/>`);
+      const bound = view(`<${control} ${event}=".on" ${prop}="{/X}"/>`);
+      assert(!lit && !bound, `${control}.${event} with ${prop} on, or bound (${lit} ${bound})`);
+    }
+    assert(view('<u:FileUploader typeMissmatch=".on" mimeType="image/png"/>') === '', 'typeMissmatch over a mimeType');
+    assert(view('<MessageStrip id="strip" close=".on"/>') === '', 'a MessageStrip with an id can be closed by close( )');
+    assert(view('<StandardListItem detailPress=".on" type="Active"/>') === 'detailPress:type', 'detailPress of an Active item has no button');
+  });
+
+  section('event-without-enabling-property: a control that is on without being told', () => {
+    assert(view('<MultiInput suggest=".on" suggestionItemSelected=".on"/>') === '', 'MultiInput declares showSuggestion true');
+    assert(view('<MultiInput suggest=".on" showSuggestion="false"/>') === 'suggest:showSuggestion', 'a MultiInput that turns it off');
+    assert(view('<List itemPress=".on"><ActionListItem text="x" press=".on"/></List>') === '', 'ActionListItem sets type Active in init( )');
+    assert(view('<FacetFilterList selectionChange=".on"/>') === '', 'FacetFilterList sets mode MultiSelect in init( )');
+  });
+
+  section('event-without-enabling-property: press of a row that a click selects', () => {
+    const rows = (list, item) => view(`<List ${list}><StandardListItem title="x" press=".on" ${item}/></List>`);
+    assert(rows('mode="SingleSelectMaster"', 'type="Active"') === 'press:mode', 'SingleSelectMaster over an Active item');
+    assert(rows('mode="SingleSelectMaster"', '') === 'press:mode', 'without a type the mode is still what has to change');
+    assert(rows('mode="MultiSelect" includeItemInSelection="true"', 'type="DetailAndActive"') === 'press:mode', 'includeItemInSelection');
+    assert(view('<Table mode="SingleSelectMaster"><items><ColumnListItem type="Active" press=".on"/></items></Table>') === 'press:mode', 'a Table, its items aggregation written out');
+    assert(rows('mode="SingleSelectMaster"', 'type="Navigation"') === '', 'the arrow of a Navigation item still fires press');
+    assert(rows('mode="SingleSelectMaster"', 'type="{/T}"') === '', 'a bound type may be Navigation');
+    assert(rows('mode="MultiSelect"', 'type="Active"') === '', 'MultiSelect selects by its checkbox only');
+    assert(rows('mode="{/MODE}"', 'type="Active"') === '', 'a bound mode');
+    assert(view('<List mode="SingleSelectMaster"><ActionListItem text="x" press=".on"/></List>') === '', 'an ActionListItem is never selected');
+    const f = checkXmlSource('<List xmlns="sap.m" mode="SingleSelectMaster"><StandardListItem press=".on" type="Active"/></List>', { render: false, file: 'x.fragment.xml' }).findings.find((x) => x.type === RULE);
+    assert(/a click on the row select it instead .* wire selectionChange or itemPress on the list/.test(f?.message ?? ''), `the message (${f?.message})`);
   });
 }

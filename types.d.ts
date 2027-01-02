@@ -645,6 +645,8 @@ declare module "@abap2ui5/linter/properties" {
     /** invalid-aggregation-child */
     parentControl?: string;
     parentAggregation?: string;
+    /** invalid-css-value, invalid-property-value (a literal with a format of
+     *  its own, `span`, `minScreenWidth`): what to write instead */
     expected?: string;
     /** too-many-children, event-arg-out-of-range */
     count?: number;
@@ -736,6 +738,10 @@ declare module "@abap2ui5/linter/properties" {
   /** control id -> the literal ids of the controls directly inside it (its
    *  pages), from one view tree - what navigation-lost-on-rebuild reads. */
   export function collectContainerPages(root: ViewNode): Record<string, string[]>;
+  /** control id -> its control and the aggregations the view fills, one entry
+   *  per view that declares the id - what a nested view is put into. Added to
+   *  `into` where it is given. */
+  export function collectAnchors(root: ViewNode, data: unknown, into?: Record<string, Array<{ control: string; filled: Set<string> }>>): Record<string, Array<{ control: string; filled: Set<string> }>>;
 
   /** Per bound TABLE path, the fields a view binds to an enum-typed property.
    *  What `enum-field-unset-on-insert` needs: a row appended without setting
@@ -745,6 +751,13 @@ declare module "@abap2ui5/linter/properties" {
     data: unknown,
     select?: (decl: unknown, enums: Record<string, string[]>) => boolean
   ): Map<string, Set<string>>;
+
+  /** The same bindings with the properties they feed, root fields under the
+   *  key `''`. What `enum-field-invalid-value` judges a written literal by. */
+  export function collectEnumBindings(
+    root: ViewNode,
+    data: unknown
+  ): Map<string, Map<string, Array<{ control: string; member: string; decl: unknown }>>>;
 
   /** The default predicate: a property whose type is one of the snapshot's
    *  enums. An unseeded ABAP field ships `""`, which is a member of none. */
@@ -1054,6 +1067,10 @@ declare module "@abap2ui5/linter/abap-rules" {
        *  (collectContainerPages); without it navigation-lost-on-rebuild
        *  judges only the field the call itself names. */
       containerPages?: Record<string, string[]> | null;
+      /** control id -> what each view of the class puts there
+       *  (collectAnchors); without it nest-view-target judges the id only,
+       *  and nest-view-without-destroy never fires. */
+      anchors?: Record<string, Array<{ control: string; filled: Set<string> }>> | null;
       /** The config's `rules` block. Only opt-in rules read it here (they are
        *  not emitted at all unless it asks); every other rule is filtered
        *  later by applyRules. */
@@ -1065,6 +1082,9 @@ declare module "@abap2ui5/linter/abap-rules" {
       /** The same map for fields bound to a BOOLEAN property whose own default
        *  is `true` — without it absent-boolean-overrides-default never fires. */
       boolFields?: Map<string, Set<string>> | null;
+      /** The enum-typed properties each bound field feeds (collectEnumBindings)
+       *  — without it enum-field-invalid-value never fires. */
+      enumBindings?: Map<string, Map<string, Array<{ control: string; member: string; decl: unknown }>>> | null;
       /** The target release. The ABAP-side icon scan judges against it;
        *  without it every repository is judged against the 1.71 default,
        *  whatever floor it configured. */

@@ -1,0 +1,50 @@
+<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:table="sap.ui.table" xmlns:upload="sap.m.upload">
+  <Page title="Wrong child types">
+    <!-- a StandardListItem is no sap.ui.core.Item -->
+    <Select selectedKey="{/KEY}">
+      <items>
+        <StandardListItem title="a"/>
+      </items>
+    </Select>
+    <!-- sap.m.Column in a sap.ui.table.Table: the classic mix of the two tables -->
+    <table:Table rows="{/ROWS}">
+      <table:columns>
+        <Column>
+          <Text text="Name"/>
+        </Column>
+      </table:columns>
+    </table:Table>
+    <table:TreeTable rows="{/ROWS}">
+      <table:columns>
+        <Button text="x"/>
+      </table:columns>
+    </table:TreeTable>
+    <TabContainer>
+      <items>
+        <IconTabFilter text="a"/>
+      </items>
+    </TabContainer>
+    <!-- what these take -->
+    <Select selectedKey="{/KEY}">
+      <items>
+        <core:Item key="a" text="a"/>
+        <core:ListItem key="b" text="b"/>
+      </items>
+    </Select>
+    <table:Table rows="{/ROWS}">
+      <table:columns>
+        <table:Column>
+          <Label text="Name"/>
+          <table:template>
+            <Text text="{NAME}"/>
+          </table:template>
+        </table:Column>
+      </table:columns>
+    </table:Table>
+    <TabContainer>
+      <items>
+        <TabContainerItem name="a"/>
+      </items>
+    </TabContainer>
+  </Page>
+</mvc:View>
