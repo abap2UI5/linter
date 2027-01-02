@@ -9,6 +9,10 @@
   `client->view_display( page->tag( … )->stringify( ) )` reconstructed no
   document: the popup was not checked at all, and a typo in it passed a green
   run. Such a class can report findings now that it did not before.
+- **`ns = c_ns` is the namespace the constant holds.** `ele( )` and `tag( )`
+  read `ns` as a literal only, so a view root written with a constant was an
+  unknown `sap.m.View` (two errors on a view that runs). A prefix that does
+  not resolve leaves the element unjudged, as an unresolved name does.
 
 - **`z2ui5.cc.ExcelBridge` and `z2ui5.cc.NativeBridgeScan` are reported as
   removed after 1.153.0.** abap2UI5 removes both with its next release

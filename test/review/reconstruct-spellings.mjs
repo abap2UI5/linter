@@ -316,4 +316,19 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
     assert(typos.map((x) => x.control).join() === 'sap.m.Dialog,sap.m.Popover' && typos.every((x) => x.line > 0),
       `both typos are reported, with a line (${typos.map((x) => `${x.control}:${x.line}`).join()})`);
   });
+
+  // ------------------------------------------------ reconstruct: ns = constant
+
+  section('reconstruct: ns = reads a constant, and one that does not resolve is not "no namespace"', () => {
+    const src = (ns) => cls('    CONSTANTS c_ns TYPE string VALUE `mvc`.\n    DATA mv_ns TYPE string.\n',
+      `    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = \`View\` ns = ${ns} )->a( n = \`xmlns\` v = \`sap.m\` )->a( n = \`xmlns:mvc\` v = \`sap.ui.core.mvc\`\n`
+      + '      )->tag( `Text` ).\n    client->view_display( view->stringify( ) ).\n');
+    const errors = (ns) => checkAbapSource(src(ns), { render: false }).findings.filter((x) => x.severity === 'error').map((x) => x.type).join();
+    for (const ns of ['c_ns', '|mvc|', '\'mvc\'']) {
+      assert(prepareAbap(src(ns)).docs[0]?.startsWith('<mvc:View '), `ns = ${ns} is the prefix (${prepareAbap(src(ns)).docs[0]})`);
+      assert(errors(ns) === '', `ns = ${ns}: no error (${errors(ns)})`);
+    }
+    assert(errors('mv_ns') === '', `a prefix only the runtime knows is no sap.m.View (${errors('mv_ns')})`);
+    assert(prepareAbap(src('``')).docs[0]?.startsWith('<View '), 'an empty ns is the default namespace');
+  });
 }
