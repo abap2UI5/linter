@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **A chain that ends in `stringify( )` is a document in every class.** In a
+  class that holds builder handles,
+  `client->popup_display( z2ui5_cl_ui5_view_builder=>factory( )->…->stringify( ) )`,
+  `DATA(xml) = z2ui5_cl_ui5_view_builder=>factory( )->…->stringify( )` and
+  `client->view_display( page->tag( … )->stringify( ) )` reconstructed no
+  document: the popup was not checked at all, and a typo in it passed a green
+  run. Such a class can report findings now that it did not before.
+
 - **`z2ui5.cc.ExcelBridge` and `z2ui5.cc.NativeBridgeScan` are reported as
   removed after 1.153.0.** abap2UI5 removes both with its next release
   (abap2UI5/abap2UI5#3201); `obsolete-custom-control` already reported them, as
