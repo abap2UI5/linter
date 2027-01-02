@@ -1020,7 +1020,17 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
     const dryRun = opt.fixDryRun === true || process.env.ABAP2UI5LINT_FIX_DRY_RUN === 'true';
     const checkOpt = { ...opt, render: false };
     const indexOf = (texts) => indexOver([...texts.entries()].filter(([file, src]) => !isXmlSource(file, src)).map(([, src]) => src));
-    const original = new Map(files.map((file) => [file, fs.readFileSync(file, 'utf8')]));
+    /* A file that is not UTF-8 (a class saved in the system's code page) is
+     * read with U+FFFD for every byte that does not decode, and writing that
+     * text back destroys each umlaut in it - so it is reported, never
+     * rewritten. */
+    const notUtf8 = [];
+    const original = new Map(files.map((file) => {
+      const bytes = fs.readFileSync(file);
+      const text = bytes.toString('utf8');
+      if (!Buffer.from(text, 'utf8').equals(bytes)) notUtf8.push(file);
+      return [file, text];
+    }));
     const current = new Map(original);
     let index = indexOf(current);
     let results = await checkFiles(files, { ...checkOpt, classIndex: index });
@@ -1040,6 +1050,7 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
       const changed = [];
       deferred = 0;
       for (const r of results) {
+        if (notUtf8.includes(r.file)) continue;
         const source = current.get(r.file);
         const result = applyFixes(source, matchLineEndings(select(r.findings), source));
         // PROBLEMS, not edits: one crlf-line-ending finding carries an edit per
@@ -1103,6 +1114,11 @@ async function runOnce({ opt, paths, indexPaths = paths, configFile = null, aske
         + `${passes - (settled ? 1 : 0) > 1 ? ` in ${passes - (settled ? 1 : 0)} passes` : ''}`
         + `${settled ? '' : `, stopped after ${MAX_FIX_PASSES} passes - run --fix again`}`
         + `${deferred ? `, ${deferred} deferred (overlapping)` : ''}\n`);
+    }
+    if (notUtf8.length) {
+      console.error(`abap2ui5lint: ${notUtf8.length} file(s) not fixed - not UTF-8, and a rewrite would destroy the characters that do not decode`
+        + ` (${notUtf8.slice(0, 3).map(terminalSafe).join(', ')}${notUtf8.length > 3 ? `, +${notUtf8.length - 3} more` : ''}).`
+        + ' Save them as UTF-8, the encoding abapGit writes, and run --fix again.');
     }
     /* A dropped span is a defect in a RULE, not in the checked repo, and it is
      * the one outcome `--fix` used to keep to itself: the finding survives every

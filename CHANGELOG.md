@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- **A chain that ends in `stringify( )` is a document in every class.** In a
+  class that holds builder handles,
+  `client->popup_display( z2ui5_cl_ui5_view_builder=>factory( )->…->stringify( ) )`,
+  `DATA(xml) = z2ui5_cl_ui5_view_builder=>factory( )->…->stringify( )` and
+  `client->view_display( page->tag( … )->stringify( ) )` reconstructed no
+  document: the popup was not checked at all, and a typo in it passed a green
+  run. Such a class can report findings now that it did not before.
+- **`ns = c_ns` is the namespace the constant holds.** `ele( )` and `tag( )`
+  read `ns` as a literal only, so a view root written with a constant was an
+  unknown `sap.m.View` (two errors on a view that runs). A prefix that does
+  not resolve leaves the element unjudged, as an unresolved name does.
+- **A brace in a literal inside a string template does not end the embedded
+  expression**: `|{ `{` }/MV_TEXT{ `}` }|` is the binding `{/MV_TEXT}`.
+- **`--fix` leaves a file that is not UTF-8 alone** and names it on stderr. It
+  used to write a Latin-1 class back with every umlaut replaced by U+FFFD.
+
 - **`z2ui5.cc.ExcelBridge` and `z2ui5.cc.NativeBridgeScan` are reported as
   removed after 1.153.0.** abap2UI5 removes both with its next release
   (abap2UI5/abap2UI5#3201); `obsolete-custom-control` already reported them, as
@@ -15,6 +31,22 @@
   and leaves it to `removed-api`, which reports it once the deprecations of
   abap2UI5/docs that date the removal are vendored (`npm run
   sync-deprecations`). The manifest copy and the mirrors follow.
+- **`message-box-removed-parameter` no longer reports `icon`.** The parameter
+  of `message_box_display( )` is back since abap2UI5 1.151.0, so a call naming
+  it compiled and failed the run as an error. It is reported only when
+  `abap2ui5` configures a release that lacked it (1.144.1 to 1.150.0). A
+  configured release older than 1.144.1 still has all the other parameters,
+  and the rule is silent there.
+- **`trailing-empty-event-arg` judges the last row, not the last literal.**
+  `t_arg = VALUE #( ( `A` ) ( `` ) ( lv_id ) )` was reported although the empty
+  row stands between filled ones, and `--fix` deleted it, which moved `lv_id`
+  into the slot in front of it; the same with `arg =` behind the rows. An empty
+  row behind a variable, which was missed, is reported.
+- **`event-without-handler` stands down for a dispatcher that does not spell
+  the event out.** `WHEN cs_ev-go.`, `IF client->get_event( ) = c_go.` and a
+  `CP` pattern were read as no handler, so the event they handle was called
+  dead; only `check_on_event( c_go )` was known. The guard `IF
+  client->get_event( ) <> `GO`. RETURN. ENDIF.` counts as the handler of GO.
 - Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
 
 - Guard namespace and duplicate attribute fixes in apps with several roots

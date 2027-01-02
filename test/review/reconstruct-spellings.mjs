@@ -293,4 +293,54 @@ export default function ({ section, assert, FIX, tempDir, checkAbapSource, prepa
     assert(of(input('abap_false'), 'editable-control-without-binding').length === 0, 'an Input disabled by b = abap_false is not judged');
     assert(of(input('abap_true'), 'editable-control-without-binding').length === 1, 'the same Input enabled by b = abap_true still is');
   });
+
+  // ------------------------------------------- a chain that ends in stringify( )
+  // beside a class that holds handles: the popup written in one statement was
+  // no document at all, and its typo passed a green run
+
+  section('reconstruct: a chain ending in stringify( ) is a document where the class holds handles too', () => {
+    const popup = (root) => 'z2ui5_cl_ui5_view_builder=>factory( )->ele( n = `FragmentDefinition` ns = `core` )->a( n = `xmlns:core` v = `sap.ui.core`\n'
+      + `        )->a( n = \`xmlns\` v = \`sap.m\` )->ele( \`${root}\` )->a( n = \`titel\` v = \`a )->stringify( b\` )->stringify( )`;
+    const src = cls('',
+      '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).\n'
+      + '    DATA(root) = view->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc` ).\n'
+      + '    DATA(page) = root->ele( `Page` ).\n    page->tag( `Text` ).\n'
+      + '    client->view_display( page->tag( `Title` )->stringify( ) ).\n'
+      + `    client->popup_display( ${popup('Dialog')} ).\n`
+      + `    DATA(xml) = ${popup('Popover')}.\n    client->popover_display( xml = xml by_id = \`x\` ).\n`);
+    const prep = prepareAbap(src);
+    assert(prep.docs.length === 3 && prep.helperTokens === 0, `three documents, nothing unplaced (${prep.docs.length}, ${prep.helperTokens})`);
+    assert(prep.docs[0]?.includes('<Page><Text/><Title/></Page>'), `the chain on a held handle builds into it (${prep.docs[0]})`);
+    assert(prep.docKinds.join() === 'view,fragment,', `the consuming call says how each is loaded (${prep.docKinds.join()})`);
+    const typos = checkAbapSource(src, { render: false }).findings.filter((x) => x.type === 'unknown-property');
+    assert(typos.map((x) => x.control).join() === 'sap.m.Dialog,sap.m.Popover' && typos.every((x) => x.line > 0),
+      `both typos are reported, with a line (${typos.map((x) => `${x.control}:${x.line}`).join()})`);
+  });
+
+  // ------------------------------------------------ reconstruct: ns = constant
+
+  section('reconstruct: ns = reads a constant, and one that does not resolve is not "no namespace"', () => {
+    const src = (ns) => cls('    CONSTANTS c_ns TYPE string VALUE `mvc`.\n    DATA mv_ns TYPE string.\n',
+      `    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = \`View\` ns = ${ns} )->a( n = \`xmlns\` v = \`sap.m\` )->a( n = \`xmlns:mvc\` v = \`sap.ui.core.mvc\`\n`
+      + '      )->tag( `Text` ).\n    client->view_display( view->stringify( ) ).\n');
+    const errors = (ns) => checkAbapSource(src(ns), { render: false }).findings.filter((x) => x.severity === 'error').map((x) => x.type).join();
+    for (const ns of ['c_ns', '|mvc|', '\'mvc\'']) {
+      assert(prepareAbap(src(ns)).docs[0]?.startsWith('<mvc:View '), `ns = ${ns} is the prefix (${prepareAbap(src(ns)).docs[0]})`);
+      assert(errors(ns) === '', `ns = ${ns}: no error (${errors(ns)})`);
+    }
+    assert(errors('mv_ns') === '', `a prefix only the runtime knows is no sap.m.View (${errors('mv_ns')})`);
+    assert(prepareAbap(src('``')).docs[0]?.startsWith('<View '), 'an empty ns is the default namespace');
+  });
+
+  // -------------------------- reconstruct: a brace in a literal of a template
+
+  section('reconstruct: a brace inside a literal of an embedded expression does not end it', () => {
+    const src = (v) => cls('    DATA mv_text TYPE string.\n',
+      '    DATA(view) = z2ui5_cl_ui5_view_builder=>factory( )->ele( n = `View` ns = `mvc` )->a( n = `xmlns` v = `sap.m` )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`\n'
+      + `      )->tag( \`Text\` )->a( n = \`text\` v = ${v} ).\n    client->view_display( view->stringify( ) ).\n`);
+    const text = (v) => prepareAbap(src(v)).docs[0]?.match(/ text="([^"]*)"/)?.[1];
+    for (const v of ['|{ `{` }/MV_TEXT{ `}` }|', "|{ '{' }/MV_TEXT{ '}' }|", '|\\{/MV_TEXT\\}|']) {
+      assert(text(v) === '{/MV_TEXT}', `${v} is the binding (${text(v)})`);
+    }
+  });
 }

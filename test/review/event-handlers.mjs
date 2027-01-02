@@ -49,6 +49,24 @@ export default async function ({ section, assert, checkAbapSource }) {
 
   // ------------------------------------------------ handler-without-event
 
+  section('event-without-handler: a dispatcher over constants, a pattern and a <> guard', () => {
+    const count = (main) => of(frame({
+      defs: '    CONSTANTS c_go TYPE string VALUE `GO`.\n    CONSTANTS: BEGIN OF cs_ev, go TYPE string VALUE `GO`, END OF cs_ev.\n',
+      attrs: '            )->a( n = `press` v = client->_event( `GO` )\n',
+      main,
+    }), 'event-without-handler').length;
+    const when = (head, name) => `    CASE ${head}.\n      WHEN ${name}.\n        mv_text = \`x\`.\n    ENDCASE.\n`;
+    assert(count(when('client->get_event( )', 'c_go')) === 0, 'WHEN c_go may handle it');
+    assert(count(when('client->get_event( )', '`OTHER` OR cs_ev-go')) === 0, 'and so may a component among alternatives');
+    assert(count('    IF client->get_event( ) = cs_ev-go.\n      mv_text = `x`.\n    ENDIF.\n') === 0, 'and a comparison with a constant');
+    assert(count('    IF client->get_event( ) CP `G*`.\n      mv_text = `x`.\n    ENDIF.\n') === 0, 'and a pattern');
+    assert(count('    IF client->get_event( ) <> `GO`.\n      RETURN.\n    ENDIF.\n    mv_text = `x`.\n') === 0, 'what follows a <> guard is the handler');
+    // the counter-cases: the same words where they say nothing about GO
+    assert(count('    IF client->get_event( ) <> `STOP`.\n      RETURN.\n    ENDIF.\n    mv_text = `x`.\n') === 1, 'a guard for another event is no handler for this one');
+    assert(count(when('mv_text', 'c_go')) === 1, 'a CASE over something else is no dispatcher');
+    assert(count('    CASE client->get_event( ).\n      WHEN `STOP`.\n        mv_text = SWITCH #( mv_text WHEN c_go THEN `1` ).\n        CASE mv_text.\n          WHEN c_go.\n            mv_text = `x`.\n        ENDCASE.\n    ENDCASE.\n') === 1, 'nor are a SWITCH arm and a CASE nested in a handler');
+  });
+
   section('a client call that declares its event raises it: timer_set( ) - and the event of a removed call is nobody\'s finding', () => {
     /* window_bind_tab( val total event ) raised its event whenever the table
      * needed rows; abap2UI5 1.153.0 removed the method. The call is
