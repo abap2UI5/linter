@@ -6,6 +6,8 @@
  * nested view itself; what is left of the rule is the page container that
  * keeps showing its own page. See test/review/README.md for the harness.
  */
+import { applyFixes } from '../../lib/fix.mjs';
+
 const NEST_RULES = ['nest-view-target', 'nest-view-without-destroy'];
 
 /* An app whose page holds `host`, and which nests with `args` on an event. */
@@ -55,6 +57,58 @@ const call = (insert, destroy, id = 'host') => `id = \`${id}\` method_insert = \
 export default async function ({ section, assert, checkAbapSource }) {
   const judge = (src) => checkAbapSource(src, { render: false, properties: true, minUi5: '1.120' }).findings;
   const nest = (...a) => judge(app(...a)).filter((x) => NEST_RULES.includes(x.type));
+  const fixed = (src) => applyFixes(src, judge(src)).output;
+
+  section('nest-view-target: an id no view of the class declares', () => {
+    const typo = app(tag('VBox'), call('addItem', 'removeAllItems', 'Host'));
+    const [hit, ...more] = nest(tag('VBox'), call('addItem', 'removeAllItems', 'Host'));
+    assert(hit?.type === 'nest-view-target' && hit.value === 'Host' && hit.suggestion === 'host' && !more.length, 'reported once, with the id meant');
+    assert(hit.line === typo.slice(0, typo.indexOf('nest_view_display')).split('\n').length, 'at the call');
+    assert(fixed(typo).includes('id = `host` method_insert'), 'the id is rewritten up to letter case');
+    assert(nest(tag('VBox'), call('addItem', 'removeAllItems', 'other'))[0]?.fixes === undefined, 'an unrelated id has no fix');
+    assert(nest(tag('VBox'), call('addItem', 'removeAllItems', 'other'), { method: 'nest2_view_display' })[0]?.member === 'nest2_view_display', 'the second slot is judged by the same contract');
+    // a sub-app nests into the view of its host: the id is another class's
+    assert(!nest(tag('VBox'), call('addItem', 'removeAllItems', 'other'), { show: 'client->popup_display( view->stringify( ) ).' }).length, 'silent in a class that displays no main view');
+    assert(!nest(`${tag('VBox')}\n            )->tag( \`VBox\` )->a( n = \`id\` v = lv_id`, call('addItem', 'removeAllItems', 'other')).length, 'silent where an id is built at runtime');
+    assert(!nest(tag('VBox'), 'id = lv_id method_insert = `addItem` method_destroy = `removeAllItems`').length, 'silent for a runtime id');
+  });
+
+  section('nest-view-target: a mutator the anchor does not have', () => {
+    for (const [control, insert, destroy, goodInsert, goodDestroy, ns] of [
+      ['VBox', 'addContent', 'removeAllContent', 'addItem', 'removeAllItems'],
+      ['HBox', 'addItems', 'removeAllItem', 'addItem', 'removeAllItems'],
+      ['VBox', 'additem', 'destroyitems', 'addItem', 'destroyItems'],
+      ['Page', 'addItem', 'removeAllItems', 'addContent', 'removeAllContent'],
+      ['Panel', 'setContent', 'removeAllContents', 'addContent', 'removeAllContent'],
+      ['DynamicPage', 'addContent', 'removeAllContent', 'setContent', 'destroyContent', 'f'],
+      ['FlexibleColumnLayout', 'addMidColumnPages', 'removeAllMidColumnPage', 'addMidColumnPage', 'removeAllMidColumnPages', 'f'],
+    ]) {
+      const args = call(insert, destroy);
+      const found = nest(tag(control, ns), args);
+      assert(found.map((x) => `${x.type}:${x.member}:${x.suggestion}`).join() === `nest-view-target:${insert}:${goodInsert},nest-view-target:${destroy}:${goodDestroy}`,
+        `${control}: ${insert}/${destroy} (${found.map((x) => `${x.member}->${x.suggestion}`).join(', ') || 'none'})`);
+      const out = fixed(app(tag(control, ns), args));
+      assert(out.includes(call(goodInsert, goodDestroy)), `${control}: fixed to ${goodInsert}/${goodDestroy}`);
+      assert(!judge(out).some((x) => NEST_RULES.includes(x.type)), `${control}: the fixed call is silent`);
+    }
+  });
+
+  section('nest-view-target: an insert that takes no view', () => {
+    const [hit, ...more] = nest(tag('List'), call('addItem', 'removeAllItems'));
+    assert(hit?.type === 'nest-view-target' && hit.expected === 'sap.m.ListItemBase' && !hit.fixes && !more.length, 'a List takes list items only');
+    assert(!nest(tag('IconTabBar'), call('addItem', 'removeAllItems')).length, 'an interface type is not judged');
+  });
+
+  section('nest-view-target: what exists, and what it cannot know, is silent', () => {
+    for (const [control, insert, destroy, ns] of [
+      ['VBox', 'addItem', 'removeAllItems'], ['Page', 'addContent', 'destroyContent'], ['ScrollContainer', 'addContent', 'removeAllContent'],
+      ['NavContainer', 'addPage', 'removeAllPages'], ['SplitApp', 'addDetailPage', 'removeAllDetailPages'], ['SplitApp', 'addPage', 'removeAllDetailPages'],
+      ['FlexibleColumnLayout', 'addEndColumnPage', 'removeAllEndColumnPages', 'f'], ['DynamicPage', 'setContent', 'destroyContent', 'f'],
+      ['VBox', 'placeNested', 'clearNested'],
+    ]) assert(!nest(tag(control, ns), call(insert, destroy)).length, `silent: ${control} ${insert}/${destroy}`);
+    assert(!nest(tag('Mystery', 'my'), call('addContent', 'removeAllContent')).length, 'a control the snapshot does not know');
+    assert(!nest(tag('VBox'), 'id = `host` method_insert = lv_insert method_destroy = lv_destroy').length, 'runtime methods');
+  });
 
   section('nest-view-without-destroy: only behind a page that stays', () => {
     for (const [host, insert, clear] of [
