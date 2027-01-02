@@ -15,6 +15,12 @@
   and leaves it to `removed-api`, which reports it once the deprecations of
   abap2UI5/docs that date the removal are vendored (`npm run
   sync-deprecations`). The manifest copy and the mirrors follow.
+- **`message-box-removed-parameter` no longer reports `icon`.** The parameter
+  of `message_box_display( )` is back since abap2UI5 1.151.0, so a call naming
+  it compiled and failed the run as an error. It is reported only when
+  `abap2ui5` configures a release that lacked it (1.144.1 to 1.150.0). A
+  configured release older than 1.144.1 still has all the other parameters,
+  and the rule is silent there.
 - Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
 
 - Guard namespace and duplicate attribute fixes in apps with several roots

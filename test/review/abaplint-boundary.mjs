@@ -382,11 +382,15 @@ export default async function ({ section, assert, checkAbapSource }) {
   section('message-box-removed-parameter: the options #2748 took off both methods', () => {
     const src = frame({ main: '    client->message_box_display( text = `x` type = `error` icon = `WARNING` contentwidth = `30rem` ).\n    client->message_toast_display( text = `saved` duration = `3000` width = `20em` ).\n' });
     const hits = of(src, 'message-box-removed-parameter');
-    assert(hits.length === 3 && hits.every((h) => h.severity === 'error'), `three errors (${hits.length})`);
-    assert(hits.map((h) => h.member).join(',') === 'icon,contentwidth,width', `each names its parameter (${hits.map((h) => h.member).join(',')})`);
-    assert(hits[0].line === 13 && hits[2].line === 14 && hits[2].value === 'message_toast_display', 'each sits on its call and names the method');
+    assert(hits.length === 2 && hits.every((h) => h.severity === 'error'), `two errors (${hits.length})`);
+    assert(hits.map((h) => h.member).join(',') === 'contentwidth,width', `each names its parameter, and icon is one again since 1.151.0 (${hits.map((h) => h.member).join(',')})`);
+    assert(hits[0].line === 13 && hits[1].line === 14 && hits[1].value === 'message_toast_display', 'each sits on its call and names the method');
     const fine = frame({ main: '    client->message_box_display( text = `x` type = `error` title = `T` onclose = client->_event( `CLOSE` ) ).\n    IF client->check_on_event( `CLOSE` ).\n    ENDIF.\n' });
     assert(of(fine, 'message-box-removed-parameter').length === 0, 'the parameters that stayed are fine');
+    const on = (abap2ui5) => checkAbapSource(src, { ...opts, abap2ui5 }).findings.filter((f) => f.type === 'message-box-removed-parameter').map((f) => f.member).join(',');
+    assert(on('1.153.0') === 'contentwidth,width' && on('1.151.0') === 'contentwidth,width', `icon is a parameter from 1.151.0 on (${on('1.151.0')})`);
+    assert(on('1.150.0') === 'icon,contentwidth,width' && on('1.144.1') === 'icon,contentwidth,width', `and missing on the releases that lacked it (${on('1.150.0')})`);
+    assert(on('1.144.0') === '', `a release older than the removal still has every one of them (${on('1.144.0')})`);
   });
 
   section('smart-variant-without-init: the control without the handshake, and with it', () => {
