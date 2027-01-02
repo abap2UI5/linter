@@ -645,6 +645,8 @@ declare module "@abap2ui5/linter/properties" {
     /** invalid-aggregation-child */
     parentControl?: string;
     parentAggregation?: string;
+    /** invalid-css-value, invalid-property-value (a literal with a format of
+     *  its own, `span`, `minScreenWidth`): what to write instead */
     expected?: string;
     /** too-many-children, event-arg-out-of-range */
     count?: number;
