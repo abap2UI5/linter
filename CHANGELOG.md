@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **`z2ui5.cc.ExcelBridge` and `z2ui5.cc.NativeBridgeScan` are reported as
+  removed after 1.153.0.** abap2UI5 removes both with its next release
+  (abap2UI5/abap2UI5#3201); `obsolete-custom-control` already reported them, as
+  kept for existing apps, and now says that a later release fails to load the
+  view. The replacement is unchanged: `z2ui5_cci.cc.ExcelBridge` and
+  `z2ui5_cci.cc.NativeBridgeScan` of abap2UI5-addons/custom-controls.
+- **`z2ui5_cl_ui5_test` is no longer a released object.** abap2UI5 removes the
+  test harness with its next release (abap2UI5/abap2UI5#3185); its successor is
+  `z2ui5_cl_frontend_sim` of abap2UI5/headless-frontend. `non-released-api`
+  gives no verdict on it - its prefix would read as the internal core engine -
+  and leaves it to `removed-api`, which reports it once the deprecations of
+  abap2UI5/docs that date the removal are vendored (`npm run
+  sync-deprecations`). The manifest copy and the mirrors follow.
 - Compare app manifests and reconstructed UI5 controls with explicit JSON requirements using `--contract`. Ten opt-in checks cover trigger wiring, output bindings and review hints.
 
 - Guard namespace and duplicate attribute fixes in apps with several roots
