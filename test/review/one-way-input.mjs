@@ -45,6 +45,8 @@ export default async function ({ section, assert, f, checkAbapSource, checkXmlSo
       '{/A}': null, '{NAME}': null, "{path: '/A'}": null, "{path: '/A', type: 'sap.ui.model.type.String'}": null,
       "{parts: ['/A', '/B']}": null, "{path: '/A', mode: 'OneWay'}": null, text: null, '\\{/A\\}': null, '{/A': null,
       '{= ${/A} }': 'expression', '{:= ${/A} }': 'expression', 'x {= ${/A} }': 'expression',
+      // XML templating puts the binding this writes in its place
+      "{= '{' + ${field>NAME} + '}' }": null, "{= ${/A} + ' a' }": 'expression',
       '{/A} {/B}': 'composite', 'EUR {/A}': 'composite', '\\{{/A}\\}': 'composite',
       "{path: '/A', formatter: '.f'}": 'formatter', "{parts: ['/A', '/B'], formatter: '.f'}": 'formatter',
     };

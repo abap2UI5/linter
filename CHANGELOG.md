@@ -115,7 +115,8 @@
   the old one. Which forms those are was asked of UI5 1.154 itself; a `parts`
   list without a formatter is two-way and not reported. Nor is a control
   switched off by a literal, one with an event to the backend, or one whose
-  other value property is bound plainly. samples-controls: no finding.
+  other value property is bound plainly, or an expression that writes a
+  binding for XML templating. samples-controls: no finding.
 - New rule `unknown-sorter-or-filter-path` (warning): the `sorter` or
   `filters` of an aggregation's binding info names a field the row type does
   not declare - `sorter: { path: 'Name' }` over rows whose field is `NAME`.
