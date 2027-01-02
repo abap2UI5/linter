@@ -142,7 +142,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
       what it means, and what to do about it.</p>
     <div class="counts">
       <span class="badge error">99 error</span>
-      <span class="badge warning">87 warning</span>
+      <span class="badge warning">88 warning</span>
       <span class="badge hint">49 hint</span>
       <span class="badge fix">82 autofixable</span>
     </div>
@@ -155,7 +155,7 @@ table.sev td { padding: .3rem .8rem .3rem 0; vertical-align: top; }
          and is drawn off-screen, because the placeholder already says it to
          everyone who can see it. -->
     <label class="sr-only" for="filter">Filter the rules by id, wording or severity</label>
-    <input id="filter" type="search" placeholder="Filter 234 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
+    <input id="filter" type="search" placeholder="Filter 235 rules + render-error — id, wording, severity" autocomplete="off" spellcheck="false">
     <p class="hint-line">The id is what the linter prints at the end of every reported line, what the
       <code>rules</code> block of <code>abap2ui5lint.jsonc</code> is keyed by, and what a
       <code>abap2ui5lint-disable-next-line</code> comment names.</p>
@@ -4135,6 +4135,25 @@ view-&gt;ele( `List` )-&gt;a( n = `items` v = client-&gt;_bind( val = t_rows omi
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRdb5swFP0rV3lKpIRom_bQSIlEg7OiERIFtqlaJnDASS0ZG9kmNK3a3z4ZSBNajfGCufec-8X1-f3c4zgjvUnvKWGRLBixEoaVhXc47w17ShQyMd65ZwcBnDHgoIXru6G78mH949Zz57BwfduD-QbZIWps1pbD2R2guUFXJgDXD9FmYc9RAE-fC_o1ovsI53njdezQhoRRwjWE92sEG7SAcHWB1r4GbRDBBG7RN9eH1QL0KZKiHIKmmpGar7Sk_DAEwvGOkbQ2mg6jnRBsCMh3LszrIrQxqBofhLbv2BsHQvvWQxc8_HLDO0DLdXgP39G9teXId6pxWVu-5e8G5y7XHloiP7TfxrFE4d3KaQ3iNcOUN4VkZDRrhjGFVuemxL4UQg9g2tATFpnXkZIy2hWUpUROZ3ucaCFPfRhcEw3GEE2A0Yww0gcOU4h_UlLGwJU5Z8ckrinmGYxmuAE9ZoyrGI7mrHBuZR2wiYlygRbUSoQkVnfsicF8ZHUxWBvO8EkUuouwvyLsu4DFI86vg5vPDrg2W9YupjZ1tYtl2qZQrslBYk0Ft0qaHohWnQHeDyvLBO9kFG1GwemekrSLoTIs9Yc8uVXZ_9titaENuzpbSecGPOjs_EsftM4n43FZllb5xRLyMP50c3MzfqwgrRDVHsdrfCDx27qbTT97PKp0fJ2LapI1m1xfrtEs2lGe9uGIGUzPEiAyqiPKqaaVtRIPLQsCg1Z6jQ99iAONeYplapK5mlxfjnedViIVmxrN13Pohh56-Tf8SBW97NYz8o0UOS-mVdj2APO6sD1mioDRJqoglSLPSQqYp6AeRKnq6OdmK6lIqcoZPvWbUdV6SfdGMpopIt-pdaqtb72XP38B" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
         <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/omit-initial-drops-false.mjs#L47"><code>lib/rules/omit-initial-drops-false.mjs</code></a></p>
       </article>
+      <article class="rule" id="one-way-binding-on-input" data-search="one-way-binding-on-input an input control bound in a form ui5 never writes back the value property of an input control carries an expression binding ({= … }), text around a binding (eur {/price}) or a binding with a formatter. ui5 switches each of them to one-way: the value is shown, the user changes it, and the abap attribute keeps the old one — without an error. the usual case is a checkbox with selected = {= ${/status} === 'x' }. not judged: a control switched off by a literal editable or enabled = false, one with an event to the backend (the handler can take the value from the event), one whose second value property is bound plainly, a button of a radiobuttongroup that carries the choice itself, and a binding with mode: 'oneway', where the author says so. a parts list without a formatter is two-way and fine. warning">
+        <h3><a href="#one-way-binding-on-input">one-way-binding-on-input</a>
+          <span class="badge warning">warning</span>
+        </h3>
+        <p class="summary">an input control bound in a form UI5 never writes back</p>
+        <p class="detail">The value property of an input control carries an expression binding (<code>{= … }</code>), text around a binding (<code>EUR {/PRICE}</code>) or a binding with a <code>formatter</code>. UI5 switches each of them to one-way: the value is shown, the user changes it, and the ABAP attribute keeps the old one — without an error. The usual case is a CheckBox with <code>selected = {= ${/STATUS} === 'X' }</code>. Not judged: a control switched off by a literal <code>editable</code> or <code>enabled</code> = <code>false</code>, one with an event to the backend (the handler can take the value from the event), one whose second value property is bound plainly, a button of a RadioButtonGroup that carries the choice itself, and a binding with <code>mode: 'OneWay'</code>, where the author says so. A <code>parts</code> list without a formatter is two-way and fine.</p>
+        <div class="ba" id="one-way-binding-on-input-example">
+          <figure class="before"><figcaption>reported</figcaption>
+            <pre><code>DATA status TYPE string.
+…
+view-&gt;tag( `CheckBox` )-&gt;a( n = `selected` v = |\{= ${ client-&gt;_bind( status ) } === 'X' \}| )</code></pre></figure>
+          <figure class="after"><figcaption>fixed</figcaption>
+            <pre><code>DATA is_active TYPE abap_bool.
+…
+view-&gt;tag( `CheckBox` )-&gt;a( n = `selected` v = client-&gt;_bind( is_active ) )</code></pre></figure>
+        </div>
+        <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hZTxr5owEMf_lYtZ8jCZNduyHzSBhIc1I1E0ypYtY5EKVZuVQqCIPp_vb18K6BNNGL9Q7j7fuyu96-9TR5CIdoadl4Cv0pxTFHCSIbImSedjJ4vzNFBea2Iul3BhYITHtmO79syB-ffniW3B2HbMCVgLbLq4tiFPwMW9xJaiSxOA7bh4MTYtvISXzzn7umKbFUmS2jsyXRMCzqiQ4P6aY1jgMbizd7Ty3dKZJDLPKjqTKRNb5AnsjMqykSc8cbcBezqf4Cl2XPNa1hS732ajRkFvEWGizhPRnlEXpcNDBVoax7ILei0P-Eq99owWq3XOeEhT3diQQMbpUYPurVAxSqgC9AzKqQYCdPB_MFr4IDK1jvaBX0nU0-0ZpIYOEReZD3u1zkiCohZsqKK8ozlDQZxS1B57qJhHVZuCN3FOjnEu2wSbG8GmDcwPJLkNrj5bcEnW_K72ytS2XZKGTQkTkm5TIlksUMHCLZVZa4D7nxVFsWhV5E1FLtiG0bBNkUUklQ95ElTa_7vFskNrdblGQWsH7GR0OdKdlMmw3y-KAhVfUJxu-58Gg0H_UCKNEGUf-3Oypf613VWn9wxJthr41o4Gf5_jg3-bL6OcBpLWB_DqeScdPpzqYesZqzUToXaZ9S6cQdd1ePr5BJ53fr2mueDl8IUsSzg5anXy6m5gGzWEtQA7o2rymzdG5_znHw" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/one-way-binding-on-input.mjs#L32"><code>lib/rules/one-way-binding-on-input.mjs</code></a></p>
+      </article>
       <article class="rule" id="relative-aggregation-without-context" data-search="relative-aggregation-without-context a root-level aggregation bound with a relative path — it resolves against nothing and renders empty inside a bound row template a relative aggregation path is the normal and correct form. outside one there is no context: model.resolve returns undefined for a relative path with none (legacy syntax is off since 1.88), bindlist never resolves, and the aggregation stays empty with no error anywhere. the complex form hides it well — {path: 't_items'} looks deliberate, and the missing leading slash is the whole defect. it falls between two existing rules: hardcoded-binding-path only matches paths that start with /, and relative-binding-without-context deliberately skips aggregations. reported only where the control has neither a binding context nor an enclosing template, which is what separates the broken cases from the dominant correct ones. three narrowings came from running it on a 637-file corpus, where it first fired 81 times: the binding's own path only (a nested sorter: { path: … } is not it), a named model stripped before asking whether the path is absolute (message&gt;/ is absolute), and an aggregation whose value the reconstructor could not resolve — a _bind( ) handed in as a method parameter — still makes its children a row template, because a blind spot is not a defect. a fourth came from the abap2ui5/samples corpus after release: a class that issues cs_event-bind_element sets a binding context on a whole view slot at runtime, so every relative path under it resolves against a row the document never names — which is the entire point of that idiom, and invisible to a static walk. which slot was bound is a second question, and a wrong second guess is worse than silence. error">
         <h3><a href="#relative-aggregation-without-context">relative-aggregation-without-context</a>
           <span class="badge error">error</span>
@@ -4558,7 +4577,7 @@ view-&gt;tag( `Text` )-&gt;a( n = `text` v = |\{ path: '{ client-&gt;_bind( val 
 view-&gt;tag( `Input` )-&gt;a( n = `placeholder` v = `type here` )-&gt;a( n = `value` v = client-&gt;_bind( name ) )</code></pre></figure>
         </div>
         <p class="try"><a href="https://abap2ui5.github.io/browser-playground/#2hVRfr5owFP8qJzxpMmu2ZQ-aSMK0ZiSKRtmSZSxSoWCTUppSRO_N9tmXAnrFmzBeOJzz-3MK5_Dr1RIko9bUeon4QZWcooiTApEjkdYHq8hLFZnqfOXs93DDwAIvXc_13Y0H2-9fV-4clq7nrGC-w46P2xwKBNzKezw36DoF4Ho-3i2dOd7Dy6eSfTmw5ECkbKsLx3cg4owKDf7PLYYdXoK_eYM2NRQI7C3qxlAgAvHUorvervAae75zN15j_9tm0bH8mxEmWt-MjuzWdgZ3j1tHA5Xnegizlh7xg7mdGa0Ox5LxmKqZnZBI5-o6gOEj0WAM0QiMbMrpAATMIPzBaBWCKEycnaOwoZhrOLJJC7pkXBQhnE1cEImyHtjUqLxBS4aiXFHUrz01mPesPgbvwjm55qXuIyQPhKQPWF6IfBQ3jz1wTY78qfcm1XdcouIuhQlNU0U0ywWqWJxSXfQKPL-sLMtFL6PsMkrBEkbjPkaREaXf-UhU5_97xHpCW3Ydo6h3Ak46u33Sk9ZyOh5XVYWqzyhX6fjjZDIZX2pIR6Ke43BLUhrex91M-sjWJB1A6ApZ6vDRTHIS0VNuVqV101dJ4URVLQGBBSLXJyZSUJTEBTDdyDa7OLLrZYtZITm5DlqzQismUpaYpWv7wN6i2fTuH8L68_sf" target="_blank" rel="noopener">Open the reported code in the playground ↗</a> <span class="muted">— the snippet in a class, with the linter's verdict beside the editor</span></p>
-        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/editable-control-without-binding.mjs#L51"><code>lib/rules/editable-control-without-binding.mjs</code></a></p>
+        <p class="src">Defined in <a href="https://github.com/abap2UI5/linter/blob/main/lib/rules/editable-control-without-binding.mjs#L34"><code>lib/rules/editable-control-without-binding.mjs</code></a></p>
       </article>
       <article class="rule" id="escape-sequence-in-backtick" data-search="escape-sequence-in-backtick a \n written in a backtick literal, which has no escapes an abap  backtick  literal is raw: \n inside it is a backslash followed by an n, and nothing further down the chain turns it into a line break — the client's formattemplate substitutes {n} placeholders and passes everything else through. so a toast built as  value - {0}, \n action - {1}  renders the two characters on screen, where the original (a double-quoted js string, shown through .sapmmessagetoast's white-space: pre-line) breaks the line. the |…| string template is the abap form that does process escapes, so the working spelling concatenates one. scoped to text that reaches the user — an attribute value and the on-screen message helpers — rather than to every backtick literal: a backslash is legitimate in a regex pattern and in a windows path, and nobody reads those. a doubled backslash is never reported; whoever wrote it meant a backslash. warning">
         <h3><a href="#escape-sequence-in-backtick">escape-sequence-in-backtick</a>
@@ -4867,9 +4886,9 @@ view-&gt;tag( `Button` )-&gt;a( n = `type` v = `Emphasized` ).</code></pre></fig
     The two gates, the metadata snapshot and the config file are described in
     <a href="https://abap2ui5.github.io/docs/advanced/linter.html">the linter documentation</a>.
     <br>
-    234 configurable rules, plus <code>render-error</code> — the render gate's
+    235 configurable rules, plus <code>render-error</code> — the render gate's
     pseudo-rule, which no check emits and every report can name. That is why
-    <code>--badge</code> says “234 rules passed” while this page has 235 cards.
+    <code>--badge</code> says “235 rules passed” while this page has 236 cards.
   </footer>
 </div>
 <script>
