@@ -39,7 +39,7 @@ CLASS zcl_value_grammar IMPLEMENTATION.
                   )->tag( n = `Grid` ns = `layout`
                       )->a( n = `defaultSpan`  v = client->_bind( span )
                   )->tag( n = `CSSGrid` ns = `grid`
-                      )->a( n = `gridGap`  v = ` 1rem  2rem ` ).
+                      )->a( n = `gridGap`  v = ` 1rem  2rem` ).
       client->view_display( view->stringify( ) ).
     ENDIF.
 

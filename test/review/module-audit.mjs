@@ -254,7 +254,8 @@ export default function ({ section, assert, f, FIX, tempDir, checkAbapSource, ch
     const r = run(['--stdin', 'bad.view.xml', '--no-config'], dir, src);
     assert(r.code === 2 && /--stdin lints the source piped to it, not 'bad\.view\.xml'/.test(r.err) && /--stdin-filename/.test(r.err),
       `exit 2 and the way out, instead of a green report on a file never read (${r.code}: ${r.err.trim()})`);
-    const ok = run(['--stdin', '--stdin-filename', 'bad.view.xml', '--no-config'], dir, src);
+    const view = '<mvc:View xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"><Button text="Save"/></mvc:View>\n';
+    const ok = run(['--stdin', '--stdin-filename', 'bad.view.xml', '--no-config'], dir, view);
     assert(ok.code === 0, `--stdin-filename is the spelling (${ok.code})`);
   });
 

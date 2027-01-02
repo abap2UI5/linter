@@ -738,6 +738,10 @@ declare module "@abap2ui5/linter/properties" {
   /** control id -> the literal ids of the controls directly inside it (its
    *  pages), from one view tree - what navigation-lost-on-rebuild reads. */
   export function collectContainerPages(root: ViewNode): Record<string, string[]>;
+  /** control id -> its control and the aggregations the view fills, one entry
+   *  per view that declares the id - what a nested view is put into. Added to
+   *  `into` where it is given. */
+  export function collectAnchors(root: ViewNode, data: unknown, into?: Record<string, Array<{ control: string; filled: Set<string> }>>): Record<string, Array<{ control: string; filled: Set<string> }>>;
 
   /** Per bound TABLE path, the fields a view binds to an enum-typed property.
    *  What `enum-field-unset-on-insert` needs: a row appended without setting
@@ -1063,6 +1067,10 @@ declare module "@abap2ui5/linter/abap-rules" {
        *  (collectContainerPages); without it navigation-lost-on-rebuild
        *  judges only the field the call itself names. */
       containerPages?: Record<string, string[]> | null;
+      /** control id -> what each view of the class puts there
+       *  (collectAnchors); without it nest-view-target judges the id only,
+       *  and nest-view-without-destroy never fires. */
+      anchors?: Record<string, Array<{ control: string; filled: Set<string> }>> | null;
       /** The config's `rules` block. Only opt-in rules read it here (they are
        *  not emitted at all unless it asks); every other rule is filtered
        *  later by applyRules. */

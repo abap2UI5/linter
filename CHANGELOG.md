@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **`--fix` keeps what stands around a finding.** `separate-lifecycle-ifs`
+  deleted a comment between the two blocks it folds; it now stays above the
+  `ELSEIF`. `chain-house-layout` pushed the arguments of a call written
+  mid-line to column 0; they now go one step inside the call, and a chain
+  whose parentheses do not close is reported without a fix.
+- `handler-without-event` sees that `CLIENT` is handed to another object in
+  upper case too, where it reported the handler as dead.
 - New rule `argument-type-not-compatible` (error, fixable): a number, date,
   NUMC, `c` field or text symbol passed to a `string` or `clike` parameter of
   the view builder or `client` - the class does not activate. `--fix` writes
