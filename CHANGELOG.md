@@ -33,9 +33,11 @@
   or `check_on_nav_back( )` branch behind `check_on_navigated( )`. Both imply
   it, so the branch never runs and its setup is silently missing.
   samples-controls: no finding.
-- **`nest-view-without-destroy` was wrong and is opt-in now** (hint, no fix).
-  The frontend destroys the previous nested view on every display, so nothing
-  stacks; the old fix took the anchor's own controls off the screen.
+- **`nest-view-without-destroy` no longer claims that nested views stack**:
+  the frontend destroys the previous one itself. It now reports only a
+  container that shows one page at a time and already holds one, where the
+  nested view never appears. Its fix, which removed the anchor's own content,
+  is gone.
 - New rule `session-state-lost` (warning): a `CLASS-DATA` attribute filled on
   init or by one event and read by another event, or an `ENQUEUE_*` lock one
   roundtrip takes and a later event releases. Every roundtrip of a stateless
