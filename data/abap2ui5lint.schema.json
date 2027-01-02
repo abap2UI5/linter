@@ -152,7 +152,7 @@
           "description": "One entry per badge kind."
         }
       ],
-      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 235 rules passed\")."
+      "description": "Write shields.io endpoint JSON for every run, so the README can show what the corpus IS (\"abap2UI5 | 148 apps · 172 views · 2,176 controls\") and what the gate said about it (\"check-abap2UI5 | 239 rules passed\")."
     },
     "rules": {
       "type": "object",
@@ -603,6 +603,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'icon-too-new' — default severity: warning"
         },
+        "ignored-binding-option": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'ignored-binding-option' — default severity: warning"
+        },
         "incomplete-undo": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'incomplete-undo' — default severity: hint"
@@ -765,7 +769,7 @@
         },
         "nest-view-without-destroy": {
           "$ref": "#/definitions/rule",
-          "description": "abap2UI5 linter rule 'nest-view-without-destroy' — default severity: warning"
+          "description": "abap2UI5 linter rule 'nest-view-without-destroy' — default severity: hint"
         },
         "non-interactive-click-target": {
           "$ref": "#/definitions/rule",
@@ -915,6 +919,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'server-action-wired-in-view' — default severity: error"
         },
+        "session-state-lost": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'session-state-lost' — default severity: warning"
+        },
         "settable-property-via-action": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'settable-property-via-action' — default severity: hint"
@@ -1031,6 +1039,10 @@
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-event-parameter' — default severity: hint"
         },
+        "unknown-filter-operator": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'unknown-filter-operator' — default severity: warning"
+        },
         "unknown-frontend-action": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-frontend-action' — default severity: error"
@@ -1062,6 +1074,10 @@
         "unknown-view-slot": {
           "$ref": "#/definitions/rule",
           "description": "abap2UI5 linter rule 'unknown-view-slot' — default severity: error"
+        },
+        "unreachable-lifecycle-branch": {
+          "$ref": "#/definitions/rule",
+          "description": "abap2UI5 linter rule 'unreachable-lifecycle-branch' — default severity: warning"
         },
         "unresolved-attribute-value": {
           "$ref": "#/definitions/rule",

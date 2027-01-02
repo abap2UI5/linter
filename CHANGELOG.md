@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+- New rule `unknown-filter-operator` (warning): a filter in a binding info
+  whose operator `sap.ui.model.FilterOperator` does not have - `CP`, `=`,
+  `eq` - or that names none. UI5 logs a line and lets every row through.
+  `--fix` corrects the letter case. samples-controls: no finding.
+- New rule `ignored-binding-option` (warning): a key of a binding info UI5
+  never reads - `formatOptions` or `constraints` without a `type`, `max` for
+  `maximum`, `desc` in a sorter, `value` for `value1` in a filter, `filter`
+  for `filters`. Run in UI5 1.154. `--fix` corrects the letter case.
+  samples-controls: four findings (apps 507 and 613, `ascending: false`).
+- `invalid-property-value` judges the types with a grammar of their own: a
+  Grid's `defaultSpan = S12 M6 L4` or `L4, M6, S12` takes the whole view
+  down - the sizes go in the order XL L M S, one blank between them - and
+  only the render gate said so. Also GridIndent, BoxesPerRowConfig, the lines
+  of a CSS grid (`1/3` for `1 / 3`), `areaShrinkRatio` and the column counts
+  of a ColumnLayout. Order, commas and blanks are fixable.
+  `invalid-css-value` takes `gap` / `gridGap`. samples-controls: no finding.
+- `unknown-sorter-or-filter-path` judges `sortProperty` and `filterProperty`
+  of a `sap.ui.table.Column`. Run in UI5 1.154: sorting by a field the rows
+  do not have changes nothing, filtering leaves no row, nothing is logged.
+  Not judged where the table wires `sort` / `filter`. samples-controls: no
+  finding.
+- **An element's name and namespace are read like any other value.**
+  `ele( n = `SimpleForm` ns = c_form )` was read as an element without a
+  namespace and reported as sap.m.SimpleForm, a control that does not exist;
+  `tag( c_text )` was missing from the view. Constants, locals, templates,
+  concatenations and helper parameters resolve now, and where one does not,
+  nothing is judged against the element above it and the render is skipped.
+- New rule `unreachable-lifecycle-branch` (warning): a `check_on_init( )`
+  or `check_on_nav_back( )` branch behind `check_on_navigated( )`. Both imply
+  it, so the branch never runs and its setup is silently missing.
+  samples-controls: no finding.
+- **`nest-view-without-destroy` was wrong and is opt-in now** (hint, no fix).
+  The frontend destroys the previous nested view on every display, so nothing
+  stacks; the old fix took the anchor's own controls off the screen.
+- New rule `session-state-lost` (warning): a `CLASS-DATA` attribute filled on
+  init or by one event and read by another event, or an `ENQUEUE_*` lock one
+  roundtrip takes and a later event releases. Every roundtrip of a stateless
+  app is a session of its own and the draft keeps the app instance only, so
+  the value and the lock are gone. A buffer filled where it is read, a class
+  that calls `set_session_stateful( )` and one that inherits are not
+  reported. samples-controls: no finding.
 - New rule `one-way-binding-on-input` (warning): an input control whose value
   is bound in a form UI5 never writes back - an expression (`selected =
   {= ${/STATUS} === 'X' }`), text around a binding (`EUR {/PRICE}`), a
