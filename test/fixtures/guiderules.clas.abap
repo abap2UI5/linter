@@ -35,7 +35,7 @@ CLASS zcl_guiderules IMPLEMENTATION.
         client->popup_display( xml = popup->stringify( ) ).
         RETURN.
       WHEN `NEST`.
-        client->nest_view_display( val = render_nest( ) id = `host` method_insert = `addContent` ).
+        client->nest_view_display( val = render_nest( ) id = `host` method_insert = `addPage` ).
         client->nest2_view_display( val = render_nest( ) id = `host2` method_insert = `addMidColumnPage` ).
         RETURN.
     ENDCASE.
@@ -43,6 +43,7 @@ CLASS zcl_guiderules IMPLEMENTATION.
     DATA(view) = z2ui5_cl_ui5_view_builder=>factory( ).
     view->ele( n = `View` ns = `mvc`
         )->a( n = `xmlns` v = `sap.m`
+        )->a( n = `xmlns:f` v = `sap.f`
         )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
         )->ele( `Page`
             )->a( n = `id` v = `mainPage`
@@ -52,10 +53,18 @@ CLASS zcl_guiderules IMPLEMENTATION.
             )->tag( `Button`
                 )->a( n = `text` v = `Nest`
                 )->a( n = `press` v = client->_event( `NEST` )
-            )->tag( `VBox`
+            )->ele( `NavContainer`
                 )->a( n = `id` v = `host`
-            )->tag( `VBox`
+                )->tag( `Page`
+                    )->a( n = `title` v = `Select a row`
+            )->end(
+            )->ele( n = `FlexibleColumnLayout` ns = `f`
                 )->a( n = `id` v = `host2`
+                )->ele( n = `midColumnPages` ns = `f`
+                    )->tag( `Page`
+                        )->a( n = `title` v = `Select a row`
+                )->end(
+            )->end(
             )->ele( `List`
                 )->a( n = `items` v = client->_bind( val = t_rows omit_initial = abap_true )
                 )->tag( `StandardListItem`
