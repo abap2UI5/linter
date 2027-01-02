@@ -746,6 +746,13 @@ declare module "@abap2ui5/linter/properties" {
     select?: (decl: unknown, enums: Record<string, string[]>) => boolean
   ): Map<string, Set<string>>;
 
+  /** The same bindings with the properties they feed, root fields under the
+   *  key `''`. What `enum-field-invalid-value` judges a written literal by. */
+  export function collectEnumBindings(
+    root: ViewNode,
+    data: unknown
+  ): Map<string, Map<string, Array<{ control: string; member: string; decl: unknown }>>>;
+
   /** The default predicate: a property whose type is one of the snapshot's
    *  enums. An unseeded ABAP field ships `""`, which is a member of none. */
   export const ENUM_TYPED: (decl: unknown, enums: Record<string, string[]>) => boolean;
@@ -1065,6 +1072,9 @@ declare module "@abap2ui5/linter/abap-rules" {
       /** The same map for fields bound to a BOOLEAN property whose own default
        *  is `true` — without it absent-boolean-overrides-default never fires. */
       boolFields?: Map<string, Set<string>> | null;
+      /** The enum-typed properties each bound field feeds (collectEnumBindings)
+       *  — without it enum-field-invalid-value never fires. */
+      enumBindings?: Map<string, Map<string, Array<{ control: string; member: string; decl: unknown }>>> | null;
       /** The target release. The ABAP-side icon scan judges against it;
        *  without it every repository is judged against the 1.71 default,
        *  whatever floor it configured. */
