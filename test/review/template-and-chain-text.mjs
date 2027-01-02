@@ -80,7 +80,7 @@ export default async function ({ section, assert, checkAbapSource }) {
     }).replace('    DATA(view)', '    mv_path = client->_bind( mv_text ).\n    DATA(view)');
     assert(of(bound, 'unescaped-text-in-attribute').length === 0, 'a name whose write carries binding vocabulary keeps the template on v');
     // a call is data, as the value's origin is not one name the class writes
-    const call = frame({ chain: '          )->tag( `Text`\n            )->a( n = `text` v = |{ lines( mt_rows ) } rows|\n' });
+    const call = frame({ chain: '          )->tag( `Text`\n            )->a( n = `text` v = |{ to_upper( mv_text ) } rows|\n' });
     assert(of(call, 'unescaped-text-in-attribute').length === 1, 'an expression interpolated is data, as before');
   });
 

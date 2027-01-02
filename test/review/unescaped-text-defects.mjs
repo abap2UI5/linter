@@ -365,9 +365,25 @@ export default async function ({ section, assert, FIX, tempDir, checkAbapSource,
     // a string beside them is still data
     const mixed = frame({ defs, chain: '          )->tag( `Text`\n            )->a( n = `text` v = |{ mv_count } of { lv_name }|\n' });
     assert(of(mixed, 'unescaped-text-in-attribute').length === 1, 'a template that interpolates a string name as well is still reported');
-    // a name declared inline is of a type this source does not show: judged as before
-    const inline = frame({ main: '    DATA(lv_n) = lines( VALUE string_table( ) ).\n', chain: '          )->tag( `Text`\n            )->a( n = `text` v = lv_n\n' });
-    assert(of(inline, 'unescaped-text-in-attribute').length === 1, 'an inline declaration names no type, and is judged as before');
+    // a name declared inline from a call is of a type this source does not show: judged as before
+    const inline = frame({ main: '    DATA(lv_n) = zcl_elsewhere=>name( ).\n', chain: '          )->tag( `Text`\n            )->a( n = `text` v = lv_n\n' });
+    assert(of(inline, 'unescaped-text-in-attribute').length === 1, 'an inline declaration of an unknown type is judged as before');
+  });
+
+  /* 2027-01: the same number behind a selector or an inline declaration.
+   * `|{ ls_row-qty } pc|` and `|{ lines( lt_row ) } rows|` were reported,
+   * because only a plain name was looked up (lib/operand-type.mjs now). */
+  section('unescaped-text-in-attribute: a component, a loop row, an inline integer and lines( ) are numbers too', () => {
+    const defs = '    TYPES: BEGIN OF ty_s_row, name TYPE string, qty TYPE i, END OF ty_s_row.\n'
+      + '    DATA ms_row TYPE ty_s_row.\n    DATA mt_row TYPE STANDARD TABLE OF ty_s_row WITH EMPTY KEY.\n';
+    const main = '    DATA(lv_n) = lines( mt_row ).\n    READ TABLE mt_row INTO DATA(ls_first) INDEX 1.\n';
+    const text = (...values) => of(frame({
+      defs, main, chain: values.map((v) => `          )->tag( \`Text\`\n            )->a( n = \`text\` v = ${v}\n`).join(''),
+    }), 'unescaped-text-in-attribute');
+    const quiet = text('|{ lv_n } rows|', '|{ lines( mt_row ) } rows|', '|{ ms_row-qty } pc|', '|{ ls_first-qty } pc|', '|{ me->ms_row-qty WIDTH = 5 }|', '`n ` && ms_row-qty');
+    assert(quiet.length === 0, `no brace comes out of any of them (${quiet.map((x) => x.value).join(' | ') || 'none'})`);
+    assert(text('|{ ms_row-name }|').length === 1 && text('|{ ls_first-name }|').length === 1, 'the string component beside them is still data');
+    assert(text('|{ ms_row-qty } { ms_row-name }|').length === 1, 'and so is a template with both');
   });
 
   /* 2027-01: the system fields. `BRACELESS_TYPE` knew `sy-tabix` as a TYPE,
