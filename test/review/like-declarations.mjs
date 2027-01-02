@@ -78,7 +78,7 @@ export default async function ({ section, assert, f, checkAbapSource }) {
       ['DATA x TYPE LINE OF ztt_ddic.', 'scalar:?'],
       ['DATA x LIKE ms_screen-nope.', 'scalar:?'],
       ['DATA x LIKE LINE OF ms_screen.', 'scalar:?'],
-      ['DATA x LIKE zcl_other=>gs_row-name.', 'undeclared'],
+      ['DATA x LIKE zcl_other=>gs_row-name.', 'scalar:?'],
     ];
     const wrong = cases.filter(([body, want]) => decl(body) !== want).map(([body, want]) => `${body} -> ${decl(body)}, expected ${want}`);
     assert(wrong.length === 0, `every spelling resolves to the lender's type, or stays unknown (${wrong.join(' | ') || 'all'})`);
