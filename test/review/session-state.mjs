@@ -44,6 +44,9 @@ export default async function ({ section, assert, f, checkAbapSource }) {
     assert(names(src.replace('zcl_session_state DEFINITION PUBLIC.', () => 'zcl_session_state DEFINITION PUBLIC INHERITING FROM zcl_base.')) === '', 'a class whose ancestor may keep it');
     assert(names(src.replaceAll('CLASS-DATA', 'DATA')) === 'ENQUEUE_EZORDER', 'instance attributes');
     assert(edit('      WHEN `NEXT`.\n', '      WHEN `NEXT`.\n        IF gv_page = 0.\n          gv_page = 1.\n        ENDIF.\n') === without('gv_page'), 'filled again in the event that reads it');
+    assert(edit('        gv_page = gv_page + 1.\n', '        CLEAR gv_page.\n        gv_page = gv_page + 1.\n') === without('gv_page'), 'cleared first: it counts from zero');
+    assert(edit('        gv_page = gv_page + 1.\n', '        gv_page = gv_page + 1.\n        CLEAR gv_page.\n') === ALL, 'cleared afterwards');
+    assert(edit('CLASS-DATA gv_page TYPE i.', 'CLASS-DATA gv_page TYPE i VALUE 1.') === without('gv_page'), 'a start value every session has');
     assert(edit('    gv_system = sy-sysid.\n', '    gv_system = sy-sysid.\n    SELECT * FROM zitem INTO TABLE @gt_items.\n') === without('gt_items'), 'filled before the dispatch');
     assert(edit('      WHEN `SAVE`.\n', '      WHEN `SAVE`.\n        on_init( ).\n') === without('gs_order', 'ENQUEUE_EZORDER'), 'a helper the event calls fills it');
     assert(edit('      WHEN `SAVE`.\n', '      WHEN `SAVE`.\n        zcl_session_state=>on_init( ).\n') === 'gv_selected', 'a filling method called in a way the rule does not follow');

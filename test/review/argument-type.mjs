@@ -51,6 +51,11 @@ export default async function ({ section, assert, f, checkAbapSource }) {
       other: null, 's_row-ext': null, s_row: null, t_row: null, nowhere: null, 'count + 1': null, 'lines( t_row )': null, '`x`': null, "'x'": null, 'title(3)': null, 'sy-zzz': null,
     };
     const wrong = Object.entries(want).filter(([v, w]) => (familyOf(v, at)?.family ?? null) !== w).map(([v]) => `${v} -> ${familyOf(v, at)?.family}`);
+    const local = src.replace('page->tag(', () => 'TYPES: BEGIN OF ty_s_row, qty TYPE string, END OF ty_s_row.\n    page->tag(');
+    const of = (text, v) => operandTypes(abapModel(text))(v, text.indexOf('page->tag('));
+    assert(/ty_s_row/.test(src) && of(local, 's_row-qty') === null && of(local, 'count')?.family === 'i', 'a type a method declares again is two types');
+    const second = `${src}\nCLASS lcl_x DEFINITION.\n  PUBLIC SECTION.\n    DATA count TYPE string.\nENDCLASS.\n`;
+    assert(of(second, 'count') === null, 'a second class in the source: whose attribute it is stays open');
     assert(wrong.length === 0, `each operand (${wrong.join(' | ') || 'all'})`);
   });
 }

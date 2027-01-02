@@ -38,6 +38,9 @@ export default async function ({ section, assert, f, checkAbapSource, checkXmlSo
     assert(xml('<RadioButtonGroup selectedIndex="{/I}"><RadioButton selected="{= ${/I} === 0 }"/></RadioButtonGroup>') === 0, 'a RadioButton whose group is bound');
     assert(xml('<RadioButton selected="{= ${/I} === 0 }"/>') === 1, 'a RadioButton on its own');
     assert(xml('<Input value="{= ${/A} }" enabled="false"/>') === 0, 'a control switched off');
+    assert(xml('<CheckBox selected="{= ${/A} }" displayOnly="true"/>') === 0 && xml('<CheckBox selected="{= ${/A} }" displayOnly="false"/>') === 1, 'a control that only displays');
+    const templated = '<mvc:View xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:template="http://schemas.sap.com/sapui5/extension/sap.ui.core.template/1">\n<Input value="{= ${field>BINDING} }"/>\n</mvc:View>\n';
+    assert(!checkXmlSource(templated, { render: false, file: 'x.view.xml' }).findings.some((x) => x.type === RULE), 'a templated document, whose expressions the preprocessor resolves');
   });
 
   section('oneWayReason: form by form, as UI5 1.154 answers', () => {

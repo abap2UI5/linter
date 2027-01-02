@@ -107,6 +107,9 @@ export default async function ({ section, assert, checkAbapSource }) {
       ['VBox', 'placeNested', 'clearNested'],
     ]) assert(!nest(tag(control, ns), call(insert, destroy)).length, `silent: ${control} ${insert}/${destroy}`);
     assert(!nest(tag('Mystery', 'my'), call('addContent', 'removeAllContent')).length, 'a control the snapshot does not know');
+    const helper = (call) => nest(tag('VBox'), 'id = `other` method_insert = `addItem` method_destroy = `removeAllItems`', { show: `${call}\n    client->view_display( view->stringify( ) ).` });
+    assert(!helper('zcl_layout=>build( view ).').length && !helper('NEW zcl_layout( io_view = view )->build( ).').length, 'a view another class builds on may hold the anchor');
+    assert(helper('zcl_layout=>log( `view` ).').length === 1, 'a call that gets no view does not');
     assert(!nest(tag('VBox'), 'id = `host` method_insert = lv_insert method_destroy = lv_destroy').length, 'runtime methods');
   });
 

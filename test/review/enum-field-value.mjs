@@ -66,6 +66,13 @@ export default async function ({ section, assert, f, tempDir, checkAbapSource, c
     silent('a loop that reads and maps the field', `${SEED}\n      LOOP AT rows ASSIGNING FIELD-SYMBOL(<r>).\n        CASE <r>-state.\n          WHEN \`E\`.\n            <r>-state = \`Error\`.\n        ENDCASE.\n      ENDLOOP.`);
     silent('a loop over the rows that carry it', `${SEED}\n      LOOP AT rows ASSIGNING FIELD-SYMBOL(<r>) WHERE state = \`E\`.\n        <r>-state = \`Error\`.\n      ENDLOOP.`);
     silent('a value computed for every row', `${SEED}\n      LOOP AT rows ASSIGNING FIELD-SYMBOL(<r>).\n        <r>-state = state_of( <r>-name ).\n      ENDLOOP.`);
+    const LOOP = '      LOOP AT rows ASSIGNING FIELD-SYMBOL(<r>).\n        <r>-state = COND #( WHEN <r>-name = `a` THEN `Error` ELSE `None` ).\n      ENDLOOP.';
+    silent('a literal a later loop replaces', `${SEED}\n${LOOP}`);
+    assert(run(app(`${LOOP}\n${SEED}`)).length === 1, 'a loop before the seed replaces nothing');
+    silent('a field reached by its name', `${SEED}\n      LOOP AT rows ASSIGNING FIELD-SYMBOL(<r>).\n        ASSIGN COMPONENT \`STATE\` OF STRUCTURE <r> TO FIELD-SYMBOL(<s>).\n        <s> = \`Error\`.\n      ENDLOOP.`);
+    const ATTR = { decl: '    DATA mv_state TYPE string.\n    METHODS map.\n', state: '`None` )->tag( `Input` )->a( n = `valueState` v = client->_bind( mv_state )' };
+    assert(run(app('      mv_state = `E`.', { ...ATTR, methods: '  METHOD map.\n  ENDMETHOD.\n' })).length === 1, 'an attribute written once');
+    silent('an attribute a second method writes', '      mv_state = `E`.\n      map( ).', { ...ATTR, methods: '  METHOD map.\n    mv_state = `Error`.\n  ENDMETHOD.\n' });
     silent('a method that may change the table', `${SEED}\n      zcl_map=>run( CHANGING rows = rows ).`);
     silent('a local table of the same name', '', { methods: '  METHOD other.\n    DATA rows TYPE ty_rows.\n    rows = VALUE #( ( name = `a` state = `E` ) ).\n  ENDMETHOD.\n', decl: '    METHODS other.\n' });
     silent('an expression binding', SEED, { state: "`{= ${STATE} === 'E' ? 'Error' : 'None' }`" });
